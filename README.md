@@ -1,7 +1,5 @@
 # MusiX
 
-![MusiX]
-
 A free music player for Android phones. No ads.
 
 It plays songs from YouTube Music, lossless FLAC from sources you add, and files already on your phone.
