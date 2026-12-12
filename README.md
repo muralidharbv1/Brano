@@ -1,6 +1,6 @@
 # MusiX
 
-![MusiX](musix-logo.png)
+![MusiX]
 
 A free music player for Android phones. No ads.
 
