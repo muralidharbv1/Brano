@@ -145,12 +145,12 @@ fun <T : Any> HeldContextMenu(
     // its name under it. A partly visible card pops full and clear.
     val coverRect = heldItem.coverBounds
     val hasCover = coverRect != null && heldItem.coverUrl != null
-    val naturalCoverPx = when {
-        hasCover && heldItem.coverSizePx > 0 -> heldItem.coverSizePx
-        hasCover -> coverRect.width.roundToInt().coerceAtLeast(1)
-        heldItem.bounds.width <= heldItem.bounds.height * 1.6f -> heldItem.bounds.width.roundToInt().coerceAtLeast(1)
-        else -> heldItem.bounds.height.roundToInt().coerceAtLeast(1)
-    }
+    // One common pop size for every cover, on every screen. The size never
+    // comes from the held card: a big hero card, a small shelf card and a
+    // card cut off at the screen edge all pop at this same size. The held
+    // cover bounds only set where the pop starts its travel from.
+    val popCoverDp = 216.dp
+    val naturalCoverPx = with(LocalDensity.current) { popCoverDp.roundToPx() }.coerceAtLeast(1)
     val coverOnly = hasCover || naturalCoverPx <= heldItem.bounds.height
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val plate = if (dark) Color(0xFF0A0A0A) else Color.White
