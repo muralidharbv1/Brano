@@ -29,10 +29,6 @@ Turn on "Install unknown apps" for the app you download with.
 
 ## Build
 
-```bash
-./gradlew :app:assembleProdRelease
-```
-
 Copy `keystore.properties.example` to `keystore.properties` and fill it in to sign your build.
 
 ## License
