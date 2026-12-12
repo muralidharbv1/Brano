@@ -220,7 +220,7 @@ fun <T : Any> HeldContextMenu(
                             model = request,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(coverDp),
+                            modifier = Modifier.clip(cardShape).size(coverDp),
                         )
                     }
                     heldItem.title?.takeIf { it.isNotBlank() }?.let { titleText ->
