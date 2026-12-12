@@ -1,0 +1,33 @@
+name: Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - name: Signing key
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > MusiX-release.jks
+          {
+            echo "storeFile=MusiX-release.jks"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+          } > keystore.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleProdRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusiX-v1
+          path: app/build/outputs/apk/prod/release/*.apk
