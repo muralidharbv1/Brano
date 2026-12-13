@@ -113,6 +113,12 @@ fun LibraryScreen(
      */
     links: List<LibraryLink>,
     /**
+     * Local Music as a cover card: drawn in the Playlists grid right after the
+     * New playlist tile, at the same cover size as a playlist, so the files on
+     * the device sit with the account's playlists instead of in the folder list.
+     */
+    localMusic: ShelfItem? = null,
+    /**
      * The "On device" shelf under that list: the releases kept on this device
      * whole. Left off the page entirely while there are none.
      */
@@ -168,6 +174,7 @@ fun LibraryScreen(
                         onItemLongPress = onShelfItemLongPress,
                         onNewPlaylist = onNewPlaylist,
                         onShowAll = { onShowAll(emptyPlaylists) },
+                        localMusic = localMusic,
                     )
                 }
                 item {
@@ -202,6 +209,7 @@ fun LibraryScreen(
                                 onItemLongPress = onShelfItemLongPress,
                                 onNewPlaylist = onNewPlaylist,
                                 onShowAll = { onShowAll(emptyPlaylists) },
+                                localMusic = localMusic,
                             )
                         }
                     }
@@ -216,6 +224,7 @@ fun LibraryScreen(
                                     onNewPlaylist = onNewPlaylist,
                                     onShowAll = { onShowAll(pinnedFirst) },
                                     pinnedPlaylists = pinnedPlaylists,
+                                    localMusic = localMusic,
                                 )
                             } else {
                                 LibraryGridShelf(
@@ -317,9 +326,15 @@ private fun PlaylistShelf(
     onNewPlaylist: () -> Unit,
     onShowAll: () -> Unit,
     pinnedPlaylists: List<String> = emptyList(),
+    localMusic: ShelfItem? = null,
 ) {
+    // New playlist holds the first slot, Local Music the second, so the two
+    // fill the opening row together and the playlists start on the row under
+    // them — every cover in the grid is drawn at the same size, by the same
+    // card.
     val tiles = buildList {
         add(null as ShelfItem?)
+        localMusic?.let { add(it) }
         addAll(shelf.items)
     }
     Column(Modifier.padding(bottom = 26.dp)) {

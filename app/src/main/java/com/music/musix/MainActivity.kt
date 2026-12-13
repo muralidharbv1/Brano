@@ -165,6 +165,7 @@ import com.music.musix.ui.screens.EqualizerScreen
 import com.music.musix.ui.screens.HistoryScreen
 import com.music.musix.ui.screens.libraryDeviceItems
 import com.music.musix.ui.screens.libraryLinks
+import com.music.musix.ui.screens.localMusicItem
 import com.music.musix.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.musix.ui.screens.SignatureApiEditor
 import com.music.musix.ui.screens.SettingsScreen
@@ -3172,6 +3173,7 @@ private fun MusiXApp(
                                     pullState = libraryPull,
                                     contentPadding = listPadding,
                                     links = libraryLinks(),
+                                    localMusic = localMusicItem(),
                                     deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
                                 )
                             }

@@ -22,9 +22,10 @@ import com.music.musix.download.SavedCollection
 // sits on its "On device" shelf.
 
 /**
- * The phone's folders, drawn as a list at the top of the page: Downloads and
- * Local Music, the song cache when Settings has it shown, and the two remote
- * libraries it can reach.
+ * The phone's folders, drawn as a list at the top of the page: Downloads, the
+ * song cache when Settings has it shown, and the two remote libraries it can
+ * reach. Local Music is not here — it is a cover in the Playlists grid; see
+ * [localMusicItem].
  */
 @Composable
 fun libraryLinks(): List<LibraryLink> {
@@ -47,11 +48,6 @@ fun libraryLinks(): List<LibraryLink> {
             stringResource(R.string.downloads),
             stringResource(R.string.downloaded_songs),
             "local:downloads",
-        ),
-        link(
-            stringResource(R.string.local_music),
-            stringResource(R.string.audio_files_on_device),
-            "local:all",
         ),
         // Opt-in from Settings → Storage: what the song cache is holding from
         // YouTube and JioSaavn. See [com.music.musix.playback.AudioCache.cachedSongs].
@@ -99,6 +95,20 @@ fun libraryDeviceItems(downloadedReleases: List<SavedCollection>): List<ShelfIte
         )
     }
 }
+
+/**
+ * Local Music as the Library's own cover card: the same [ShelfItem] the folder
+ * used to be, drawn in the Playlists grid beside the New playlist tile instead
+ * of as a row in the folder list.
+ */
+@Composable
+fun localMusicItem(): ShelfItem = ShelfItem(
+    title = stringResource(R.string.local_music),
+    subtitle = stringResource(R.string.audio_files_on_device),
+    thumbnailUrl = null,
+    videoId = null,
+    browseId = "local:all",
+)
 
 /**
  * The glyph a device folder is drawn with — its row on the Library page, and
