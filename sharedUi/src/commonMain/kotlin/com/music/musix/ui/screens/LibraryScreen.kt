@@ -6,13 +6,17 @@ import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.Color
 import com.music.musix.ui.components.playlistSourceLogo
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +36,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -113,9 +119,10 @@ fun LibraryScreen(
      */
     links: List<LibraryLink>,
     /**
-     * Local Music as a cover card: drawn in the Playlists grid right after the
-     * New playlist tile, at the same cover size as a playlist, so the files on
-     * the device sit with the account's playlists instead of in the folder list.
+     * Local Music as a cover card: drawn first in the Playlists grid, ahead of
+     * the New playlist tile and the account's playlists, at the same cover size
+     * as a playlist — so the files on the device sit with the account's
+     * playlists, and are there before any of them have loaded.
      */
     localMusic: ShelfItem? = null,
     /**
@@ -187,7 +194,22 @@ fun LibraryScreen(
                 return@LazyColumn
             }
             when (state) {
-                is UiState.Loading -> librarySkeleton()
+                is UiState.Loading -> {
+                    // Local Music and New playlist need no account, no network
+                    // and no wait: they are drawn at once, on the row they will
+                    // have once the playlists land under them.
+                    item(key = "shelf:$PLAYLISTS") {
+                        PlaylistShelf(
+                            shelf = HomeShelf(PLAYLISTS, emptyList()),
+                            onItemClick = onShelfItemClick,
+                            onItemLongPress = onShelfItemLongPress,
+                            onNewPlaylist = onNewPlaylist,
+                            onShowAll = {},
+                            localMusic = localMusic,
+                        )
+                    }
+                    librarySkeleton()
+                }
                 is UiState.Error -> item {
                     MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
@@ -311,8 +333,8 @@ private val LINK_ICON_SIZE = 24.dp
 private val LINK_ICON_GAP = 16.dp
 
 /**
- * The Playlists shelf on Library: New playlist first, then the playlists
- * themselves, two per row, as many rows as the playlists need.
+ * The Playlists shelf on Library: Local Music first, then New playlist, then
+ * the playlists themselves, two per row, as many rows as the playlists need.
  *
  * The section stays in the Library page's own scroll. Every other shelf
  * (Artists, Subscriptions, On device) keeps its single scrolling preview
@@ -328,13 +350,13 @@ private fun PlaylistShelf(
     pinnedPlaylists: List<String> = emptyList(),
     localMusic: ShelfItem? = null,
 ) {
-    // New playlist holds the first slot, Local Music the second, so the two
-    // fill the opening row together and the playlists start on the row under
-    // them — every cover in the grid is drawn at the same size, by the same
-    // card.
+    // Local Music takes the first slot: it is on the device, so it is there
+    // before anything that has to be fetched. New playlist is second, then the
+    // account's own playlists in their order (pinned first), two per row —
+    // every cover in the grid is drawn at the same size.
     val tiles = buildList {
-        add(null as ShelfItem?)
         localMusic?.let { add(it) }
+        add(null as ShelfItem?)
         addAll(shelf.items)
     }
     Column(Modifier.padding(bottom = 26.dp)) {
@@ -355,14 +377,25 @@ private fun PlaylistShelf(
                             modifier = Modifier.weight(1f),
                         )
                     } else {
-                        ShelfCard(
-                            item = tile,
-                            onClick = { onItemClick(tile) },
-                            onLongPress = { onItemLongPress(tile) },
-                            modifier = Modifier.weight(1f),
-                            isPinned = tile.browseId != null && tile.browseId in pinnedPlaylists,
-                            source = playlistSourceLogo(tile.browseId),
-                        )
+                        if (tile.browseId == LOCAL_MUSIC_ID) {
+                            // A folder, not a playlist: the New playlist tile's
+                            // own grey, so it reads as the odd one out in a grid
+                            // of covers.
+                            LocalMusicCard(
+                                item = tile,
+                                onClick = { onItemClick(tile) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            ShelfCard(
+                                item = tile,
+                                onClick = { onItemClick(tile) },
+                                onLongPress = { onItemLongPress(tile) },
+                                modifier = Modifier.weight(1f),
+                                isPinned = tile.browseId != null && tile.browseId in pinnedPlaylists,
+                                source = playlistSourceLogo(tile.browseId),
+                            )
+                        }
                     }
                 }
                 if (rowTiles.size == 1) {
@@ -371,6 +404,56 @@ private fun PlaylistShelf(
             }
             Spacer(Modifier.heightIn(min = LIBRARY_GRID_SPACING))
         }
+    }
+}
+
+/** The Local Music folder's page id — see `libraryLinks`' replacement, `localMusicItem`. */
+private const val LOCAL_MUSIC_ID = "local:all"
+
+/** The card corners, shared by every tile in the Playlists grid. */
+private val TILE_SHAPE = RoundedCornerShape(12.dp)
+
+/**
+ * Local Music's tile: the New playlist card's grey, matched to the same cover
+ * size and the same two lines of text as the playlists beside it, with a
+ * hairline edge so a folder still reads as a folder. No gradient, no
+ * animation — it is a flat tile, which costs nothing to draw while the account's
+ * playlists are still on their way.
+ */
+@Composable
+private fun LocalMusicCard(item: ShelfItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.clickable(onClick = onClick)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(TILE_SHAPE)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), TILE_SHAPE),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.LibraryMusic,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(34.dp),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = item.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = item.subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
