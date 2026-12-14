@@ -353,6 +353,9 @@ class MainActivity : AppCompatActivity() {
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
         com.music.musix.data.sources.LosslessRenewLink.consume(this, intent)
+        // A build that dropped an icon alias the phone had chosen would leave
+        // no launcher entry behind; put the default one back.
+        AppIcon.ensureEnabled(this)
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val systemFont by AppSettings.systemFont.collectAsStateWithLifecycle()

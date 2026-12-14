@@ -291,19 +291,6 @@
             </intent-filter>
         </activity-alias>
 
-        <activity-alias
-            android:name=".LauncherGlassLight"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_liquid_glass"
-            android:roundIcon="@mipmap/ic_liquid_glass"
-            android:label="@string/app_name"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <activity-alias
             android:name=".LauncherGlassDark"
@@ -319,12 +306,22 @@
             </intent-filter>
         </activity-alias>
 
+
+
+
+
+
+
+
+
+
+
         <activity-alias
-            android:name=".LauncherGlassClear"
+            android:name=".LauncherPick01"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_liquid_glass_clear"
-            android:roundIcon="@mipmap/ic_liquid_glass_clear"
+            android:icon="@mipmap/ic_pick_01"
+            android:roundIcon="@mipmap/ic_pick_01"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -334,11 +331,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherGlassClearDark"
+            android:name=".LauncherPick02"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_liquid_glass_clear_dark"
-            android:roundIcon="@mipmap/ic_liquid_glass_clear_dark"
+            android:icon="@mipmap/ic_pick_02"
+            android:roundIcon="@mipmap/ic_pick_02"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -348,11 +345,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherSamsungGlass"
+            android:name=".LauncherPick03"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_samsung_glass"
-            android:roundIcon="@mipmap/ic_samsung_glass"
+            android:icon="@mipmap/ic_pick_03"
+            android:roundIcon="@mipmap/ic_pick_03"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -362,11 +359,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherSamsungGlassDark"
+            android:name=".LauncherPick04"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_samsung_glass_dark"
-            android:roundIcon="@mipmap/ic_samsung_glass_dark"
+            android:icon="@mipmap/ic_pick_04"
+            android:roundIcon="@mipmap/ic_pick_04"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -376,11 +373,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherSamsungGlassClear"
+            android:name=".LauncherPick05"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_samsung_glass_clear"
-            android:roundIcon="@mipmap/ic_samsung_glass_clear"
+            android:icon="@mipmap/ic_pick_05"
+            android:roundIcon="@mipmap/ic_pick_05"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -390,11 +387,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherSamsungGlassClearDark"
+            android:name=".LauncherPick06"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_samsung_glass_clear_dark"
-            android:roundIcon="@mipmap/ic_samsung_glass_clear_dark"
+            android:icon="@mipmap/ic_pick_06"
+            android:roundIcon="@mipmap/ic_pick_06"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -404,11 +401,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherPixelGlass"
+            android:name=".LauncherPick07"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_pixel_glass"
-            android:roundIcon="@mipmap/ic_pixel_glass"
+            android:icon="@mipmap/ic_pick_07"
+            android:roundIcon="@mipmap/ic_pick_07"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -418,11 +415,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherPixelGlassDark"
+            android:name=".LauncherPick08"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_pixel_glass_dark"
-            android:roundIcon="@mipmap/ic_pixel_glass_dark"
+            android:icon="@mipmap/ic_pick_08"
+            android:roundIcon="@mipmap/ic_pick_08"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -432,11 +429,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherPixelGlassClear"
+            android:name=".LauncherPick09"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_pixel_glass_clear"
-            android:roundIcon="@mipmap/ic_pixel_glass_clear"
+            android:icon="@mipmap/ic_pick_09"
+            android:roundIcon="@mipmap/ic_pick_09"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -446,11 +443,221 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherPixelGlassClearDark"
+            android:name=".LauncherPick10"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_pixel_glass_clear_dark"
-            android:roundIcon="@mipmap/ic_pixel_glass_clear_dark"
+            android:icon="@mipmap/ic_pick_10"
+            android:roundIcon="@mipmap/ic_pick_10"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick11"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_11"
+            android:roundIcon="@mipmap/ic_pick_11"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick12"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_12"
+            android:roundIcon="@mipmap/ic_pick_12"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick13"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_13"
+            android:roundIcon="@mipmap/ic_pick_13"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick14"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_14"
+            android:roundIcon="@mipmap/ic_pick_14"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick15"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_15"
+            android:roundIcon="@mipmap/ic_pick_15"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick16"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_16"
+            android:roundIcon="@mipmap/ic_pick_16"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick17"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_17"
+            android:roundIcon="@mipmap/ic_pick_17"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick18"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_18"
+            android:roundIcon="@mipmap/ic_pick_18"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick19"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_19"
+            android:roundIcon="@mipmap/ic_pick_19"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick20"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_20"
+            android:roundIcon="@mipmap/ic_pick_20"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick21"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_21"
+            android:roundIcon="@mipmap/ic_pick_21"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick22"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_22"
+            android:roundIcon="@mipmap/ic_pick_22"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick23"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_23"
+            android:roundIcon="@mipmap/ic_pick_23"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick24"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_24"
+            android:roundIcon="@mipmap/ic_pick_24"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPick25"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_pick_25"
+            android:roundIcon="@mipmap/ic_pick_25"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>

@@ -25,6 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -500,6 +501,8 @@ private fun AppIconPicker() {
     ) {
         AppIcon.entries.forEach { option ->
             val selected = option == selectedIcon
+            val tile = RoundedCornerShape(22.dp)
+
             Column(
                 modifier = Modifier
                     .width(84.dp)
@@ -520,9 +523,18 @@ private fun AppIconPicker() {
                         factory = { ctx ->
                             android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
                         },
+                        // The pictures carry no name, so the chosen one marks
+                        // itself with a ring instead.
                         modifier = Modifier
                             .size(68.dp)
-                            .clip(RoundedCornerShape(22.dp)),
+                            .clip(tile)
+                            .then(
+                                if (selected) {
+                                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tile)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     )
                 } else {
                     Image(
@@ -534,16 +546,20 @@ private fun AppIconPicker() {
                             .scale(1.5f),
                     )
                 }
-                Text(
-                    text = stringResource(option.labelRes),
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                // The pictures the user handed in carry no name, so they are
+                // left as pictures.
+                if (option.labelRes != 0) {
+                    Text(
+                        text = stringResource(option.labelRes),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
         }
     }

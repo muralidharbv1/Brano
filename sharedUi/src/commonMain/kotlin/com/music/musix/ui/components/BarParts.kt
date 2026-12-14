@@ -223,9 +223,10 @@ fun Modifier.miniPlayerGestures(
     val settle = remember { arrayOfNulls<Job>(1) }
     // The bar's sideways travel under a track swipe. The bar hands this in, so
     // its cover and text make the move rather than the whole bar; without one
-    // it keeps a travel of its own, as before.
-    val ownSlide = remember { Animatable(0f) }
-    val slide = swipe?.offset ?: ownSlide
+    // it keeps a travel of its own.
+    val ownSwipe = remember { MiniPlayerSwipeState() }
+    val slide = swipe ?: ownSwipe
+    val slideJob = remember { arrayOfNulls<Job>(1) }
     val haptics = rememberHaptics()
     return pointerInput(Unit) {
         val tension = TRACK_SWIPE_TENSION.toPx()
@@ -261,18 +262,22 @@ fun Modifier.miniPlayerGestures(
                 // [TRACK_SWIPE_TENSION_TRAVEL] of it), ticks as it breaks free, then follows the finger.
                 // Let go past a quarter of the bar's width and it flies out, the track changes, and it
                 // comes back in from the other side; short of that it springs home.
+                // A settle still running from the last swipe would write over
+                // the finger's own positions, so it is stopped first.
+                slideJob[0]?.cancel()
                 var dragged = slopped.position.x - down.position.x
                 var free = false
+                // The finger writes where the content is, straight into the
+                // state the content reads at draw time: no coroutine, no
+                // animation and no recomposition per pointer event. Starting
+                // a snap animation on every move was what made the swipe
+                // stutter, and it made the content trail the thumb.
                 fun follow() {
-                    val target = if (free) dragged else {
+                    slide.x = if (free) {
+                        dragged
+                    } else {
                         val pulled = (abs(dragged) / tension).coerceAtMost(1f)
                         tensionTravel * pulled * sign(dragged)
-                    }
-                    scope.launch {
-                        slide.animateTo(
-                            target,
-                            if (free) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessHigh) else snap(),
-                        )
                     }
                 }
                 follow()
@@ -281,26 +286,30 @@ fun Modifier.miniPlayerGestures(
                     dragged += change.positionChange().x
                     change.consume()
                     if (!free && abs(dragged) >= tension) {
+                        // Breaking free of the tension: one tick, and from here
+                        // the content tracks the finger exactly.
                         free = true
                         haptics.play(Haptic.Tick)
-                        scope.launch { slide.animateTo(dragged, spring(0.8f, Spring.StiffnessLow)) }
-                    } else {
-                        follow()
                     }
+                    follow()
                 }
                 val threshold = size.width * TRACK_SWIPE_FRACTION
                 val crossed = finished && abs(dragged) > threshold
                 if (!crossed) {
-                    scope.launch { slide.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)) }
+                    slideJob[0] = scope.launch {
+                        slide.settleTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                    }
                     return@awaitEachGesture
                 }
+                // Let go past the threshold: the content flies out, the track
+                // changes, and the next one slides in from the far side.
                 val next = dragged < 0f
                 val exit = if (next) -size.width.toFloat() else size.width.toFloat()
-                scope.launch {
-                    slide.animateTo(exit, tween(160, easing = FastOutSlowInEasing))
+                slideJob[0] = scope.launch {
+                    slide.settleTo(exit, tween(150, easing = FastOutSlowInEasing))
                     if (next) currentOnNext() else currentOnPrevious()
-                    slide.snapTo(-exit * 0.6f)
-                    slide.animateTo(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow))
+                    slide.x = -exit * 0.55f
+                    slide.settleTo(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow))
                 }
                 return@awaitEachGesture
             }
@@ -356,10 +365,26 @@ fun Modifier.miniPlayerGestures(
  */
 @Stable
 class MiniPlayerSwipeState {
-    internal val offset = Animatable(0f)
+    private val offset = mutableFloatStateOf(0f)
 
-    /** Where the bar's content is, in pixels. Read at draw time. */
-    val x: Float get() = offset.value
+    /**
+     * Where the bar's content is, in pixels. Read at draw time, and written
+     * straight off the finger — a plain float state rather than an
+     * [Animatable], because a thumb that moves on every frame cannot wait on
+     * an animation queue.
+     */
+    var x: Float
+        get() = offset.floatValue
+        internal set(value) {
+            offset.floatValue = value
+        }
+
+    /** Glides from where the content is now to [target] under [spec]. */
+    internal suspend fun settleTo(target: Float, spec: AnimationSpec<Float>) {
+        animate(initialValue = x, targetValue = target, animationSpec = spec) { value, _ ->
+            x = value
+        }
+    }
 }
 
 /** One of these per bar; held across recompositions. */
@@ -378,8 +403,14 @@ fun Modifier.miniPlayerSwipeContent(swipe: MiniPlayerSwipeState?): Modifier =
     } else {
         graphicsLayer {
             val dx = swipe.x
+            val across = (abs(dx) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
             translationX = dx
-            alpha = (1f - abs(dx) / (size.width * 0.7f)).coerceIn(0f, 1f)
+            // A light fade and shrink as it leaves, so the two tracks read as
+            // one piece handing over to the next rather than text snapping.
+            alpha = (1f - across * 1.25f).coerceIn(0f, 1f)
+            val scale = 1f - across * 0.06f
+            scaleX = scale
+            scaleY = scale
         }
     }
 

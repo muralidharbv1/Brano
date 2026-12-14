@@ -39,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -187,15 +189,25 @@ fun MiniPlayer(
                     onPrevious()
                 },
             )
+            // A soft lift off the page, so the pill reads as floating above the
+            // tab bar rather than painted onto it. One layer, no blur work.
+            .shadow(10.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(shape)
-            .then(
+            .background(
+                // A shallow vertical gradient instead of a flat fill: the top
+                // catches a little more light, which rounds the pill off.
                 if (reduceDynamicBlur) {
-                    Modifier.background(MaterialTheme.colorScheme.surface)
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.surfaceVariant,
+                            MaterialTheme.colorScheme.surface,
+                        ),
+                    )
                 } else {
-                    Modifier.background(Color(0xFF0A0A0A))
+                    Brush.verticalGradient(listOf(Color(0xFF17171D), Color(0xFF07070A)))
                 },
             )
-            .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+            .border(0.6.dp, Color.White.copy(alpha = 0.12f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
