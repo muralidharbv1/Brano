@@ -288,15 +288,19 @@ private fun GlassNowPlaying(
         label = "accessoryPressScale",
     )
 
-    val artSize = if (isInline) 32.dp else 40.dp
+    // Expanded, this is the mini player, so it takes the mini player's sizes —
+    // the same 46dp cover and 66dp height [MiniPlayer] has.
+    val artSize = if (isInline) 32.dp else 46.dp
     // Collapsed, the cover is a circle, as in the iOS 26 bar: it sits at the
     // round end of a pill and echoes it. Expanded it keeps its rounded square.
     // Half the size rather than a percent so the player, flying its artwork
     // into this cover as it closes, can round off into the same radius it
     // lands on — see [playerDockArt].
-    val artCorner = if (isInline) artSize / 2 else 8.dp
-    val glyphSlot = if (isInline) 32.dp else 40.dp
-    val glyphSize = if (isInline) 24.dp else 32.dp
+    val artCorner = if (isInline) artSize / 2 else 10.dp
+    val glyphSlot = if (isInline) 32.dp else 44.dp
+    val glyphSize = if (isInline) 24.dp else 36.dp
+    // What a track swipe moves: the cover and the lines beside it, not the bar.
+    val swipe = rememberMiniPlayerSwipeState()
 
     Box(
         // Inline, the accessory is stretched to the row's height by the tab bar
@@ -315,6 +319,7 @@ private fun GlassNowPlaying(
             // Outside the press scale, which it lifts along with everything else.
             .miniPlayerGestures(
                 pull = pull,
+                swipe = swipe,
                 onNext = {
                     haptics.play(Haptic.SkipNext)
                     onNext()
@@ -340,67 +345,77 @@ private fun GlassNowPlaying(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = if (isInline) 8.dp else 12.dp,
-                    vertical = if (isInline) 4.dp else 8.dp,
+                    horizontal = if (isInline) 8.dp else 14.dp,
+                    vertical = if (isInline) 4.dp else 10.dp,
                 ),
         ) {
-            Box(
+            // The swiping half: the cover and the lines beside it slide and fade
+            // as one piece under a track swipe, while the bar and its transport
+            // stay put. Off the gesture's own state, so nothing recomposes.
+            Row(
                 modifier = Modifier
-                    .size(artSize)
-                    // Whichever of the two densities is on screen is the one
-                    // the player flies to: only one is composed at rest.
-                    .playerDockArt(dock, artCorner)
-                    .clip(RoundedCornerShape(artCorner))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .weight(1f)
+                    .miniPlayerSwipeContent(swipe),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
-                // AutoMix's artwork transition, where the host provides it.
-                val autoMixArtwork = LocalMiniAutoMixArtwork.current
-                if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.matchParentSize()) else AsyncImage(
-                    model = miniArtModel,
-                    contentDescription = null,
-                    // A music video's frame is 16:9: cropped to the square, as every other cover is.
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
-            Spacer(Modifier.width(if (isInline) 8.dp else 10.dp))
-            if (isInline) {
-                Text(
-                    text = song.title,
-                    // The same size the expanded row sets it in. Collapsing the
-                    // bar drops the artist line and the skip button, not the
-                    // title's weight in the row — a title that shrank as well
-                    // would read as a different component rather than the same
-                    // one folded up, and the shared element carrying it between
-                    // the two states has one less thing to interpolate.
-                    //
-                    // It costs nothing in height: the row is stretched to the
-                    // tab pill's 45dp either way, and titleMedium's line box
-                    // still clears the 32dp artwork beside it.
-                    style = MaterialTheme.typography.titleMedium,
-                    color = contentColor,
-                    // The inline row shares its width with the tab pill and the
-                    // Search circle, so most titles will not fit at this size.
-                    // Cut with an ellipsis rather than wrapped or scaled.
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                Column(Modifier.weight(1f)) {
-                    ExplicitSongTitle(
-                        song = song,
+                Box(
+                    modifier = Modifier
+                        .size(artSize)
+                        // Whichever of the two densities is on screen is the one
+                        // the player flies to: only one is composed at rest.
+                        .playerDockArt(dock, artCorner)
+                        .clip(RoundedCornerShape(artCorner))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
+                    // AutoMix's artwork transition, where the host provides it.
+                    val autoMixArtwork = LocalMiniAutoMixArtwork.current
+                    if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.matchParentSize()) else AsyncImage(
+                        model = miniArtModel,
+                        contentDescription = null,
+                        // A music video's frame is 16:9: cropped to the square, as every other cover is.
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
+                Spacer(Modifier.width(if (isInline) 8.dp else 12.dp))
+                if (isInline) {
+                    Text(
+                        text = song.title,
+                        // The same size the expanded row sets it in. Collapsing the
+                        // bar drops the artist line and the skip button, not the
+                        // title's weight in the row — a title that shrank as well
+                        // would read as a different component rather than the same
+                        // one folded up, and the shared element carrying it between
+                        // the two states has one less thing to interpolate.
+                        //
+                        // It costs nothing in height: the row is stretched to the
+                        // tab pill's 45dp either way, and titleMedium's line box
+                        // still clears the 32dp artwork beside it.
                         style = MaterialTheme.typography.titleMedium,
                         color = contentColor,
-                    )
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = contentColor.copy(alpha = 0.7f),
+                        // The inline row shares its width with the tab pill and the
+                        // Search circle, so most titles will not fit at this size.
+                        // Cut with an ellipsis rather than wrapped or scaled.
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
+                } else {
+                    Column(Modifier.weight(1f)) {
+                        ExplicitSongTitle(
+                            song = song,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = contentColor,
+                        )
+                        Text(
+                            text = song.artist,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = contentColor.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             // Previous, play, next, as Melo's mini player has them. Dropped inline with next.

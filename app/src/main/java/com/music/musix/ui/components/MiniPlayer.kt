@@ -77,7 +77,7 @@ import kotlin.math.sqrt
  * The transport buttons' touch target. Material's default 48dp is what a bar
  * this slim is really made of, so it sets the height on its own.
  */
-private val GLYPH_SLOT = 40.dp
+private val GLYPH_SLOT = 44.dp
 
 /**
  * The play and skip glyphs themselves.
@@ -85,13 +85,13 @@ private val GLYPH_SLOT = 40.dp
  * Deliberately grown inside [GLYPH_SLOT] rather than by growing the slot: the
  * slot is level with the 40dp artwork opposite it, and it is the taller of the
  * two that sets the row's height — so a bigger slot would make the whole bar
- * taller, which is not what a bigger glyph is being asked for. At 32 there is
+ * taller, which is not what a bigger glyph is being asked for. At 36 there is
  * still 4dp of clearance to the slot's edge on every side.
  */
-private val GLYPH_SIZE = 32.dp
+private val GLYPH_SIZE = 36.dp
 
 /** The spinner that stands in for the play glyph, kept in proportion to it. */
-private val SPINNER_SIZE = 22.dp
+private val SPINNER_SIZE = 25.dp
 
 /**
  * The gap between the two transport controls.
@@ -108,10 +108,10 @@ private val SPINNER_SIZE = 22.dp
 private val TRANSPORT_GAP = 8.dp
 
 /**
- * Vertical padding, which with the 40dp artwork sets the bar's height at 56dp
- * and so its pill radius at 28.
+ * Vertical padding, which with the [ART_SIZE] artwork sets the bar's height at
+ * 66dp and so its pill radius at 33.
  */
-private val ROW_PADDING_VERTICAL = 8.dp
+private val ROW_PADDING_VERTICAL = 10.dp
 
 /**
  * Horizontal padding, deliberately larger than the vertical.
@@ -120,10 +120,10 @@ private val ROW_PADDING_VERTICAL = 8.dp
  * one beside it but the one curving away above and below it. At the artwork's
  * top corner that edge has already come 8.4dp in from the left — level with
  * where square corners would have put the whole side. Padding the ends by the
- * vertical figure would leave the artwork touching the curve; 12 clears it
+ * vertical figure would leave the artwork touching the curve; 14 clears it
  * with room, and reads as centred rather than jammed into the round.
  */
-private val ROW_PADDING_HORIZONTAL = 12.dp
+private val ROW_PADDING_HORIZONTAL = 14.dp
 
 /**
  * The artwork's corner, on the 8dp every other thumbnail in the app carries.
@@ -133,10 +133,17 @@ private val ROW_PADDING_HORIZONTAL = 12.dp
  * height happens to be — so that constraint is gone and the artwork can go
  * back to matching [SongRow].
  */
-private val ART_CORNER = 8.dp
+private val ART_CORNER = 10.dp
 
-/** The mini player's cover for a music video: 16:9 at the cover's 40dp height. */
-private val VIDEO_ART_WIDTH = 71.dp
+/**
+ * The cover's side, and so with [ROW_PADDING_VERTICAL] the bar's height. It was
+ * 40; the bar reads better a size up, and the transport grew by the same step
+ * so the two ends of the row still weigh the same.
+ */
+private val ART_SIZE = 46.dp
+
+/** The mini player's cover for a music video: 16:9 at the cover's own height. */
+private val VIDEO_ART_WIDTH = 82.dp
 /** Frosted mini player that rides just above the floating tab bar. */
 @Composable
 fun MiniPlayer(
@@ -160,12 +167,17 @@ fun MiniPlayer(
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
     val shape = RoundedCornerShape(percent = 50)
+    // What a track swipe moves: the cover and the two lines beside it. The bar
+    // and its transport stay where they are — a bar that slid about under the
+    // thumb read as the whole player moving, and it carried the buttons with it.
+    val swipe = rememberMiniPlayerSwipeState()
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
+                swipe = swipe,
                 onNext = {
                     haptics.play(Haptic.SkipNext)
                     onNext()
@@ -204,45 +216,55 @@ fun MiniPlayer(
             // the square every other track has.
             val showsVideo = false
             val artWidth by animateDpAsState(
-                targetValue = if (showsVideo) VIDEO_ART_WIDTH else 40.dp,
+                targetValue = if (showsVideo) VIDEO_ART_WIDTH else ART_SIZE,
                 label = "miniArtWidth",
             )
-            Box(
+            // The swiping half of the bar: cover, title, artist, in one row that
+            // slides and fades together, so the two halves of a track change as
+            // one piece.
+            Row(
                 modifier = Modifier
-                    .size(width = artWidth, height = 40.dp)
-                    .playerDockArt(dock, ART_CORNER)
-                    .clip(RoundedCornerShape(ART_CORNER))
-                    .thumbnailBorder(RoundedCornerShape(ART_CORNER))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .weight(1f)
+                    .miniPlayerSwipeContent(swipe),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
-                // AutoMix's artwork transition, provided by the host that knows the queue.
-                val autoMixArtwork = LocalMiniAutoMixArtwork.current
-                if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.fillMaxSize()) else AsyncImage(
-                    model = miniArtModel,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                // A music video keeps playing in the cover's place, cropped to
-                // it, as the web player's mini player does — at its lowest
-                // height, and only when asked for in Settings. The full player,
-                // when it is up, takes the picture over.
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                ExplicitSongTitle(
-                    song = song,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(width = artWidth, height = ART_SIZE)
+                        .playerDockArt(dock, ART_CORNER)
+                        .clip(RoundedCornerShape(ART_CORNER))
+                        .thumbnailBorder(RoundedCornerShape(ART_CORNER))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
+                    // AutoMix's artwork transition, provided by the host that knows the queue.
+                    val autoMixArtwork = LocalMiniAutoMixArtwork.current
+                    if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.fillMaxSize()) else AsyncImage(
+                        model = miniArtModel,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    // A music video keeps playing in the cover's place, cropped to
+                    // it, as the web player's mini player does — at its lowest
+                    // height, and only when asked for in Settings. The full player,
+                    // when it is up, takes the picture over.
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    ExplicitSongTitle(
+                        song = song,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = song.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             // Previous, play, next, as Melo's mini player has them.
             IconButton(

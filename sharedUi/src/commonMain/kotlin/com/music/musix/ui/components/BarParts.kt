@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -205,6 +206,7 @@ fun pullLift(pulled: Float, ease: Float): Float =
 @Composable
 fun Modifier.miniPlayerGestures(
     pull: MiniPlayerPull?,
+    swipe: MiniPlayerSwipeState? = null,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
 ): Modifier {
@@ -219,8 +221,11 @@ fun Modifier.miniPlayerGestures(
     // recomposing it.
     val lift = remember { mutableFloatStateOf(0f) }
     val settle = remember { arrayOfNulls<Job>(1) }
-    // The bar's sideways travel under a track swipe, as Melo's mini player moves (MiniPlayerDismissGestureHandler).
-    val slide = remember { Animatable(0f) }
+    // The bar's sideways travel under a track swipe. The bar hands this in, so
+    // its cover and text make the move rather than the whole bar; without one
+    // it keeps a travel of its own, as before.
+    val ownSlide = remember { Animatable(0f) }
+    val slide = swipe?.offset ?: ownSlide
     val haptics = rememberHaptics()
     return pointerInput(Unit) {
         val tension = TRACK_SWIPE_TENSION.toPx()
@@ -338,9 +343,45 @@ fun Modifier.miniPlayerGestures(
         }
     }.graphicsLayer {
         translationY = -lift.floatValue
-        translationX = slide.value
     }
 }
+
+/**
+ * A track swipe's sideways travel, held by the bar so its contents can move
+ * instead of it: the cover, the title and the artist slide out and the next
+ * track's slide in, while the bar itself and its transport buttons stay put.
+ *
+ * Read through [x] at draw time only — never in composition — so a swipe costs
+ * one layer property per frame and no recomposition at all.
+ */
+@Stable
+class MiniPlayerSwipeState {
+    internal val offset = Animatable(0f)
+
+    /** Where the bar's content is, in pixels. Read at draw time. */
+    val x: Float get() = offset.value
+}
+
+/** One of these per bar; held across recompositions. */
+@Composable
+fun rememberMiniPlayerSwipeState(): MiniPlayerSwipeState = remember { MiniPlayerSwipeState() }
+
+/**
+ * The half of the bar a track swipe moves — the cover and the two lines beside
+ * it — laid over the bar's own, which no longer travels. Fades as it goes, out
+ * to a little past its own width, so nothing is left hanging at the pill's
+ * edge; a layer property per frame, no recomposition.
+ */
+fun Modifier.miniPlayerSwipeContent(swipe: MiniPlayerSwipeState?): Modifier =
+    if (swipe == null) {
+        this
+    } else {
+        graphicsLayer {
+            val dx = swipe.x
+            translationX = dx
+            alpha = (1f - abs(dx) / (size.width * 0.7f)).coerceIn(0f, 1f)
+        }
+    }
 
 /**
  * The mini player's cover as one end of the player opening and closing — see
