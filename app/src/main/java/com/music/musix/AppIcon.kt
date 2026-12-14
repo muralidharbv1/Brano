@@ -8,10 +8,9 @@ import android.content.pm.PackageManager
  * The home-screen icon choices. Each is an `<activity-alias>` in the manifest
  * carrying the launcher intent filter; exactly one is enabled at a time.
  *
- * Two icons are drawn in the app — the shipped [Default] and the dark glass
- * one, named simply "Dark". Everything after them is a picture the user handed
- * in: a full-bleed image used as an adaptive icon's background, with no label
- * under it in the picker, so the row is the icons themselves and nothing else.
+ * Two icons only — the shipped [Default] and the dark glass one, named simply
+ * "Dark". Anything else a phone may still have chosen is dropped by
+ * [ensureEnabled], which puts [Default] back.
  *
  * [previewRes], where it is set, is the variant's foreground: the finished icon
  * in its own shape, shown as designed rather than through the launcher mask.
@@ -32,33 +31,7 @@ enum class AppIcon(
         R.string.app_icon_liquid_glass_dark,
         R.mipmap.ic_liquid_glass_dark_foreground,
         1.5f,
-    ),
-
-    Pick01("LauncherPick01", R.mipmap.ic_pick_01, 0, R.drawable.ic_pick_01),
-    Pick02("LauncherPick02", R.mipmap.ic_pick_02, 0, R.drawable.ic_pick_02),
-    Pick03("LauncherPick03", R.mipmap.ic_pick_03, 0, R.drawable.ic_pick_03),
-    Pick04("LauncherPick04", R.mipmap.ic_pick_04, 0, R.drawable.ic_pick_04),
-    Pick05("LauncherPick05", R.mipmap.ic_pick_05, 0, R.drawable.ic_pick_05),
-    Pick06("LauncherPick06", R.mipmap.ic_pick_06, 0, R.drawable.ic_pick_06),
-    Pick07("LauncherPick07", R.mipmap.ic_pick_07, 0, R.drawable.ic_pick_07),
-    Pick08("LauncherPick08", R.mipmap.ic_pick_08, 0, R.drawable.ic_pick_08),
-    Pick09("LauncherPick09", R.mipmap.ic_pick_09, 0, R.drawable.ic_pick_09),
-    Pick10("LauncherPick10", R.mipmap.ic_pick_10, 0, R.drawable.ic_pick_10),
-    Pick11("LauncherPick11", R.mipmap.ic_pick_11, 0, R.drawable.ic_pick_11),
-    Pick12("LauncherPick12", R.mipmap.ic_pick_12, 0, R.drawable.ic_pick_12),
-    Pick13("LauncherPick13", R.mipmap.ic_pick_13, 0, R.drawable.ic_pick_13),
-    Pick14("LauncherPick14", R.mipmap.ic_pick_14, 0, R.drawable.ic_pick_14),
-    Pick15("LauncherPick15", R.mipmap.ic_pick_15, 0, R.drawable.ic_pick_15),
-    Pick16("LauncherPick16", R.mipmap.ic_pick_16, 0, R.drawable.ic_pick_16),
-    Pick17("LauncherPick17", R.mipmap.ic_pick_17, 0, R.drawable.ic_pick_17),
-    Pick18("LauncherPick18", R.mipmap.ic_pick_18, 0, R.drawable.ic_pick_18),
-    Pick19("LauncherPick19", R.mipmap.ic_pick_19, 0, R.drawable.ic_pick_19),
-    Pick20("LauncherPick20", R.mipmap.ic_pick_20, 0, R.drawable.ic_pick_20),
-    Pick21("LauncherPick21", R.mipmap.ic_pick_21, 0, R.drawable.ic_pick_21),
-    Pick22("LauncherPick22", R.mipmap.ic_pick_22, 0, R.drawable.ic_pick_22),
-    Pick23("LauncherPick23", R.mipmap.ic_pick_23, 0, R.drawable.ic_pick_23),
-    Pick24("LauncherPick24", R.mipmap.ic_pick_24, 0, R.drawable.ic_pick_24),
-    Pick25("LauncherPick25", R.mipmap.ic_pick_25, 0, R.drawable.ic_pick_25);
+    );
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "com.music.musix.$alias")

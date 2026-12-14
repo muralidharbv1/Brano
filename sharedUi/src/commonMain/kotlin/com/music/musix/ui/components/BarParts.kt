@@ -382,16 +382,13 @@ fun Modifier.miniPlayerSwipeContent(swipe: MiniPlayerSwipeState?): Modifier =
     if (swipe == null) {
         this
     } else {
+        // Translation and nothing else. An alpha or a scale on this layer put
+        // the cover and both lines into an offscreen buffer that was rebuilt on
+        // every frame of the drag, which is what still stalled under the thumb.
+        // A transform alone is a property the renderer applies to the layer it
+        // already has.
         graphicsLayer {
-            val dx = swipe.x
-            val across = (abs(dx) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
-            translationX = dx
-            // A light fade and shrink as it leaves, so the two tracks read as
-            // one piece handing over to the next rather than text snapping.
-            alpha = (1f - across * 1.25f).coerceIn(0f, 1f)
-            val scale = 1f - across * 0.06f
-            scaleX = scale
-            scaleY = scale
+            translationX = swipe.x
         }
     }
 
