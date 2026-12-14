@@ -54,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import kotlin.math.sign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -145,12 +144,6 @@ val TAB_ICON_LABEL_GAP = 2.dp
 /** How far a sideways drag must carry (of the bar's width) to change the track, as Melo's. */
 private const val TRACK_SWIPE_FRACTION = 0.25f
 
-/** The finger travel a track swipe resists over before the bar breaks free and follows it. */
-private val TRACK_SWIPE_TENSION = 100.dp
-
-/** How far the bar moves across all of [TRACK_SWIPE_TENSION]. */
-private val TRACK_SWIPE_TENSION_TRAVEL = 30.dp
-
 /**
  * How much further a drag may go sideways than up and still be a pull. A
  * thumb swiping up from the bottom of the screen travels on an arc, and judged
@@ -229,8 +222,6 @@ fun Modifier.miniPlayerGestures(
     val slideJob = remember { arrayOfNulls<Job>(1) }
     val haptics = rememberHaptics()
     return pointerInput(Unit) {
-        val tension = TRACK_SWIPE_TENSION.toPx()
-        val tensionTravel = TRACK_SWIPE_TENSION_TRAVEL.toPx()
         val liftEase = PULL_LIFT_EASE.toPx()
         val maxVelocity = viewConfiguration.maximumFlingVelocity
         awaitEachGesture {
@@ -258,40 +249,28 @@ fun Modifier.miniPlayerGestures(
             val slopped = start
 
             if (!vertical) {
-                // Melo's swipe: the bar resists over the first [TRACK_SWIPE_TENSION] (showing at most
-                // [TRACK_SWIPE_TENSION_TRAVEL] of it), ticks as it breaks free, then follows the finger.
-                // Let go past a quarter of the bar's width and it flies out, the track changes, and it
-                // comes back in from the other side; short of that it springs home.
-                // A settle still running from the last swipe would write over
-                // the finger's own positions, so it is stopped first.
-                slideJob[0]?.cancel()
-                var dragged = slopped.position.x - down.position.x
-                var free = false
+                // The content follows the finger one to one from the first
+                // pixel past the slop. It used to resist over the first 100dp
+                // as Melo's does, which read as lag under a thumb: the cover
+                // did not move while the finger did. Straight tracking is what
+                // makes the swipe feel attached.
+                //
                 // The finger writes where the content is, straight into the
                 // state the content reads at draw time: no coroutine, no
                 // animation and no recomposition per pointer event. Starting
                 // a snap animation on every move was what made the swipe
                 // stutter, and it made the content trail the thumb.
-                fun follow() {
-                    slide.x = if (free) {
-                        dragged
-                    } else {
-                        val pulled = (abs(dragged) / tension).coerceAtMost(1f)
-                        tensionTravel * pulled * sign(dragged)
-                    }
-                }
-                follow()
+                //
+                // A settle still running from the last swipe would write over
+                // the finger's own positions, so it is stopped first.
+                slideJob[0]?.cancel()
+                var dragged = slopped.position.x - down.position.x
+                slide.x = dragged
                 // Read before consuming: a consumed change reports no movement.
                 val finished = drag(pointer) { change ->
                     dragged += change.positionChange().x
                     change.consume()
-                    if (!free && abs(dragged) >= tension) {
-                        // Breaking free of the tension: one tick, and from here
-                        // the content tracks the finger exactly.
-                        free = true
-                        haptics.play(Haptic.Tick)
-                    }
-                    follow()
+                    slide.x = dragged
                 }
                 val threshold = size.width * TRACK_SWIPE_FRACTION
                 val crossed = finished && abs(dragged) > threshold
@@ -301,8 +280,10 @@ fun Modifier.miniPlayerGestures(
                     }
                     return@awaitEachGesture
                 }
-                // Let go past the threshold: the content flies out, the track
-                // changes, and the next one slides in from the far side.
+                // Let go past the threshold: one tick for the track change,
+                // the content flies out, the track changes, and the next one
+                // slides in from the far side.
+                haptics.play(Haptic.Tick)
                 val next = dragged < 0f
                 val exit = if (next) -size.width.toFloat() else size.width.toFloat()
                 slideJob[0] = scope.launch {

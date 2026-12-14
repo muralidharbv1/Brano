@@ -29,8 +29,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -517,34 +519,46 @@ private fun AppIconPicker() {
                 // A glass foreground holds the finished icon in its own shape on the
                 // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
                 // Only the default goes through an adaptive mask.
-                val preview = option.previewRes
-                if (preview == null) {
-                    AndroidView(
-                        factory = { ctx ->
-                            android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
-                        },
-                        // The pictures carry no name, so the chosen one marks
-                        // itself with a ring instead.
-                        modifier = Modifier
-                            .size(68.dp)
-                            .clip(tile)
-                            .then(
-                                if (selected) {
-                                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tile)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(preview),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .size(68.dp)
-                            .scale(1.5f),
-                    )
+                // The pictures carry no name, so the chosen one marks itself
+                // with a ring, the same ring on every tile.
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(tile)
+                        .then(
+                            if (selected) {
+                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tile)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val preview = option.previewRes
+                    if (preview == null) {
+                        // Only the default goes through the launcher's own mask.
+                        AndroidView(
+                            factory = { ctx ->
+                                android.widget.ImageView(ctx).apply {
+                                    setImageResource(option.iconRes)
+                                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        // Drawn from the picture itself rather than from the
+                        // adaptive icon: the adaptive icon held a reference back
+                        // to itself and drew nothing, so every tile was blank.
+                        Image(
+                            painter = painterResource(preview),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .scale(option.previewScale),
+                        )
+                    }
                 }
                 // The pictures the user handed in carry no name, so they are
                 // left as pictures.

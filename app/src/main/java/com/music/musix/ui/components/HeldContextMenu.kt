@@ -191,7 +191,11 @@ fun <T : Any> HeldContextMenu(
             // item's own bounds plus the plate's margin.
             Box(
                 Modifier
-                    .then(if (reduceMotion) Modifier else Modifier.shadow(20.dp, cardShape, clip = false))
+                    // The shadow belongs to whatever is opaque. With a plate it is
+                    // the plate's shape; without one the card is wider than the
+                    // cover, and a shadow of that wider box shows as a grey band
+                    // around the cover. The cover carries its own shadow instead.
+                    .then(if (reduceMotion || coverOnly) Modifier else Modifier.shadow(20.dp, cardShape, clip = false))
                     .pointerInput(Unit) {}
                     .clip(cardShape)
                     .background(plateColor)
@@ -220,7 +224,13 @@ fun <T : Any> HeldContextMenu(
                             model = request,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.clip(cardShape).size(coverDp),
+                            modifier = Modifier
+                                .then(
+                                    if (reduceMotion || !coverOnly) Modifier
+                                    else Modifier.shadow(18.dp, cardShape, clip = true),
+                                )
+                                .clip(cardShape)
+                                .size(coverDp),
                         )
                     }
                     heldItem.title?.takeIf { it.isNotBlank() }?.let { titleText ->
