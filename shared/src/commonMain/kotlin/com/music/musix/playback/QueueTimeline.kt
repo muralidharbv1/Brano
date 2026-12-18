@@ -120,17 +120,31 @@ object QueueTimeline {
      * Finds the insertion index for user-queued tracks.
      *
      * Invariant:
-     * - "Play Next" (isNext = true) inserts at the head of USER_QUEUE (immediately after currentIndex).
+     * - "Play Next" (isNext = true) inserts after [afterEntryId] when that row is still an
+     *   upcoming USER_QUEUE entry, so songs picked one after another keep their selection
+     *   order; otherwise it inserts at the head of USER_QUEUE (immediately after currentIndex).
      * - "Add to Queue" (isNext = false) inserts at the tail of USER_QUEUE (ahead of CONTEXT and AUTOPLAY).
      */
     fun findUserQueueInsertionIndex(
         timeline: List<Song>,
         currentIndex: Int,
         isNext: Boolean,
+        afterEntryId: String? = null,
     ): Int {
         if (timeline.isEmpty()) return 0
         val start = (currentIndex + 1).coerceIn(0, timeline.size)
-        if (isNext) return start
+        if (isNext) {
+            if (afterEntryId != null) {
+                for (i in start until timeline.size) {
+                    if (timeline[i].queueEntryId == afterEntryId &&
+                        timeline[i].queueTier == QueueTier.USER_QUEUE
+                    ) {
+                        return i + 1
+                    }
+                }
+            }
+            return start
+        }
         for (i in start until timeline.size) {
             if (timeline[i].queueTier != QueueTier.USER_QUEUE) return i
         }

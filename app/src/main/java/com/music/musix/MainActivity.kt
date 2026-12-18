@@ -1523,11 +1523,12 @@ private fun MusiXApp(
         scope.launch {
             controller?.let {
                 val current = it.currentMediaItem?.toSong()
+                val currentIndex = it.currentMediaItemIndex
                 val timeline = player.queue.takeIf { q -> q.size == it.mediaItemCount }
                     ?: (0 until it.mediaItemCount).map { idx -> it.getMediaItemAt(idx).toSong() }
                 val at = QueueCoordinator.findUserQueueInsertionIndex(
                     timeline = timeline,
-                    currentIndex = it.currentMediaItemIndex,
+                    currentIndex = currentIndex,
                     isNext = true,
                 )
                 val queued = song.copy(
@@ -1537,6 +1538,7 @@ private fun MusiXApp(
                     playbackSourceId = current?.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
+                QueueCoordinator.rememberPlayNext(timeline, currentIndex, listOf(queued))
                 showQueueNotice(context.getString(R.string.song_will_play_next))
             }
         }
@@ -1630,26 +1632,26 @@ private fun MusiXApp(
                     play(songs, 0)
                 } else {
                     val toAdd = songs
+                    val currentIndex = c.currentMediaItemIndex
                     val timeline = player.queue.takeIf { q -> q.size == c.mediaItemCount }
                         ?: (0 until c.mediaItemCount).map { idx -> c.getMediaItemAt(idx).toSong() }
                     val at = QueueCoordinator.findUserQueueInsertionIndex(
                         timeline = timeline,
-                        currentIndex = c.currentMediaItemIndex,
+                        currentIndex = currentIndex,
                         isNext = next,
                     )
                     val current = c.currentMediaItem?.toSong()
-                    c.addMediaItems(
-                        at,
-                        toAdd.map {
-                            it.copy(
-                                radioName = current?.radioName,
-                                playbackSource = current?.playbackSource ?: queueLabel,
-                                playbackSourceType = current?.playbackSourceType
-                                    ?: PlaybackSourceType.QUEUE,
-                                playbackSourceId = current?.playbackSourceId,
-                            ).asQueueEntry(QueueTier.USER_QUEUE).toMediaItem()
-                        },
-                    )
+                    val queued = toAdd.map {
+                        it.copy(
+                            radioName = current?.radioName,
+                            playbackSource = current?.playbackSource ?: queueLabel,
+                            playbackSourceType = current?.playbackSourceType
+                                ?: PlaybackSourceType.QUEUE,
+                            playbackSourceId = current?.playbackSourceId,
+                        ).asQueueEntry(QueueTier.USER_QUEUE)
+                    }
+                    c.addMediaItems(at, queued.map { it.toMediaItem() })
+                    if (next) QueueCoordinator.rememberPlayNext(timeline, currentIndex, queued)
                     val message = context.resources.getQuantityString(
                         if (next) R.plurals.songs_will_play_next else R.plurals.songs_added_to_queue,
                         toAdd.size,

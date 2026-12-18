@@ -127,13 +127,23 @@ object QueueEdits {
     }
 
     /**
-     * Where a swipe moves the row at [from] to: the head of Next in queue when
-     * [playNext], else its tail. Null for the playing row, or for one of the
-     * listener's own rows already standing there.
+     * Where a swipe moves the row at [from] to: for [playNext], just after
+     * [afterEntryId] when that play-next row is still queued (so repeated swipes
+     * keep selection order), else the head of Next in queue; without [playNext],
+     * the tail. Null for the playing row, or for one of the listener's own rows
+     * already standing there.
      */
-    fun userQueueTarget(timeline: List<Song>, currentIndex: Int, from: Int, playNext: Boolean): Int? {
+    fun userQueueTarget(
+        timeline: List<Song>,
+        currentIndex: Int,
+        from: Int,
+        playNext: Boolean,
+        afterEntryId: String? = null,
+    ): Int? {
         if (from !in timeline.indices || from == currentIndex) return null
-        val insertion = QueueTimeline.findUserQueueInsertionIndex(timeline, currentIndex, playNext)
+        val insertion = QueueTimeline.findUserQueueInsertionIndex(
+            timeline, currentIndex, playNext, afterEntryId,
+        )
         val target = if (from < insertion) insertion - 1 else insertion
         return target.takeUnless { it == from && timeline[from].queueTier == QueueTier.USER_QUEUE }
     }
@@ -144,8 +154,9 @@ object QueueEdits {
         currentIndex: Int,
         from: Int,
         playNext: Boolean,
+        afterEntryId: String? = null,
     ): Pair<List<Song>, Int>? {
-        val target = userQueueTarget(timeline, currentIndex, from, playNext) ?: return null
+        val target = userQueueTarget(timeline, currentIndex, from, playNext, afterEntryId) ?: return null
         val moved = timeline.toMutableList()
         moved.add(target, moved.removeAt(from).asQueueEntry(QueueTier.USER_QUEUE))
         val index = when {

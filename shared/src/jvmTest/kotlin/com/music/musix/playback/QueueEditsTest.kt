@@ -95,4 +95,17 @@ class QueueEditsTest {
         assertNull(QueueEdits.moveToUserQueue(timeline, 1, from = 2, playNext = false))
         assertNull(QueueEdits.moveToUserQueue(timeline, 1, from = 1, playNext = true))
     }
+
+    @Test
+    fun playNextSwipeAfterAnchorKeepsSelectionOrder() {
+        val timeline = listOf(
+            song("h"), song("now"), song("a", QueueTier.USER_QUEUE), song("c1"), song("c2"),
+        )
+        val (next, nextIndex) = QueueEdits.moveToUserQueue(
+            timeline, 1, from = 4, playNext = true, afterEntryId = "e-a",
+        )!!
+        assertEquals(listOf("h", "now", "a", "c2", "c1"), ids(next))
+        assertEquals(QueueTier.USER_QUEUE, next[3].queueTier)
+        assertEquals(1, nextIndex)
+    }
 }

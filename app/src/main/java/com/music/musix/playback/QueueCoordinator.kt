@@ -21,6 +21,42 @@ private fun Player.queueTierAt(index: Int): QueueTier = getMediaItemAt(index).qu
  */
 object QueueCoordinator {
 
+    /**
+     * The current track and the last song added by "Play next" in one run of
+     * picks. While the track stays the same and that song is still queued, the
+     * next "Play next" lands after it, so picking A then B then C plays A, B, C
+     * instead of C, B, A. A track change or a removed anchor starts a new run.
+     */
+    private var playNextRunTrack: String? = null
+    private var playNextRunAnchor: String? = null
+
+    private fun Song.playNextKey(): String = queueEntryId ?: "video:$videoId"
+
+    private fun playNextAnchorAfter(timeline: List<Song>, currentIndex: Int): String? {
+        val current = timeline.getOrNull(currentIndex) ?: return null
+        if (playNextRunTrack != current.playNextKey()) return null
+        val anchor = playNextRunAnchor ?: return null
+        val start = (currentIndex + 1).coerceIn(0, timeline.size)
+        val stillQueued = (start until timeline.size).any {
+            timeline[it].queueEntryId == anchor && timeline[it].queueTier == QueueTier.USER_QUEUE
+        }
+        return anchor.takeIf { stillQueued }
+    }
+
+    /** Remembers the last song of a "Play next" pick for the current track. */
+    fun rememberPlayNext(timeline: List<Song>, currentIndex: Int, added: List<Song>) {
+        val current = timeline.getOrNull(currentIndex) ?: return
+        val last = added.lastOrNull() ?: return
+        playNextRunTrack = current.playNextKey()
+        playNextRunAnchor = last.queueEntryId
+    }
+
+    /** Clears the "Play next" run so the next pick starts at the head of Next in queue. */
+    fun resetPlayNextRun() {
+        playNextRunTrack = null
+        playNextRunAnchor = null
+    }
+
     /** @see QueueTimeline.asQueueEntry */
     fun Song.asQueueEntry(tier: QueueTier): Song = with(QueueTimeline) { asQueueEntry(tier) }
 
@@ -48,7 +84,26 @@ object QueueCoordinator {
         timeline: List<Song>,
         currentIndex: Int,
         isNext: Boolean,
-    ): Int = QueueTimeline.findUserQueueInsertionIndex(timeline, currentIndex, isNext)
+    ): Int = QueueTimeline.findUserQueueInsertionIndex(
+        timeline,
+        currentIndex,
+        isNext,
+        afterEntryId = if (isNext) playNextAnchorAfter(timeline, currentIndex) else null,
+    )
+
+    /** Where a queue-screen swipe moves a row; Play next follows the current pick run. */
+    fun userQueueTarget(
+        timeline: List<Song>,
+        currentIndex: Int,
+        from: Int,
+        playNext: Boolean,
+    ): Int? = QueueEdits.userQueueTarget(
+        timeline,
+        currentIndex,
+        from,
+        playNext,
+        afterEntryId = if (playNext) playNextAnchorAfter(timeline, currentIndex) else null,
+    )
 
     /**
      * Clears only the upcoming USER_QUEUE items from the player's timeline.

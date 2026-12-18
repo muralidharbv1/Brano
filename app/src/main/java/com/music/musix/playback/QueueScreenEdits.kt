@@ -74,12 +74,20 @@ internal class QueueScreenEdits {
         val identity = args.queueEntryIdentities()?.singleOrNull() ?: return failed()
         val items = player.items
         val from = QueueEdits.resolve(items, listOf(identity)) { it.entryKey }.singleOrNull() ?: return failed()
-        val target = QueueEdits.userQueueTarget(items.map { it.toSong() }, player.currentMediaItemIndex, from, playNext)
+        val target = QueueCoordinator.userQueueTarget(items.map { it.toSong() }, player.currentMediaItemIndex, from, playNext)
             ?: return failed()
         // The session's own player rather than a controller round trip, so the
         // row keeps its URI, canonical metadata and entry id; only its tier changes.
-        player.replaceMediaItem(from, QueueShuffle.withQueueMetadata(items[from], newTier = QueueTier.USER_QUEUE))
+        val moved = QueueShuffle.withQueueMetadata(items[from], newTier = QueueTier.USER_QUEUE)
+        player.replaceMediaItem(from, moved)
         if (from != target) player.moveMediaItem(from, target)
+        if (playNext) {
+            QueueCoordinator.rememberPlayNext(
+                player.items.map { it.toSong() },
+                player.currentMediaItemIndex,
+                listOf(moved.toSong()),
+            )
+        }
         return SessionResult(SessionResult.RESULT_SUCCESS)
     }
 

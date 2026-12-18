@@ -256,6 +256,7 @@ class QueueCoordinatorTest {
 
     @Test
     fun `findUserQueueInsertionIndex for playNext inserts at currentIndex + 1`() {
+        QueueCoordinator.resetPlayNextRun()
         val timeline = listOf(
             testSong("song0"),
             testSong("u1", tier = QueueTier.USER_QUEUE),
@@ -264,6 +265,48 @@ class QueueCoordinatorTest {
 
         val index = QueueCoordinator.findUserQueueInsertionIndex(timeline, currentIndex = 0, isNext = true)
         assertEquals(1, index)
+    }
+
+    @Test
+    fun `repeated playNext picks keep selection order after the current song`() {
+        QueueCoordinator.resetPlayNextRun()
+        var timeline = listOf(
+            testSong("now", entryId = "e-now"),
+            testSong("c1", entryId = "e-c1"),
+            testSong("c2", entryId = "e-c2"),
+        )
+        val currentIndex = 0
+
+        fun pick(id: String) {
+            val song = testSong(id, tier = QueueTier.USER_QUEUE, entryId = "e-$id")
+            val at = QueueCoordinator.findUserQueueInsertionIndex(timeline, currentIndex, isNext = true)
+            QueueCoordinator.rememberPlayNext(timeline, currentIndex, listOf(song))
+            timeline = timeline.toMutableList().also { it.add(at, song) }
+        }
+
+        pick("a")
+        pick("b")
+        pick("c")
+
+        assertEquals(listOf("now", "a", "b", "c", "c1", "c2"), timeline.map { it.videoId })
+    }
+
+    @Test
+    fun `playNext starts at the head again when the current track changes`() {
+        QueueCoordinator.resetPlayNextRun()
+        val timeline = listOf(
+            testSong("now", entryId = "e-now"),
+            testSong("a", tier = QueueTier.USER_QUEUE, entryId = "e-a"),
+            testSong("c1", entryId = "e-c1"),
+        )
+        QueueCoordinator.rememberPlayNext(
+            timeline,
+            currentIndex = 0,
+            added = listOf(timeline[1]),
+        )
+        // Next track is a: a new Play next pick goes directly after it.
+        val at = QueueCoordinator.findUserQueueInsertionIndex(timeline, currentIndex = 1, isNext = true)
+        assertEquals(2, at)
     }
 
     @Test
