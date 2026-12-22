@@ -19,16 +19,8 @@
          for a USB DAC. A normal permission, granted at install. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
-    <!-- "Display over other apps": lets the lock-screen player start from the
-         background as the screen comes on. Asked for only when that setting is on. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- The lock-screen player's fallback without "Display over other apps": a
-         full-screen notification that opens it. -->
-    <!-- Lock screen setup's "Battery: no restrictions" row asks with the system dialog. -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Saving a track to Music outlives the screen it was asked from. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -103,20 +95,6 @@
         </service>
 
 
-        <!-- The lock-screen player (Settings > Lock screen player). A task of its
-             own, so closing it never brings the main screen up over the keyguard,
-             and kept out of Recents. Started by PlaybackService on screen-on. -->
-        <activity
-            android:name=".LockScreenActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:showWhenLocked="true"
-            android:launchMode="singleInstance"
-            android:taskAffinity="com.music.musix.lockscreen"
-            android:noHistory="true"
-            android:screenOrientation="portrait"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
-
         <!-- Android Auto support -->
         <meta-data
             android:name="com.google.android.gms.car.application"
@@ -158,6 +136,7 @@
                   from that dialog while every other player on the device was in
                   it.
                 -->
+                <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.APP_MUSIC" />
             </intent-filter>
 
@@ -271,50 +250,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-
-        <!--
-          The launcher entries live on aliases, not on MainActivity, so the user can
-          swap the home-screen icon by enabling one alias and disabling the others
-          (see AppIcon). Exactly one is enabled at a time; Default is the shipped one.
-        -->
-        <activity-alias
-            android:name=".LauncherDefault"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-
-        <activity-alias
-            android:name=".LauncherGlassDark"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_liquid_glass_dark"
-            android:roundIcon="@mipmap/ic_liquid_glass_dark"
-            android:label="@string/app_name"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-
-
-
-
-
-
-
-
-
 
         <service
             android:name=".playback.PlaybackService"

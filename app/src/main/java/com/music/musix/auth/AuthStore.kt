@@ -20,6 +20,11 @@ class AuthStore(context: Context) {
     private val prefs: SharedPreferences =
         EncryptedPrefs.open(context, "musix_auth", "musix_auth_plain")
 
+    init {
+        // WebDAV and SMB are removed: drop their stored passwords.
+        prefs.edit().remove("webdav_password").remove("smb_password").apply()
+    }
+
     var cookie: String?
         get() = prefs.getString(KEY_COOKIE, null)
         set(value) = prefs.edit().putString(KEY_COOKIE, value).apply()
@@ -94,24 +99,6 @@ class AuthStore(context: Context) {
 
     val isSignedIn: Boolean
         get() = activeSession?.cookie?.let { hasApiSid(it) } == true
-
-    /**
-     * The WebDAV server password. Encrypted like every other credential here:
-     * a backup export carries the server URL and username in plain prefs, but
-     * never this.
-     */
-    var webdavPassword: String?
-        get() = prefs.getString(KEY_WEBDAV_PASSWORD, null)
-        set(value) = prefs.edit().putString(KEY_WEBDAV_PASSWORD, value).apply()
-
-    /**
-     * The SMB share password. Encrypted like every other credential here:
-     * exports carry the server, share and username in plain prefs, but never
-     * this.
-     */
-    var smbPassword: String?
-        get() = prefs.getString(KEY_SMB_PASSWORD, null)
-        set(value) = prefs.edit().putString(KEY_SMB_PASSWORD, value).apply()
 
     /**
      * The channel the listener chose to act as, if they chose one.
@@ -217,7 +204,5 @@ class AuthStore(context: Context) {
         private const val KEY_CHANNEL_DATASYNC_ID = "channel_datasync_id"
         private const val KEY_CHANNEL_NAME = "channel_name"
         private const val KEY_CHANNEL_AUTH_USER = "channel_auth_user"
-        private const val KEY_WEBDAV_PASSWORD = "webdav_password"
-        private const val KEY_SMB_PASSWORD = "smb_password"
     }
 }

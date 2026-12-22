@@ -1,7 +1,6 @@
 package com.music.musix.playback
 
 import com.music.musix.data.aifilter.AiSongs
-import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -101,7 +100,6 @@ import com.music.musix.playback.audio.bitperfect.DacVolume
 import com.music.musix.playback.audio.bitperfect.usb.UsbDirectDevices
 import com.music.musix.playback.audio.bluetooth.BluetoothAudioTracker
 import com.music.musix.playback.audio.bluetooth.BluetoothTelemetry
-import com.music.musix.LockScreenActivity
 import com.music.musix.MainActivity
 import com.music.musix.R
 import com.music.musix.data.LocalMediaRepository
@@ -659,14 +657,6 @@ class PlaybackService : MediaLibraryService() {
     /** The platform audio session currently advertised to system audio tools. */
     private var advertisedAudioEffectSessionId: Int = C.AUDIO_SESSION_ID_UNSET
 
-    /**
-     * Whether the format currently arriving at the active player's decoder
-     * is Dolby Atmos (E-AC-3 JOC). Widening a JOC stream would fight the
-     * object-based mix Dolby already spatializes, so the effect is forced
-     * off for as long as this is true — see [applySpatialAudioEnabled].
-     */
-    private var activeTrackIsDolbyAtmos = false
-
     private var activeFilter: TransitionFilterProcessor = transitionFilterA
 
     /** Each player's sink, by its transition filter — which follows the player through every handoff. */
@@ -1156,7 +1146,6 @@ class PlaybackService : MediaLibraryService() {
                 "$audioFormatFor <- ${format.sampleMimeType} $khz $kbps $depth $channels",
                 about = audioFormatFor,
             )
-            activeTrackIsDolbyAtmos = NerdStats.isDolbyAtmosMime(format.sampleMimeType)
             applySpatialAudioEnabled()
             publishNerdStats()
             currentAudioInputFormat = format
@@ -1320,12 +1309,6 @@ class PlaybackService : MediaLibraryService() {
         bluetoothTracker.start()
         // A provider picked by hand mid-song: redo the lookup so the lock screen follows it.
         scope.launch(Dispatchers.Main) { LyricsPicks.version.drop(1).collect { loadLyricsForCurrentTrack() } }
-        androidx.core.content.ContextCompat.registerReceiver(
-            this,
-            screenOnReceiver,
-            IntentFilter(Intent.ACTION_SCREEN_ON),
-            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
         scope.launch {
             bluetoothTracker.telemetry.collect {
                 applyOutputRoute()
@@ -1423,7 +1406,7 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
                 if (late != null && sourceMediaId != null) {
-                    val lossy = resolved?.takeIf { !it.format.isDolbyAtmos && it.format.isLossless != true }
+                    val lossy = resolved?.takeIf { it.format.isLossless != true }
                     val handed = lossy != null && QualityUpgrade.settledForLess(
                         mediaId = sourceMediaId,
                         target = SourceResolver.targetIn(dataSpec.uri),
@@ -1739,12 +1722,7 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         // Read-ahead resolves streams through the same chain the player does.
-        // smb:// tracks read straight off the share below the cache (so they
-        // cache and seek like HTTP); everything else flows as before, and the
-        // YouTube resolver never sees a scheme it cannot answer.
-        val defaultDataSourceFactory = SmbDataSource.RoutingFactory(
-            DefaultDataSource.Factory(this, resolvingFactory),
-        )
+        val defaultDataSourceFactory = DefaultDataSource.Factory(this, resolvingFactory)
         AudioCache.setUpstream(defaultDataSourceFactory)
         // DsdExtractorsFactory: the stock extractors plus DSF/DFF, which Media3
         // cannot open at all. A DSD file leaves the extractor as float PCM.
@@ -3271,22 +3249,6 @@ class PlaybackService : MediaLibraryService() {
     )
 
     /**
-     * Puts the lock-screen player up as the screen comes on over a locked
-     * keyguard with music playing. On screen-on rather than screen-off, so a
-     * phone put down and never woken has nothing started for it. See
-     * [LockScreenActivity.show] for how it gets there from the background.
-     */
-    private val screenOnReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (!AppSettings.lockScreenPlayer.value) return
-            val p = player ?: return
-            val playing = p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING)
-            val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
-            if (playing && locked) LockScreenActivity.show(this@PlaybackService)
-        }
-    }
-
-    /**
      * The item each version of the playing track was on when it was switched away from, by media
      * id, for the length of the track — the FLAC or AAC a source upgraded it to, whose URI names
      * that copy and its cache entry, not just the plain item a switch back would build.
@@ -3377,7 +3339,6 @@ class PlaybackService : MediaLibraryService() {
         // already been reported once and won't be again. The claim from
         // source resolution stands in until the decoder itself confirms or
         // corrects it — see [formatListener]'s onAudioInputFormatChanged.
-        activeTrackIsDolbyAtmos = NerdStats.declaredFormat(mediaItem?.mediaId)?.isDolbyAtmos == true
         applySpatialAudioEnabled()
 
         // A genuinely different track, so the gain is re-read for it. A
@@ -7034,15 +6995,9 @@ class PlaybackService : MediaLibraryService() {
         exo.trackSelectionParameters = params
     }
 
-    /**
-     * The effective spatial-audio state: the user's toggle, unless the
-     * active player's decoder is currently on a Dolby Atmos (E-AC-3 JOC)
-     * stream, in which case it's forced off. [activeTrackIsDolbyAtmos] only
-     * ever describes the active player — see [formatListener] — so both
-     * processors are kept in lockstep rather than tracking a role swap.
-     */
+    /** The spatial-audio state: both processors are kept in lockstep rather than tracking a role swap. */
     private fun applySpatialAudioEnabled() {
-        val enabled = AppSettings.spatialAudio.value && !activeTrackIsDolbyAtmos
+        val enabled = AppSettings.spatialAudio.value
         spatialAudioProcessorA.enabled = enabled
         spatialAudioProcessorB.enabled = enabled
     }
@@ -7140,13 +7095,6 @@ class PlaybackService : MediaLibraryService() {
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
-        // The lock-screen player runs in a task of its own, and closing it
-        // removes that task: not the listener swiping the app away.
-        if (rootIntent?.component?.className == LockScreenActivity::class.java.name ||
-            LockScreenActivity.closedRecently()
-        ) {
-            return
-        }
         if (AppSettings.stopOnTaskRemoved.value) {
             // A receiver left playing with nothing on the phone to drive it
             // would run out its few queued tracks and stop on its own anyway;
@@ -7169,7 +7117,6 @@ class PlaybackService : MediaLibraryService() {
         castPlayback.release()
         closeAudioEffectSession()
         bluetoothTracker.stop()
-        runCatching { unregisterReceiver(screenOnReceiver) }
         audioManager?.unregisterAudioDeviceCallback(outputDeviceCallback)
         player?.let {
             saveQueueSnapshot(it)

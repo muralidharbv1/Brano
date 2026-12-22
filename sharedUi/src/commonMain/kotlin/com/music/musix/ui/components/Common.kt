@@ -544,7 +544,7 @@ private fun SongRowContent(
                 onClick = onClick,
                 onLongClick = onLongPress,
                 coverBounds = coverRect,
-                coverUrl = com.music.musix.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(CARD_ART_PX),
+                coverUrl = song.thumbnailUrl?.artworkAt(CARD_ART_PX),
                 coverSizePx = 0,
                                 title = song.title,
                 subtitle = null,
@@ -589,7 +589,7 @@ private fun SongRowContent(
                 )
             }) {
                 AsyncImage(
-                    model = com.music.musix.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+                    model = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
                     contentDescription = null,
                     modifier = Modifier
                         .matchParentSize()

@@ -42,13 +42,6 @@ interface PlayerHost {
     @Composable
     fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier)
 
-    /**
-     * Artwork for [song], resolving covers that live inside a remote file
-     * (WebDAV, SMB) where the platform can. Returns [Song.thumbnailUrl] otherwise.
-     */
-    @Composable
-    fun rememberRemoteArtworkUrl(song: Song?): String?
-
     /** The system output level the player's volume bar drives, if it drives one. */
     val volume: SystemVolume
 
@@ -157,8 +150,6 @@ interface PlayerSettingsSource {
     val hideSongStatus: StateFlow<Boolean>
     val showQueueHistory: StateFlow<Boolean>
     val hideVolumeBar: StateFlow<Boolean>
-    /** Hide the device status bar while the player is up. Always false where there is none. */
-    val hideStatusBar: StateFlow<Boolean>
     val lastPlayerScreen: StateFlow<LastPlayerScreen>
     val legacyMeshGradient: StateFlow<Boolean>
     val lyricsBlur: StateFlow<Boolean>
@@ -339,10 +330,6 @@ internal fun rememberAudioOutputs(): List<AudioOutputDevice> = PlayerPlatform.ho
 @Composable
 internal fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit =
     PlayerPlatform.host.rememberOutputPicker(onOpen)
-
-@Composable
-internal fun rememberRemoteArtworkUrl(song: Song?): String? =
-    PlayerPlatform.host.rememberRemoteArtworkUrl(song)
 
 @Composable
 internal fun AudioPipelineDialog(isPlaying: Boolean, onDismiss: () -> Unit) =

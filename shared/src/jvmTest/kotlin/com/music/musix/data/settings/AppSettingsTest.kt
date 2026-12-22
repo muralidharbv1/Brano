@@ -12,14 +12,11 @@ class AppSettingsTest {
         AppSettings.init(store, AppSettingsHost())
         AppSettings.setThemeMode(ThemeMode.LIGHT)
         AppSettings.setCrossfadeSeconds(7)
-        AppSettings.setWebDavUrl("http://nas/ ")
         assertEquals("LIGHT", store.getString("theme_mode", ""))
         assertEquals(7, store.getInt("crossfade_seconds", -1))
-        assertEquals("http://nas", store.getString("webdav_url", ""))
 
         AppSettings.init(store, AppSettingsHost())
         assertEquals(ThemeMode.LIGHT, AppSettings.themeMode.value)
         assertEquals(7, AppSettings.crossfadeSeconds.value)
-        assertEquals("http://nas", AppSettings.webdavUrl.value)
     }
 }

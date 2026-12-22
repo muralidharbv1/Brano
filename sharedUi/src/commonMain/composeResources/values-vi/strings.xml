@@ -249,8 +249,6 @@
     <string name="animated_cover_art">Ảnh bìa động</string>
     <string name="animated_cover_art_subtitle">Phát video vòng lặp mà một số bản phát hành cung cấp thay vì ảnh tĩnh</string>
     <string name="animated_cover_cellular">Phát ảnh bìa động qua dữ liệu di động</string>
-    <string name="app_icon">Biểu tượng ứng dụng</string>
-    <string name="app_icon_default">Mặc định</string>
     <string name="app_language">Ngôn ngữ ứng dụng</string>
     <string name="appearance">Giao diện</string>
     <string name="artist_signatures">Chữ ký nghệ sĩ</string>
@@ -285,9 +283,6 @@
     <string name="crossfade">Chuyển bài mượt (Crossfade)</string>
     <string name="crossfade_subtitle">Hòa quyện bài hát hiện tại vào bài tiếp theo</string>
     <string name="dark">Tối</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Phát phiên bản âm thanh vòm sống động hơn khi có sẵn.</string>
-    <string name="dolby_atmos_unavailable">Thiết bị này không hỗ trợ Atmos, các bài hát sẽ phát ở phiên bản thông thường</string>
     <string name="dont_repeat_songs">Không lặp lại bài hát trong phiên hiện tại</string>
     <string name="dont_repeat_songs_subtitle">Tự động phát sẽ không gợi ý bài hát đã phát hoặc đã được gợi ý trong phiên này</string>
     <string name="download_quality">Chất lượng tải xuống</string>
@@ -309,8 +304,6 @@
     <string name="full_screen_cover_art_subtitle">Mở rộng ảnh bìa ra các cạnh của trình phát thay vì khung vuông</string>
     <string name="hide_song_status">Ẩn trạng thái bài hát</string>
     <string name="hide_song_status_subtitle">Ẩn dòng “Phát từ” hoặc “Được phát bởi” trong trình phát chính</string>
-    <string name="hide_status_bar_in_player">Ẩn thanh trạng thái trong trình phát</string>
-    <string name="hide_status_bar_in_player_subtitle">Ẩn đồng hồ, pin và biểu tượng thông báo khi trình phát chính đang mở</string>
     <string name="hide_volume_bar">Ẩn thanh âm lượng</string>
     <string name="hide_volume_bar_subtitle">Bỏ thanh trượt âm lượng khỏi trình phát chính</string>
     <string name="high">Cao</string>
@@ -398,7 +391,6 @@
     <string name="source">Nguồn nhạc</string>
     <string name="sources_subtitle">Nguồn cung cấp âm thanh và thứ tự ưu tiên</string>
     <string name="spatial_audio">Âm thanh không gian</string>
-    <string name="spatial_audio_atmos_subtitle">Tạm dừng ở bản nhạc này — Dolby Atmos vốn đã có âm thanh không gian</string>
     <string name="spatial_audio_subtitle">Mở rộng âm trường stereo cho cảm giác đắm chìm hơn</string>
     <string name="standard">Tiêu chuẩn</string>
     <string name="stop_music_on_close">Dừng nhạc khi đóng khỏi ứng dụng gần đây</string>
@@ -743,7 +735,6 @@
     </plurals>
     <string name="hide_ai_songs">Ẩn bài hát do AI tạo</string>
     <string name="hide_ai_songs_subtitle">Loại bài hát từ các kênh trong danh sách chặn AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) khỏi Trang chủ, tìm kiếm và radio</string>
-    <string name="lock_screen_player">Trình phát trên màn hình khóa</string>
     <string name="remove_from_history">Xóa khỏi lịch sử</string>
     <string name="history_removed">Đã xóa khỏi lịch sử</string>
     <string name="history_remove_failed">Không thể xóa khỏi lịch sử</string>

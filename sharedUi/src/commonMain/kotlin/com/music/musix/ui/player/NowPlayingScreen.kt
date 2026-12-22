@@ -147,7 +147,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.music.musix.ui.components.ExplicitBadge
 import com.music.musix.ui.components.titleBadges
-import com.music.musix.ui.theme.HideStatusBar
 import com.music.musix.ui.theme.rememberScreenOrientation
 import com.music.musix.ui.theme.StatusBarIcons
 import com.music.musix.ui.theme.stableStatusBarInsets
@@ -726,10 +725,7 @@ fun NowPlayingScreen(
     val density = LocalDensity.current
     val haptics = rememberHaptics()
 
-    // Remote tracks whose art lives inside the file resolve it here, once —
-    // every surface below reads the same value rather than each triggering
-    // its own extraction.
-    val remoteArt = rememberRemoteArtworkUrl(song)
+    val remoteArt = song.thumbnailUrl
     // Where the song's Best Part is, and whether its pill or the seek bar's marker shows it.
     // This is produced by the palette's existing 128 px decode and cache. It
     // samples the upper band rather than the whole sleeve because that is what
@@ -741,10 +737,6 @@ fun NowPlayingScreen(
     // top treatment below, rather than a window-flag flip per cover, provides
     // their contrast and stays visually stable through artwork transitions.
     StatusBarIcons(dark = false)
-    // Composed only while the player is, so closing it brings the bar back.
-    // The layout below reads [stableStatusBarInsets] and keeps its place.
-    val hideStatusBar by PlayerSettings.hideStatusBar.collectAsStateWithLifecycle()
-    HideStatusBar(hideStatusBar)
 
     // Kept local to the player: a modal player is not in the page's Haze
     // source tree, so it needs its own source for the same frosted material as

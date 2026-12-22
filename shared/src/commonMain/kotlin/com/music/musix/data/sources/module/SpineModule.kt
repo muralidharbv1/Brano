@@ -48,11 +48,6 @@ data class SpineModule(
         }
 
     val hasHiRes: Boolean get() = tags.any { it.uppercase().contains("HI-RES") }
-
-    val isDolbyAtmos: Boolean
-        get() = tags.any {
-            it.uppercase().contains("ATMOS") || it.uppercase().contains("DOLBY")
-        }
 }
 
 @Serializable

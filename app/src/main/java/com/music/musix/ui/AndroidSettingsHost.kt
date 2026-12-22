@@ -1,104 +1,42 @@
 package com.music.musix.ui
 
-import android.os.PowerManager
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.Context
 import android.content.Intent
 import android.media.AudioFormat
 import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LinearScale
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.SingletonImageLoader
-import com.music.musix.AppIcon
 import com.music.musix.R
 import com.music.musix.data.LocalMediaRepository
 import com.music.musix.data.settings.AppSettings
-import com.music.musix.data.sources.DeviceCodecs
+import com.music.musix.data.settings.BitPerfectMode
 import com.music.musix.playback.AudioCache
 import com.music.musix.playback.AudioOutputStatus
+import com.music.musix.playback.audio.bitperfect.BitPerfectOutput
 import com.music.musix.ui.components.languageDisplayNameRes
 import com.music.musix.ui.screens.AudioOutputInfo
+import com.music.musix.ui.screens.BitPerfectUi
+import com.music.musix.ui.screens.DacVolumeUi
 import com.music.musix.ui.screens.LocalMusicFolder
-import com.music.musix.ui.screens.ROW_INSET
 import com.music.musix.ui.screens.SettingsHost
-import com.music.musix.ui.screens.SettingsRow
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.combine
-import com.music.musix.playback.audio.bitperfect.BitPerfectOutput
-import com.music.musix.data.settings.BitPerfectMode
-import com.music.musix.ui.screens.BitPerfectUi
-import com.music.musix.ui.screens.DacVolumeUi
-import kotlinx.coroutines.launch
 
 object AndroidSettingsHost : SettingsHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -108,8 +46,6 @@ object AndroidSettingsHost : SettingsHost {
     fun install(context: Context) {
         appContext = context.applicationContext
     }
-
-    override val playsDolbyAtmos: Boolean get() = DeviceCodecs.playsDolbyAtmos
 
     override val hasDirectSourceStream: Boolean get() = true
     override val bitPerfect: StateFlow<BitPerfectUi> = combine(
@@ -179,9 +115,6 @@ object AndroidSettingsHost : SettingsHost {
     override val hasSongCache get() = true
     override val hasCacheFolder get() = true
     override val hasBackgroundService get() = true
-
-    override val appIconRow: (@Composable () -> Unit) = { AppIconPicker() }
-    override val lockScreenRow: (@Composable () -> Unit) = { LockScreenPlayerRow() }
 
     override val openUrl: (String) -> Unit = { url ->
         val context = appContext
@@ -277,314 +210,5 @@ object AndroidSettingsHost : SettingsHost {
             }.start()
             Toast.makeText(context, context.getString(R.string.all_cache_cleared), Toast.LENGTH_SHORT).show()
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LockScreenPlayerRow() {
-    val context = LocalContext.current
-    val enabled by AppSettings.lockScreenPlayer.collectAsState()
-    var setupOpen by remember { mutableStateOf(false) }
-    // Read again on every return to the app, which is how a grant made in
-    // system Settings shows up here.
-    var grants by remember { mutableStateOf(LockScreenGrants.of(context)) }
-    LifecycleResumeEffect(Unit) {
-        grants = LockScreenGrants.of(context)
-        onPauseOrDispose {}
-    }
-    // On only with every permission in the setup sheet granted: turning it on
-    // without them opens the sheet instead, and one taken back later in system
-    // Settings turns it off again.
-    LaunchedEffect(enabled, grants) {
-        if (enabled && !grants.all) AppSettings.setLockScreenPlayer(false)
-    }
-    SettingsRow(
-        icon = Icons.Rounded.Lock,
-        title = stringResource(R.string.lock_screen_player),
-        subtitle = stringResource(
-            if (grants.all) R.string.lock_screen_player_subtitle else R.string.lock_screen_player_needs_setup,
-        ),
-        trailing = {
-            Switch(
-                checked = enabled && grants.all,
-                onCheckedChange = { on ->
-                    if (!on) AppSettings.setLockScreenPlayer(false)
-                    else if (grants.all) AppSettings.setLockScreenPlayer(true)
-                    else setupOpen = true
-                },
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                    checkedBorderColor = MaterialTheme.colorScheme.primary,
-                ),
-            )
-        },
-        onClick = { setupOpen = true },
-    )
-    if (setupOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { setupOpen = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
-            LockScreenSetup(grants, onClose = { setupOpen = false })
-        }
-    }
-}
-
-/** What the lock-screen player is allowed, as the setup sheet shows it. */
-private data class LockScreenGrants(
-    val overlay: Boolean,
-    val battery: Boolean,
-) {
-    val all get() = overlay && battery
-
-    companion object {
-        fun of(context: Context) = LockScreenGrants(
-            overlay = Settings.canDrawOverlays(context),
-            battery = context.getSystemService(PowerManager::class.java)
-                ?.isIgnoringBatteryOptimizations(context.packageName) == true,
-        )
-    }
-}
-
-@Composable
-private fun LockScreenSetup(grants: LockScreenGrants, onClose: () -> Unit) {
-    val context = LocalContext.current
-    fun open(action: String) {
-        runCatching { context.startActivity(Intent(action, Uri.parse("package:${context.packageName}"))) }
-            .onFailure { openAppDetails(context) }
-    }
-    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = ROW_INSET, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.lock_screen_setup),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = null) }
-        }
-        Text(
-            stringResource(R.string.lock_screen_setup_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = ROW_INSET, vertical = 8.dp),
-        )
-        SetupRow(
-            Icons.Rounded.Layers,
-            R.string.lock_screen_setup_overlay,
-            R.string.lock_screen_setup_overlay_subtitle,
-            granted = grants.overlay,
-        ) { open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
-        SetupRow(
-            Icons.Rounded.BatteryChargingFull,
-            R.string.lock_screen_setup_battery,
-            R.string.lock_screen_setup_battery_subtitle,
-            granted = grants.battery,
-        ) { open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) }
-        // Nothing reports these back, so there is no tick to show.
-        SetupRow(
-            Icons.Rounded.Tune,
-            R.string.lock_screen_setup_manufacturer,
-            R.string.lock_screen_setup_manufacturer_subtitle,
-            granted = null,
-        ) { openManufacturerPermissions(context) }
-        Text(
-            stringResource(R.string.lock_screen_options),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 20.dp, bottom = 4.dp),
-        )
-        val lyricsInteractive by AppSettings.lockScreenLyricsInteractive.collectAsState()
-        OptionRow(
-            Icons.Rounded.TouchApp,
-            R.string.lock_screen_lyrics_interactive,
-            R.string.lock_screen_lyrics_interactive_subtitle,
-            lyricsInteractive,
-            AppSettings::setLockScreenLyricsInteractive,
-        )
-        val progress by AppSettings.lockScreenProgress.collectAsState()
-        OptionRow(
-            Icons.Rounded.LinearScale,
-            R.string.lock_screen_progress,
-            R.string.lock_screen_progress_subtitle,
-            progress,
-            AppSettings::setLockScreenProgress,
-        )
-    }
-}
-
-@Composable
-private fun OptionRow(icon: ImageVector, title: Int, subtitle: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
-    SettingsRow(
-        icon = icon,
-        title = stringResource(title),
-        subtitle = stringResource(subtitle),
-        trailing = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onChange,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                    checkedBorderColor = MaterialTheme.colorScheme.primary,
-                ),
-            )
-        },
-        onClick = { onChange(!checked) },
-    )
-}
-
-/** [granted] null: a row with no state to read, only somewhere to go. */
-@Composable
-private fun SetupRow(icon: ImageVector, title: Int, subtitle: Int, granted: Boolean?, onGrant: () -> Unit) {
-    SettingsRow(
-        icon = icon,
-        title = stringResource(title),
-        subtitle = stringResource(subtitle),
-        trailing = {
-            if (granted == true) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            } else {
-                TextButton(onClick = onGrant) {
-                    Text(stringResource(if (granted == null) R.string.lock_screen_setup_open else R.string.lock_screen_setup_grant))
-                }
-            }
-        },
-        onClick = if (granted == true) null else onGrant,
-    )
-}
-
-/**
- * The OEM screens that hold "Show on lock screen", background pop-ups and
- * autostart, which stock Android has no equivalent of; the app's own system
- * page everywhere else.
- */
-private fun openManufacturerPermissions(context: Context) {
-    val pkg = context.packageName
-    val candidates = when (Build.MANUFACTURER.lowercase()) {
-        "xiaomi", "redmi", "poco" -> listOf(
-            Intent("miui.intent.action.APP_PERM_EDITOR")
-                .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
-                .putExtra("extra_pkgname", pkg),
-        )
-        "vivo", "iqoo" -> listOf(
-            Intent().setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.SoftPermissionDetailActivity")
-                .putExtra("packagename", pkg),
-            Intent().setClassName("com.iqoo.secure", "com.iqoo.secure.safeguard.SoftPermissionDetailActivity")
-                .putExtra("packagename", pkg),
-        )
-        else -> emptyList()
-    }
-    if (candidates.none { runCatching { context.startActivity(it) }.isSuccess }) openAppDetails(context)
-}
-
-private fun openAppDetails(context: Context) {
-    runCatching {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
-        )
-    }
-}
-
-@Composable
-private fun AppIconPicker() {
-    val context = LocalContext.current
-    var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
-    SettingsRow(icon = Icons.Rounded.Apps, title = stringResource(R.string.app_icon))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        AppIcon.entries.forEach { option ->
-            val selected = option == selectedIcon
-            val tile = RoundedCornerShape(22.dp)
-
-            Column(
-                modifier = Modifier
-                    .width(84.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable {
-                        selectedIcon = option
-                        AppIcon.apply(context, option)
-                    }
-                    .padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // A glass foreground holds the finished icon in its own shape on the
-                // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
-                // Only the default goes through an adaptive mask.
-                // The pictures carry no name, so the chosen one marks itself
-                // with a ring, the same ring on every tile.
-                Box(
-                    modifier = Modifier
-                        .size(68.dp)
-                        .clip(tile)
-                        .then(
-                            if (selected) {
-                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tile)
-                            } else {
-                                Modifier
-                            },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val preview = option.previewRes
-                    if (preview == null) {
-                        // Only the default goes through the launcher's own mask.
-                        AndroidView(
-                            factory = { ctx ->
-                                android.widget.ImageView(ctx).apply {
-                                    setImageResource(option.iconRes)
-                                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                                }
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        // Drawn from the picture itself rather than from the
-                        // adaptive icon: the adaptive icon held a reference back
-                        // to itself and drew nothing, so every tile was blank.
-                        Image(
-                            painter = painterResource(preview),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .scale(option.previewScale),
-                        )
-                    }
-                }
-                // The pictures the user handed in carry no name, so they are
-                // left as pictures.
-                if (option.labelRes != 0) {
-                    Text(
-                        text = stringResource(option.labelRes),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-            }
-        }
-    }
-    // Game Booster's pop-up apps read the manifest's enabled flag rather than the runtime
-    // one, and only Default is declared enabled (see AppIcon): any other icon hides MusiX there.
-    if (selectedIcon != AppIcon.Default && android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
-        Text(
-            text = stringResource(R.string.app_icon_game_booster_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-        )
     }
 }

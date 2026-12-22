@@ -249,8 +249,6 @@
     <string name="animated_cover_art">動態封面</string>
     <string name="animated_cover_art_subtitle">播放部分發行版自帶的迴圈影片，而不是靜態封面</string>
     <string name="animated_cover_cellular">在移動資料下播放動態封面</string>
-    <string name="app_icon">應用程式圖示</string>
-    <string name="app_icon_default">預設</string>
     <string name="app_language">應用語言</string>
     <string name="appearance">外觀</string>
     <string name="artist_signatures">藝人簽名</string>
@@ -285,9 +283,6 @@
     <string name="crossfade">交叉淡入淡出</string>
     <string name="crossfade_subtitle">將一首曲目漸變過渡到下一首</string>
     <string name="dark">深色</string>
-    <string name="dolby_atmos">杜比全景聲 (Dolby Atmos)</string>
-    <string name="dolby_atmos_subtitle">如果歌曲有更沉浸的環繞聲版本，則優先播放。</string>
-    <string name="dolby_atmos_unavailable">此裝置不支援杜比全景聲，歌曲將以普通版本播放</string>
     <string name="dont_repeat_songs">本次會話中不重複播放歌曲</string>
     <string name="dont_repeat_songs_subtitle">自動播放不會在本次會話中重複推薦已播放或已推薦過的歌曲</string>
     <string name="download_quality">下載質量</string>
@@ -309,8 +304,6 @@
     <string name="full_screen_cover_art_subtitle">讓封面延伸至播放器邊緣，而不是顯示為方形</string>
     <string name="hide_song_status">隱藏歌曲狀態</string>
     <string name="hide_song_status_subtitle">隱藏主播放器中的“播放自”或“播放者”文字</string>
-    <string name="hide_status_bar_in_player">在播放器中隱藏狀態列</string>
-    <string name="hide_status_bar_in_player_subtitle">主播放器開啟時隱藏時鐘、電量和通知圖示</string>
     <string name="hide_volume_bar">隱藏音量條</string>
     <string name="hide_volume_bar_subtitle">從主播放器中移除音量滑塊</string>
     <string name="high">高</string>
@@ -398,7 +391,6 @@
     <string name="source">來源</string>
     <string name="sources_subtitle">音訊的來源及使用順序</string>
     <string name="spatial_audio">空間音訊</string>
-    <string name="spatial_audio_atmos_subtitle">此曲目已暫停 — Dolby Atmos 本身就是空間音訊</string>
     <string name="spatial_audio_subtitle">拓寬立體聲音軌，帶來更沉浸的體驗</string>
     <string name="standard">標準</string>
     <string name="stop_music_on_close">從最近任務中關閉時停止音樂</string>
@@ -743,7 +735,6 @@
     </plurals>
     <string name="hide_ai_songs">隱藏 AI 生成的歌曲</string>
     <string name="hide_ai_songs_subtitle">將 AiSList 封鎖清單 (AiSList, aisloplist.com, CC BY-NC 4.0) 中頻道的歌曲排除在首頁、搜尋和電台之外</string>
-    <string name="lock_screen_player">鎖定畫面播放器</string>
     <string name="remove_from_history">從紀錄中移除</string>
     <string name="history_removed">已從紀錄中移除</string>
     <string name="history_remove_failed">無法從紀錄中移除</string>

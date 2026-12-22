@@ -143,11 +143,7 @@ enum class SongSort {
  * defaults so a platform without those features (iOS, for now) passes `AppSettingsHost()`.
  */
 open class AppSettingsHost {
-    open var webdavPassword: String? = null
-    open var smbPassword: String? = null
     open val signatureApiUrl: String = ""
-    open fun smbAuthChanged(host: String, share: String, basePath: String, username: String, password: String) {}
-    open fun webdavAuthChanged(url: String, username: String, password: String) {}
     /** Every stored pair with its native type; only used by backup export. */
     open fun dumpPrefs(): Map<String, Any?> = emptyMap()
     /** Replaces the whole store; only used by backup import. */
@@ -180,7 +176,7 @@ object AppSettings {
 
     private lateinit var prefs: Prefs
 
-    /** Only for the WebDAV and SMB secrets — everything else on here is plain prefs. */
+    /** Platform hooks and side effects; everything stored here is plain prefs. */
     private lateinit var host: AppSettingsHost
 
     /**
@@ -320,30 +316,6 @@ object AppSettings {
     val loudnessOffOnSpeaker = MutableStateFlow(true)
 
     /**
-     * Whether a source offering a Dolby Atmos rendition is allowed to serve it.
-     *
-     * On by default: where the device can decode it, Atmos is the premium
-     * rendition the catalogue holds and the one most people are paying a
-     * subscription for.
-     *
-     * Off is a real preference and not just a safety valve. Atmos is E-AC-3,
-     * which is *lossy* — a track with an Atmos master is frequently also held
-     * as a FLAC, and someone listening on wired headphones may well prefer the
-     * bit-exact stereo copy to a spatial mix their output can't render. Turning
-     * this off is how they say so; see
-     * [ModuleSource.unplayable][com.music.musix.data.sources.ModuleSource],
-     * which is where the refusal is applied.
-     *
-     * Independent of whether the device *can* decode it — that question is
-     * [DeviceCodecs.playsDolbyAtmos][com.music.musix.data.sources.DeviceCodecs],
-     * and the two are deliberately not folded together: this one is the
-     * listener's answer, is persisted, and must survive being read on a phone
-     * that cannot honour it (a restored backup, a swapped device) without
-     * quietly rewriting itself.
-     */
-    val dolbyAtmos = MutableStateFlow(true)
-
-    /**
      * Widens stereo output via [com.music.musix.playback.SpatialAudioProcessor],
      * a stereo widening + cross-feed effect running inside ExoPlayer's own
      * pipeline. Not true object-based spatial audio — YouTube only ever hands
@@ -415,20 +387,6 @@ object AppSettings {
     /** Put the playing track's codec, bitrate and sample rate on the player. */
     val showNerdStats = MutableStateFlow(false)
 
-    /**
-     * Android: a full-screen player (artwork, clock, synced lyrics, controls)
-     * over the lock screen when the screen is turned on while music plays.
-     * iOS: the playing lyric line as a Live Activity on the lock screen and in
-     * the Dynamic Island, beside the system's Now Playing card.
-     */
-    val lockScreenPlayer = MutableStateFlow(false)
-
-    /** The lock-screen player's lyrics take taps (seek to the line) and scrolling. */
-    val lockScreenLyricsInteractive = MutableStateFlow(false)
-
-    /** A seek bar with elapsed and total time on the lock-screen player. */
-    val lockScreenProgress = MutableStateFlow(false)
-
     /** Freezes the main player's mesh gradient instead of letting it drift/crossfade. */
     val reduceAnimation = MutableStateFlow(false)
 
@@ -448,9 +406,6 @@ object AppSettings {
 
     /** Hides the volume slider on the main player, leaving the rest of the layout to reflow. */
     val hideVolumeBar = MutableStateFlow(false)
-
-    /** Hides the device status bar (clock, battery, notifications) while the main player is open. */
-    val hideStatusBarInPlayer = MutableStateFlow(false)
 
     /** Hides the "Playing from" / "Played by" caption at the top of the main player. */
     val hideSongStatus = MutableStateFlow(false)
@@ -674,36 +629,6 @@ object AppSettings {
     /** Empty means every MediaStore folder; otherwise this is a persisted SAF tree URI. */
     val localMusicFolderUri = MutableStateFlow("")
 
-    // ── WebDAV ────────────────────────────────────────────────────────────
-
-    /**
-     * Remote music library over WebDAV (e.g. Nextcloud's Music folder).
-     *
-     * The URL and username live in plain prefs like every other setting; the
-     * password is mirrored out of [AuthStore] so it stays encrypted at rest
-     * and out of backup exports — see [exportPrefs]. Empty URL means
-     * unconfigured, and the library simply reads as empty.
-     */
-    val webdavUrl = MutableStateFlow("")
-    val webdavUsername = MutableStateFlow("")
-    val webdavPassword = MutableStateFlow("")
-
-    // ── SMB ───────────────────────────────────────────────────────────────
-
-    /**
-     * Remote music library on an SMB file share (a NAS, a Windows box).
-     *
-     * Stored like the WebDAV settings: host, share, base folder and username
-     * in plain prefs, the password mirrored out of [AuthStore] so it stays
-     * encrypted at rest and out of backup exports. Empty host or share means
-     * unconfigured, and the library simply reads as empty.
-     */
-    val smbHost = MutableStateFlow("")
-    val smbShare = MutableStateFlow("")
-    val smbBasePath = MutableStateFlow("")
-    val smbUsername = MutableStateFlow("")
-    val smbPassword = MutableStateFlow("")
-
     /**
      * Browse ids of the playlists pinned to the top of the Library tab, in the
      * order they were pinned.
@@ -829,6 +754,15 @@ object AppSettings {
     fun init(settings: Settings, host: AppSettingsHost) {
         prefs = Prefs(settings)
         this.host = host
+        // WebDAV and SMB are removed: drop their saved settings on upgrade.
+        prefs.edit()
+            .remove("webdav_url")
+            .remove("webdav_username")
+            .remove("smb_host")
+            .remove("smb_share")
+            .remove("smb_base_path")
+            .remove("smb_username")
+            .apply()
         readAll()
     }
 
@@ -885,7 +819,6 @@ object AppSettings {
         convertForLimitedDac.value = prefs.getBoolean(KEY_CONVERT_FOR_LIMITED_DAC, false)
         loudnessNormalization.value = prefs.getBoolean(KEY_LOUDNESS_NORMALIZATION, true)
         loudnessOffOnSpeaker.value = prefs.getBoolean(KEY_LOUDNESS_OFF_ON_SPEAKER, true)
-        dolbyAtmos.value = prefs.getBoolean(KEY_DOLBY_ATMOS, true)
         spatialAudio.value = prefs.getBoolean(KEY_SPATIAL_AUDIO, false)
         equalizerEnabled.value = prefs.getBoolean(KEY_EQ_ENABLED, false)
         equalizerMode.value = runCatching {
@@ -907,15 +840,11 @@ object AppSettings {
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, REPEAT_MODE_OFF)
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
-        lockScreenPlayer.value = prefs.getBoolean(KEY_LOCK_SCREEN_PLAYER, false)
-        lockScreenLyricsInteractive.value = prefs.getBoolean(KEY_LOCK_SCREEN_LYRICS_INTERACTIVE, false)
-        lockScreenProgress.value = prefs.getBoolean(KEY_LOCK_SCREEN_PROGRESS, false)
         reduceAnimation.value = false
         systemFont.value = prefs.getBoolean(KEY_SYSTEM_FONT, false)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, false)
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, false)
-        hideStatusBarInPlayer.value = prefs.getBoolean(KEY_HIDE_STATUS_BAR_IN_PLAYER, false)
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
         lyricsCardLogo.value = prefs.getBoolean(KEY_LYRICS_CARD_LOGO, true)
         showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, false)
@@ -970,27 +899,12 @@ object AppSettings {
         homeSectionOrder.value = prefs.getString(KEY_HOME_SECTION_ORDER, null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
         homeHiddenSections.value = prefs.getString(KEY_HOME_HIDDEN_SECTIONS, null)?.split('\n')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
-        webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
-        webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
-        webdavPassword.value = host.webdavPassword.orEmpty()
-        smbHost.value = prefs.getString(KEY_SMB_HOST, "").orEmpty()
-        smbShare.value = prefs.getString(KEY_SMB_SHARE, "").orEmpty()
-        smbBasePath.value = prefs.getString(KEY_SMB_BASE_PATH, "").orEmpty()
-        smbUsername.value = prefs.getString(KEY_SMB_USERNAME, "").orEmpty()
-        smbPassword.value = host.smbPassword.orEmpty()
-        host.smbAuthChanged(
-            smbHost.value,
-            smbShare.value,
-            smbBasePath.value,
-            smbUsername.value,
-            smbPassword.value,
-        )
-        host.webdavAuthChanged(
-            webdavUrl.value,
-            webdavUsername.value,
-            webdavPassword.value,
-        )
+        val storedPins = prefs.getString(KEY_PINNED_PLAYLISTS, null)
         pinnedPlaylists.value = readPinnedPlaylists()
+        val cleanedPins = pinnedPlaylists.value.joinToString(",")
+        if (storedPins != null && storedPins != cleanedPins) {
+            prefs.edit().putString(KEY_PINNED_PLAYLISTS, cleanedPins).apply()
+        }
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, true)
         // The colour background is removed in this build.
         colorBackground.value = false
@@ -1144,11 +1058,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SKIP_SILENCE, value).apply()
     }
 
-    fun setDolbyAtmos(value: Boolean) {
-        dolbyAtmos.value = value
-        prefs.edit().putBoolean(KEY_DOLBY_ATMOS, value).apply()
-    }
-
     fun setSpatialAudio(value: Boolean) {
         spatialAudio.value = value
         prefs.edit().putBoolean(KEY_SPATIAL_AUDIO, value).apply()
@@ -1243,21 +1152,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_NERD_STATS, value).apply()
     }
 
-    fun setLockScreenPlayer(value: Boolean) {
-        lockScreenPlayer.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_PLAYER, value).apply()
-    }
-
-    fun setLockScreenLyricsInteractive(value: Boolean) {
-        lockScreenLyricsInteractive.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_LYRICS_INTERACTIVE, value).apply()
-    }
-
-    fun setLockScreenProgress(value: Boolean) {
-        lockScreenProgress.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_PROGRESS, value).apply()
-    }
-
     fun setThemeMode(value: ThemeMode) {
         themeMode.value = value
         prefs.edit().putString(KEY_THEME, value.name).apply()
@@ -1286,11 +1180,6 @@ object AppSettings {
     fun setHideVolumeBar(value: Boolean) {
         hideVolumeBar.value = value
         prefs.edit().putBoolean(KEY_HIDE_VOLUME_BAR, value).apply()
-    }
-
-    fun setHideStatusBarInPlayer(value: Boolean) {
-        hideStatusBarInPlayer.value = value
-        prefs.edit().putBoolean(KEY_HIDE_STATUS_BAR_IN_PLAYER, value).apply()
     }
 
     fun setHideSongStatus(value: Boolean) {
@@ -1635,96 +1524,6 @@ object AppSettings {
         prefs.edit().putString(KEY_LOCAL_MUSIC_FOLDER_URI, value).apply()
     }
 
-    fun setWebDavUrl(value: String) {
-        val normalized = value.trim().trimEnd('/')
-        webdavUrl.value = normalized
-        prefs.edit().putString(KEY_WEBDAV_URL, normalized).apply()
-        publishWebDavAuth()
-    }
-
-    fun setWebDavUsername(value: String) {
-        val normalized = value.trim()
-        webdavUsername.value = normalized
-        prefs.edit().putString(KEY_WEBDAV_USERNAME, normalized).apply()
-        publishWebDavAuth()
-    }
-
-    /** Writes through to the encrypted store; pass "" to forget. */
-    fun setWebDavPassword(value: String) {
-        webdavPassword.value = value
-        host.webdavPassword = value.ifEmpty { null }
-        publishWebDavAuth()
-    }
-
-    fun clearWebDav() {
-        setWebDavUrl("")
-        setWebDavUsername("")
-        setWebDavPassword("")
-    }
-
-    fun setSmbHost(value: String) {
-        val normalized = value.trim()
-        smbHost.value = normalized
-        prefs.edit().putString(KEY_SMB_HOST, normalized).apply()
-        publishSmbAuth()
-    }
-
-    fun setSmbShare(value: String) {
-        val normalized = value.trim().trim('/')
-        smbShare.value = normalized
-        prefs.edit().putString(KEY_SMB_SHARE, normalized).apply()
-        publishSmbAuth()
-    }
-
-    fun setSmbBasePath(value: String) {
-        val normalized = value.trim().trim('/')
-        smbBasePath.value = normalized
-        prefs.edit().putString(KEY_SMB_BASE_PATH, normalized).apply()
-        publishSmbAuth()
-    }
-
-    fun setSmbUsername(value: String) {
-        val normalized = value.trim()
-        smbUsername.value = normalized
-        prefs.edit().putString(KEY_SMB_USERNAME, normalized).apply()
-        publishSmbAuth()
-    }
-
-    /** Writes through to the encrypted store; pass "" to forget. */
-    fun setSmbPassword(value: String) {
-        smbPassword.value = value
-        host.smbPassword = value.ifEmpty { null }
-        publishSmbAuth()
-    }
-
-    fun clearSmb() {
-        setSmbHost("")
-        setSmbShare("")
-        setSmbBasePath("")
-        setSmbUsername("")
-        setSmbPassword("")
-    }
-
-    private fun publishSmbAuth() {
-        if (!this::prefs.isInitialized || !this::host.isInitialized) return
-        host.smbAuthChanged(
-            smbHost.value,
-            smbShare.value,
-            smbBasePath.value,
-            smbUsername.value,
-            smbPassword.value,
-        )
-    }
-
-    private fun publishWebDavAuth() {
-        if (!this::prefs.isInitialized || !this::host.isInitialized) return
-        host.webdavAuthChanged(
-            webdavUrl.value,
-            webdavUsername.value,
-            webdavPassword.value,
-        )
-    }
-
     private fun readLocalMusicSort(key: String): LocalMusicSort =
         prefs.getString(key, null)
             ?.let { saved -> LocalMusicSort.entries.firstOrNull { it.name == saved } }
@@ -1802,7 +1601,7 @@ object AppSettings {
 
     private fun readPinnedPlaylists(): List<String> {
         val stored = prefs.getString(KEY_PINNED_PLAYLISTS, null) ?: return emptyList()
-        return stored.split(",").filter { it.isNotBlank() }
+        return stored.split(",").filter { it.isNotBlank() && it != "local:webdav" && it != "local:smb" }
     }
 
     // ── Backup ──────────────────────────────────────────────────────────────
@@ -1914,7 +1713,6 @@ object AppSettings {
     private const val KEY_CONVERT_FOR_LIMITED_DAC = "convert_for_limited_dac"
     private const val KEY_LOUDNESS_NORMALIZATION = "loudness_normalization"
     private const val KEY_LOUDNESS_OFF_ON_SPEAKER = "loudness_off_on_speaker"
-    private const val KEY_DOLBY_ATMOS = "dolby_atmos"
     private const val KEY_SPATIAL_AUDIO = "spatial_audio"
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
@@ -1931,16 +1729,12 @@ object AppSettings {
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_NERD_STATS = "show_nerd_stats"
-    private const val KEY_LOCK_SCREEN_PLAYER = "lock_screen_player"
-    private const val KEY_LOCK_SCREEN_LYRICS_INTERACTIVE = "lock_screen_lyrics_interactive"
-    private const val KEY_LOCK_SCREEN_PROGRESS = "lock_screen_progress"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_SYSTEM_FONT = "system_font"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
-    private const val KEY_HIDE_STATUS_BAR_IN_PLAYER = "hide_status_bar_in_player"
     private const val KEY_HIDE_SONG_STATUS = "hide_song_status"
     private const val KEY_SHOW_QUEUE_HISTORY = "show_queue_history"
     private const val KEY_SWIPE_TO_PLAY_NEXT = "swipe_to_play_next"
@@ -1981,12 +1775,6 @@ object AppSettings {
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"
     private const val KEY_HOME_RECENTS_VIEW_TYPE = "home_recents_view_type"
     private const val KEY_LOCAL_MUSIC_FOLDER_URI = "local_music_folder_uri"
-    private const val KEY_WEBDAV_URL = "webdav_url"
-    private const val KEY_WEBDAV_USERNAME = "webdav_username"
-    private const val KEY_SMB_HOST = "smb_host"
-    private const val KEY_SMB_SHARE = "smb_share"
-    private const val KEY_SMB_BASE_PATH = "smb_base_path"
-    private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
     private const val KEY_COLOR_BACKGROUND = "color_background"

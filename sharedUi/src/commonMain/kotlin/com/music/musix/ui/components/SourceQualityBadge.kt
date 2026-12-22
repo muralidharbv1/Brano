@@ -28,10 +28,9 @@ import org.jetbrains.compose.resources.stringResource
  * and the player's own badge is still the one that confirms what played.
  * `LOW` and unlabelled rows get none, as under the seek bar.
  */
-enum class SourceQuality { DOLBY_ATMOS, HI_RES_LOSSLESS, LOSSLESS, HIGH_QUALITY }
+enum class SourceQuality { HI_RES_LOSSLESS, LOSSLESS, HIGH_QUALITY }
 
 fun Song.sourceQualityBadge(): SourceQuality? = when (sourceQuality?.uppercase()) {
-    "DOLBY" -> SourceQuality.DOLBY_ATMOS
     "HI-RES", "HIRES" -> SourceQuality.HI_RES_LOSSLESS
     // The desktop's local files carry their container here — FLAC, WAV.
     "LOSSLESS", "FLAC", "ALAC", "WAV" ->
@@ -55,7 +54,6 @@ fun SourceQualityBadge(
         when (quality) {
             // The two drawables at their own size, as in the player: the wave
             // is wide and the double-D nearly square.
-            SourceQuality.DOLBY_ATMOS -> Icon(painterResource(Res.drawable.ic_dolby_atmos), null, tint = color)
             SourceQuality.HI_RES_LOSSLESS, SourceQuality.LOSSLESS ->
                 Icon(painterResource(Res.drawable.ic_lossless), null, tint = color)
             SourceQuality.HIGH_QUALITY -> Icon(
@@ -68,7 +66,6 @@ fun SourceQualityBadge(
         Spacer(Modifier.width(4.dp))
         Text(
             text = when (quality) {
-                SourceQuality.DOLBY_ATMOS -> "Dolby Atmos"
                 SourceQuality.HI_RES_LOSSLESS -> stringResource(Res.string.hi_res_lossless)
                 SourceQuality.LOSSLESS -> stringResource(Res.string.lossless)
                 SourceQuality.HIGH_QUALITY -> stringResource(Res.string.high_quality)

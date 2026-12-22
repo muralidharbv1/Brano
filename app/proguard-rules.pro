@@ -21,11 +21,8 @@
 -keep class com.dokar.quickjs.** { *; }
 
 # ---- Native and crypto --------------------------------------------------------
-# ONNX Runtime and QuickJS are called from JNI, which R8 cannot see. SMBJ picks
-# its BouncyCastle providers and event bus handlers reflectively.
+# ONNX Runtime and QuickJS are called from JNI, which R8 cannot see.
 -keep class ai.onnxruntime.** { *; }
--keep class com.hierynomus.** { *; }
--keep class net.engio.mbassy.** { *; }
 -keep class org.bouncycastle.** { *; }
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
 # The vendored FFmpeg extension's JNI calls back into this by name to grow
@@ -51,7 +48,7 @@
 
 # ---- JVM-only APIs ------------------------------------------------------------
 # Referenced by desktop-only paths in Rhino (JSR-223, java.beans, dynalink),
-# mbassy's EL filters, SMBJ's Kerberos and Ktor's IntelliJ debugger probe. None
+# mbassy's EL filters and Ktor's IntelliJ debugger probe. None
 # of them exist on Android and none of those paths run here — the debug build,
 # which R8 never touches, has always lived without them.
 -dontwarn java.beans.**

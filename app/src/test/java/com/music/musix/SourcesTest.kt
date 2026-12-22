@@ -6,7 +6,6 @@ import com.music.musix.data.jiosaavn.prioritizeExplicit
 import com.music.musix.data.jiosaavn.selectBestSaavnStream
 import com.music.musix.data.model.Song
 import com.music.musix.data.settings.AppSettings
-import com.music.musix.data.sources.DeviceCodecs
 import com.music.musix.data.sources.ModuleSource
 import com.music.musix.data.sources.MusicSource
 import com.music.musix.data.sources.SourceConfig
@@ -89,37 +88,18 @@ class SourcesTest {
     }
 
     @Test
-    fun `Dolby Atmos is a distinct premium codec`() {
+    fun `Dolby Atmos is a distinct codec and is always refused`() {
         val atmos = StreamFormat(codec = "eac3-joc")
         assertTrue(atmos.isDolbyAtmos)
         assertEquals(false, atmos.isLossless)
         assertEquals("Dolby Atmos", atmos.summary)
-        assertTrue(SourceResolver.worthSwapping(atmos, StreamFormat(codec = "aac", kbps = 332)))
-    }
-
-    /**
-     * ...and premium only where it is allowed to play. E-AC-3 ships with the
-     * vendor image, not with Android, and a module that answers every request
-     * with its Atmos master — the Tidal one does — hands a device without that
-     * decoder a stream that cannot be selected, let alone played. Refusing it
-     * at the source is what sends the track to somebody who can serve it;
-     * nothing downstream gets a second chance to notice.
-     *
-     * The listener's own switch enters by the same door, because refusing for
-     * taste and refusing for hardware have to leave the resolver in the same
-     * state — anything else is a second code path for the rarer case.
-     */
-    @Test
-    fun `an Atmos rendition is refused when it is not allowed to play`() {
-        val atmos = StreamFormat(codec = "eac3-joc")
-        assertTrue(ModuleSource.unplayable(atmos, atmosAllowed = false))
-        assertFalse(ModuleSource.unplayable(atmos, atmosAllowed = true))
-
-        // Nothing else is affected either way: a FLAC is a FLAC on every phone,
-        // and an undescribed stream is still worth handing to the decoder.
+        assertTrue(ModuleSource.unplayable(atmos))
+        // Nothing else is affected: a FLAC is a FLAC, and an undescribed stream
+        // is still worth handing to the decoder.
         val flac = StreamFormat(codec = "flac", bitDepth = 16, sampleRateHz = 44_100)
-        assertFalse(ModuleSource.unplayable(flac, atmosAllowed = false))
-        assertFalse(ModuleSource.unplayable(StreamFormat(), atmosAllowed = false))
+        assertFalse(ModuleSource.unplayable(flac))
+        assertFalse(ModuleSource.unplayable(StreamFormat()))
+        assertFalse(SourceResolver.worthSwapping(atmos, StreamFormat(codec = "aac", kbps = 332)))
     }
 
     /**
@@ -812,61 +792,6 @@ class SourcesTest {
         )
     }
 
-    /**
-     * The case this whole path exists for, and the one it shipped wrong.
-     *
-     * Tidal publishes the immersive mix as its own row — same recording, same
-     * runtime, different id — and files it under `audioQuality: LOW`. Scored
-     * on that label the Atmos mix sorts *below* every stereo row, so
-     * [SourceResolver.streamBest] opens the lossless stereo row, gets a
-     * perfectly good FLAC and returns; the immersive row is never even asked
-     * for. No `?atmos=` hint can rescue that — the mix is not a rendition of
-     * the row being asked about.
-     */
-    @Test
-    fun `prefers the immersive row over a lossless one when Atmos is wanted`() {
-        DeviceCodecs.forced = true
-        useAndroidSourcesHost()
-        AppSettings.dolbyAtmos.value = true
-        try {
-            val target = TrackMatcher.Target("Gehra Hua", "Shashwat Sachdev", durationSec = 362)
-            val stereo = song("Gehra Hua", "Shashwat Sachdev", duration = "6:02")
-                .copy(sourceQuality = ModuleSource.LOSSLESS)
-            val atmos = song("Gehra Hua", "Shashwat Sachdev", duration = "6:02")
-                .copy(sourceQuality = ModuleSource.DOLBY)
-
-            assertEquals(
-                listOf(atmos, stereo),
-                SourceResolver.preferred(listOf(stereo, atmos), target, wantsLossless = true),
-            )
-        } finally {
-            DeviceCodecs.forced = null
-        }
-    }
-
-    /** Switched off, the immersive row is just a row and lossless decides again. */
-    @Test
-    fun `ignores the immersive row when the Atmos setting is off`() {
-        DeviceCodecs.forced = true
-        useAndroidSourcesHost()
-        AppSettings.dolbyAtmos.value = false
-        try {
-            val target = TrackMatcher.Target("Gehra Hua", "Shashwat Sachdev", durationSec = 362)
-            val stereo = song("Gehra Hua", "Shashwat Sachdev", duration = "6:02")
-                .copy(sourceQuality = ModuleSource.LOSSLESS)
-            val atmos = song("Gehra Hua", "Shashwat Sachdev", duration = "6:02")
-                .copy(sourceQuality = ModuleSource.DOLBY)
-
-            assertEquals(
-                listOf(stereo, atmos),
-                SourceResolver.preferred(listOf(stereo, atmos), target, wantsLossless = true),
-            )
-        } finally {
-            DeviceCodecs.forced = null
-            AppSettings.dolbyAtmos.value = true
-        }
-    }
-
     // ---- Deciding whether an upgrade is worth the seam -----------------------
 
     /**
@@ -970,51 +895,19 @@ class SourcesTest {
         )
     }
 
-    /**
-     * Immersive outranks bit-exact, and the order of the two tests inside
-     * [SourceResolver.isBetter] is the whole of it.
-     *
-     * An Atmos stream is E-AC-3 and so answers `isLossless == false`. With the
-     * lossless test first, a FLAC won there and the Atmos test below it could
-     * never run — which meant a track offered as both played as the FLAC
-     * whatever the setting said, and an upgrade pass would cut a FLAC in over
-     * an Atmos stream already playing.
-     */
+    /** Lossless outranks lossy; an Atmos stream is never preferred over stereo. */
     @Test
-    fun `ranks an immersive mix above a lossless copy`() {
+    fun `lossless outranks lossy and prefers the stereo copy`() {
         assertTrue(
             SourceResolver.isBetter(
-                StreamFormat(codec = "eac3-joc", sampleRateHz = 48000),
-                StreamFormat(codec = "flac", bitDepth = 24, sampleRateHz = 96000),
+                StreamFormat(codec = "flac", bitDepth = 16, sampleRateHz = 44100),
+                StreamFormat(codec = "aac", kbps = 320),
             ),
         )
         assertFalse(
             SourceResolver.isBetter(
-                StreamFormat(codec = "flac", bitDepth = 24, sampleRateHz = 96000),
-                StreamFormat(codec = "eac3-joc", sampleRateHz = 48000),
-            ),
-        )
-    }
-
-    /**
-     * And the same answer mid-playback: a FLAC arriving over a playing Atmos
-     * stream is a better copy of a mix the listener did not choose, which is a
-     * downgrade dressed as an upgrade — and one that costs a seam in the audio
-     * to deliver.
-     */
-    @Test
-    fun `never swaps away from an immersive mix that is already playing`() {
-        assertFalse(
-            SourceResolver.worthSwapping(
-                StreamFormat(codec = "flac", bitDepth = 24),
-                StreamFormat(codec = "eac3-joc"),
-            ),
-        )
-        // The reverse still swaps: immersive is what was asked for.
-        assertTrue(
-            SourceResolver.worthSwapping(
-                StreamFormat(codec = "eac3-joc"),
-                StreamFormat(codec = "flac", bitDepth = 24),
+                StreamFormat(codec = "aac", kbps = 320),
+                StreamFormat(codec = "flac", bitDepth = 16, sampleRateHz = 44100),
             ),
         )
     }

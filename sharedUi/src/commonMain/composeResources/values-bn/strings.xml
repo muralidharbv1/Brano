@@ -229,8 +229,6 @@
     <string name="animated_cover_art">অ্যানিমেটেড কভার আর্ট</string>
     <string name="animated_cover_art_subtitle">কিছু রিলিজের সঙ্গে আসা লুপিং ভিডিও চালায়, স্থির ছবির বদলে</string>
     <string name="animated_cover_cellular">মোবাইল ডেটায় অ্যানিমেটেড কভার চালান</string>
-    <string name="app_icon">অ্যাপ আইকন</string>
-    <string name="app_icon_default">ডিফল্ট</string>
     <string name="app_language">অ্যাপের ভাষা</string>
     <string name="appearance">চেহারা</string>
     <string name="artist_signatures">শিল্পীর সই</string>
@@ -265,9 +263,6 @@
     <string name="crossfade">ক্রসফেড</string>
     <string name="crossfade_subtitle">একটা গান থেকে পরের গানে মিশে যায়</string>
     <string name="dark">ডার্ক</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">গানের আরও ইমার্সিভ, সারাউন্ড ভার্সন থাকলে সেটাই চালান।</string>
-    <string name="dolby_atmos_unavailable">এই ডিভাইসে Atmos চলে না, তাই এই গানগুলো সাধারণ ভার্সনে চলবে</string>
     <string name="dont_repeat_songs">এই সেশনে গান রিপিট করবেন না</string>
     <string name="dont_repeat_songs_subtitle">এই সেশনে আগে চালানো বা সাজেস্ট করা গান AutoPlay আর সাজেস্ট করবে না</string>
     <string name="download_quality">ডাউনলোড কোয়ালিটি</string>
@@ -289,8 +284,6 @@
     <string name="full_screen_cover_art_subtitle">চৌকো স্লিভের বদলে কভারটা প্লেয়ারের কিনারা পর্যন্ত ছড়িয়ে দেয়</string>
     <string name="hide_song_status">গানের স্ট্যাটাস লুকান</string>
     <string name="hide_song_status_subtitle">মেন প্লেয়ারে “যেখান থেকে চলছে” বা “যিনি চালিয়েছেন” লেখা লুকিয়ে রাখে</string>
-    <string name="hide_status_bar_in_player">প্লেয়ারে স্ট্যাটাস বার লুকান</string>
-    <string name="hide_status_bar_in_player_subtitle">মেন প্লেয়ার খোলা থাকলে ঘড়ি, ব্যাটারি আর নোটিফিকেশন আইকন লুকিয়ে রাখে</string>
     <string name="hide_volume_bar">ভলিউম বার লুকান</string>
     <string name="hide_volume_bar_subtitle">মেন প্লেয়ার থেকে ভলিউম স্লাইডার সরিয়ে দেয়</string>
     <string name="high">বেশি</string>
@@ -378,7 +371,6 @@
     <string name="source">সোর্স</string>
     <string name="sources_subtitle">অডিও কোথা থেকে আসে আর কোন ক্রমে</string>
     <string name="spatial_audio">স্প্যাশিয়াল অডিও</string>
-    <string name="spatial_audio_atmos_subtitle">এই গানে বন্ধ আছে — Dolby Atmos নিজেই স্প্যাশিয়াল</string>
     <string name="spatial_audio_subtitle">আরও ইমার্সিভ অনুভূতির জন্য স্টিরিও গান চওড়া করে</string>
     <string name="standard">স্ট্যান্ডার্ড</string>
     <string name="stop_music_on_close">রিসেন্টস থেকে বন্ধ করলে গান থামান</string>
@@ -745,7 +737,6 @@
     </plurals>
     <string name="hide_ai_songs">AI-তৈরি গান লুকান</string>
     <string name="hide_ai_songs_subtitle">AiSList ব্লকলিস্টের চ্যানেলের গান (AiSList, aisloplist.com, CC BY-NC 4.0) হোম, সার্চ ও রেডিও থেকে বাদ রাখে</string>
-    <string name="lock_screen_player">লক স্ক্রিন প্লেয়ার</string>
     <string name="remove_from_history">ইতিহাস থেকে সরান</string>
     <string name="history_removed">ইতিহাস থেকে সরানো হয়েছে</string>
     <string name="history_remove_failed">ইতিহাস থেকে সরানো যায়নি</string>

@@ -250,8 +250,6 @@
     <string name="animated_cover_art">Portada animada</string>
     <string name="animated_cover_art_subtitle">Reproduce el video en bucle que incluyen algunos lanzamientos</string>
     <string name="animated_cover_cellular">Reproducir portada animada con datos móviles</string>
-    <string name="app_icon">Icono de la app</string>
-    <string name="app_icon_default">Predeterminado</string>
     <string name="app_language">Idioma de la aplicación</string>
     <string name="appearance">Apariencia</string>
     <string name="artist_signatures">Firmas de artistas</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">Fundido cruzado</string>
     <string name="crossfade_subtitle">Mezcla una pista con la siguiente</string>
     <string name="dark">Oscuro</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Reproduce la versión envolvente y más inmersiva cuando esté disponible.</string>
-    <string name="dolby_atmos_unavailable">Este dispositivo no admite Atmos, por lo que las canciones se reproducirán en su versión habitual</string>
     <string name="dont_repeat_songs">No repetir canciones en esta sesión</string>
     <string name="dont_repeat_songs_subtitle">La reproducción automática no sugerirá una canción ya reproducida o sugerida en esta sesión</string>
     <string name="download_quality">Calidad de descarga</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">Lleva la portada a los bordes del reproductor en lugar de mostrarla cuadrada</string>
     <string name="hide_song_status">Ocultar estado de la canción</string>
     <string name="hide_song_status_subtitle">Oculta el texto «Reproduciendo desde» o «Reproducido por» en el reproductor principal</string>
-    <string name="hide_status_bar_in_player">Ocultar barra de estado en el reproductor</string>
-    <string name="hide_status_bar_in_player_subtitle">Oculta el reloj, la batería y los iconos de notificación mientras el reproductor principal está abierto</string>
     <string name="hide_volume_bar">Ocultar barra de volumen</string>
     <string name="hide_volume_bar_subtitle">Quita el control de volumen del reproductor principal</string>
     <string name="high">Alta</string>
@@ -399,7 +392,6 @@
     <string name="source">Fuentes</string>
     <string name="sources_subtitle">Origen del audio y orden de prioridad</string>
     <string name="spatial_audio">Audio espacial</string>
-    <string name="spatial_audio_atmos_subtitle">En pausa para esta pista: Dolby Atmos ya es espacial</string>
     <string name="spatial_audio_subtitle">Amplía las pistas estéreo para una experiencia más inmersiva</string>
     <string name="standard">Estándar</string>
     <string name="stop_music_on_close">Detener música al cerrar desde recientes</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">Ocultar canciones generadas por IA</string>
     <string name="hide_ai_songs_subtitle">Mantiene fuera de Inicio, la búsqueda y la radio las canciones de canales de la lista de bloqueo AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">Reproductor en pantalla de bloqueo</string>
     <string name="remove_from_history">Quitar del historial</string>
     <string name="history_removed">Quitado del historial</string>
     <string name="history_remove_failed">No se pudo quitar del historial</string>

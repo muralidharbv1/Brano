@@ -261,11 +261,6 @@
     <string name="animated_cover_art">Animated cover art</string>
     <string name="animated_cover_art_subtitle">Plays the looping video some releases ship instead of a still sleeve</string>
     <string name="animated_cover_cellular">Play animated cover over cellular</string>
-    <string name="app_icon">App icon</string>
-    <string name="lock_screen_player">Lock screen player</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
-    <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>
     <string name="app_language">App language</string>
     <string name="appearance">Appearance</string>
     <string name="artist_signatures">Artist signatures</string>
@@ -306,9 +301,6 @@
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_subtitle">Blends one track into the next</string>
     <string name="dark">Dark</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Play the more immersive, surround version of a song when there is one.</string>
-    <string name="dolby_atmos_unavailable">This device can't play Atmos, so these songs play in their usual version</string>
     <string name="dont_repeat_songs">Don’t repeat songs in current session</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay won’t suggest a song already played or suggested this session</string>
     <string name="download_quality">Download quality</string>
@@ -330,8 +322,6 @@
     <string name="full_screen_cover_art_subtitle">Runs the cover to the edges of the player instead of a square sleeve</string>
     <string name="hide_song_status">Hide Song Status</string>
     <string name="hide_song_status_subtitle">Hides the “Playing from” or “Played by” text in the main player</string>
-    <string name="hide_status_bar_in_player">Hide status bar in player</string>
-    <string name="hide_status_bar_in_player_subtitle">Hides the clock, battery and notification icons while the main player is open</string>
     <string name="hide_volume_bar">Hide volume bar</string>
     <string name="hide_volume_bar_subtitle">Removes the volume slider from the main player</string>
     <string name="high">High</string>
@@ -421,7 +411,6 @@
     <string name="direct_source_stream">Direct Source Stream</string>
     <string name="direct_source_stream_subtitle">Play from sources above YouTube from the first note, no mid-song swap</string>
     <string name="spatial_audio">Spatial audio</string>
-    <string name="spatial_audio_atmos_subtitle">Paused for this track — Dolby Atmos is already spatial</string>
     <string name="spatial_audio_subtitle">Widens stereo tracks for a more immersive feel</string>
     <string name="standard">Standard</string>
     <string name="stop_music_on_close">Stop music on close from recents</string>

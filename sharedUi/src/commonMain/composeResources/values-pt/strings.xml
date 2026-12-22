@@ -250,8 +250,6 @@
     <string name="animated_cover_art">Capa animada</string>
     <string name="animated_cover_art_subtitle">Reproduz o vídeo em loop que alguns lançamentos trazem em vez de uma capa estática</string>
     <string name="animated_cover_cellular">Reproduzir capa animada com dados móveis</string>
-    <string name="app_icon">Ícone do app</string>
-    <string name="app_icon_default">Padrão</string>
     <string name="app_language">Idioma do aplicativo</string>
     <string name="appearance">Aparência</string>
     <string name="artist_signatures">Assinaturas de artistas</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">Fade cruzado</string>
     <string name="crossfade_subtitle">Mescla uma faixa com a próxima</string>
     <string name="dark">Escuro</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Toca a versão surround mais imersiva de uma música quando disponível.</string>
-    <string name="dolby_atmos_unavailable">Este dispositivo não suporta Atmos, as músicas tocarão na versão padrão</string>
     <string name="dont_repeat_songs">Não repetir músicas na sessão atual</string>
     <string name="dont_repeat_songs_subtitle">A reprodução automática não sugerirá uma música já tocada ou sugerida nesta sessão</string>
     <string name="download_quality">Qualidade de download</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">Estende a capa até as bordas do player em vez de um quadrado</string>
     <string name="hide_song_status">Ocultar status da música</string>
     <string name="hide_song_status_subtitle">Oculta o texto “Tocando de” ou “Tocado por” no player principal</string>
-    <string name="hide_status_bar_in_player">Ocultar barra de status no player</string>
-    <string name="hide_status_bar_in_player_subtitle">Oculta o relógio, a bateria e os ícones de notificação enquanto o player principal está aberto</string>
     <string name="hide_volume_bar">Ocultar barra de volume</string>
     <string name="hide_volume_bar_subtitle">Remove o controle de volume do player principal</string>
     <string name="high">Alta</string>
@@ -399,7 +392,6 @@
     <string name="source">Fontes</string>
     <string name="sources_subtitle">De onde vem o áudio e a ordem usada</string>
     <string name="spatial_audio">Áudio espacial</string>
-    <string name="spatial_audio_atmos_subtitle">Pausado nesta faixa: o Dolby Atmos já é espacial</string>
     <string name="spatial_audio_subtitle">Amplia as faixas estéreo para uma experiência mais imersiva</string>
     <string name="standard">Padrão</string>
     <string name="stop_music_on_close">Parar música ao fechar pelos recentes</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">Ocultar músicas geradas por IA</string>
     <string name="hide_ai_songs_subtitle">Mantém fora do Início, da busca e do rádio as músicas de canais da lista de bloqueio AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">Player na tela de bloqueio</string>
     <string name="remove_from_history">Remover do histórico</string>
     <string name="history_removed">Removido do histórico</string>
     <string name="history_remove_failed">Não foi possível remover do histórico</string>

@@ -7,15 +7,6 @@
     <string name="download_notification_title">מוריד</string>
     <string name="download_notification_starting">מתחיל</string>
     <string name="download_notification_queued">%1$s · עוד %2$d בתור</string>
-    <string name="upload_channel_name">העלאות</string>
-    <string name="upload_channel_description">שירים שנשלחים לשרת ה-WebDAV שלכם</string>
-    <string name="upload_notification_title">מעלה</string>
-    <string name="upload_notification_queued">%1$s · עוד %2$d בתור</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">מעלה שיר אחד</item>
-        <item quantity="two">מעלה %1$d שירים</item>
-        <item quantity="other">מעלה %1$d שירים</item>
-    </plurals>
     <string name="cancel">ביטול</string>
     <string name="save">שמירה</string>
     <string name="close">סגירה</string>
@@ -101,8 +92,6 @@
     <string name="song_cache_cleared">מטמון השירים נוקה</string>
     <string name="image_cache_cleared">מטמון התמונות נוקה</string>
     <string name="no_equalizer">אין אקולייזר מערכת במכשיר זה</string>
-    <string name="no_dolby_atmos">אין פאנל Dolby Atmos במכשיר זה</string>
-    <string name="dolby_atmos_open_failed">לא ניתן לפתוח את הגדרות Dolby Atmos</string>
     <string name="update_available">עדכון זמין: גרסה %1$s</string>
     <string name="software_update">עדכון תוכנה</string>
     <string name="update_available_body">MusiX %1$s זמין להורדה.</string>
@@ -147,7 +136,6 @@
     <string name="download_wifi_only">הורדה ב-Wi-Fi בלבד</string>
     <string name="spatial_audio">אודיו מרחבי</string>
     <string name="spatial_audio_subtitle">מרחיב רצועות סטריאו לתחושה סוחפת יותר</string>
-    <string name="spatial_audio_atmos_subtitle">מושהה עבור הרצועה הזו — Dolby Atmos כבר מרחבי</string>
     <string name="animated_cover_cellular">הפעלת עטיפה מונפשת ברשת הסלולרית</string>
     <string name="work_out_genres">חישוב ז\'אנרים</string>
     <string name="choose_file">בחירת קובץ</string>
@@ -218,8 +206,6 @@
     <string name="stop_music_on_close_subtitle">עוצר את ההשמעה כשמחליקים את האפליקציה החוצה ממסך האפליקציות האחרונות</string>
     <string name="hide_volume_bar">הסתרת סרגל עוצמת הקול</string>
     <string name="hide_volume_bar_subtitle">מסיר את מחוון עוצמת הקול מהנגן הראשי</string>
-    <string name="hide_status_bar_in_player">הסתרת שורת המצב בנגן</string>
-    <string name="hide_status_bar_in_player_subtitle">מסתיר את השעון, הסוללה וסמלי ההתראות כשהנגן הראשי פתוח</string>
     <string name="hide_song_status">הסתרת סטטוס השיר</string>
     <string name="hide_song_status_subtitle">מסתיר את הטקסט „מושמע מתוך” או „הושמע על ידי” בנגן הראשי</string>
     <string name="off">כבוי</string>
@@ -421,33 +407,6 @@
     <string name="use_all_audio_folders_subtitle">מבטל את מגבלת התיקייה וסורק מוזיקה בכל המכשיר</string>
     <string name="album">אלבום</string>
     <string name="artist">אמן</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">מוזיקה בשרת שלכם</string>
-    <string name="webdav_not_configured">חברו שרת בקטע „מקורות”</string>
-    <string name="webdav_empty">לא נמצאו קובצי שמע בשרת ה-WebDAV. בדקו את הכתובת בהגדרות.</string>
-    <string name="webdav_description">כוונו את MusiX לתיקיית מוזיקה ב-WebDAV — תיקיית המוזיקה שלכם ב-Nextcloud או כל שרת שתומך ב-WebDAV.</string>
-    <string name="webdav_server_url">כתובת השרת</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">ניתוק</string>
-    <string name="webdav_test_failed">אין גישה: %1$s</string>
-    <string name="upload_to_webdav">העלאה ל-WebDAV</string>
-    <string name="webdav_conflict_title">„%1$s” כבר נמצא בשרת</string>
-    <string name="webdav_conflict_message">לדרוס, או לשמור את שני העותקים?</string>
-    <string name="webdav_overwrite">דריסה</string>
-    <string name="webdav_keep_both">שמירת שניהם</string>
-    <string name="webdav_skip">דילוג</string>
-    <string name="webdav_apply_to_all">החלה על הכול</string>
-    <string name="webdav_upload_summary">%1$d הועלו · %2$d דולגו · %3$d נכשלו</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">מוזיקה בתיקייה משותפת</string>
-    <string name="smb_not_configured">חברו תיקייה משותפת בקטע „מקורות”</string>
-    <string name="smb_empty">לא נמצאו קובצי שמע בתיקיית ה-SMB. בדקו את השרת בקטע „מקורות”.</string>
-    <string name="smb_description">כוונו את MusiX לתיקיית מוזיקה משותפת — NAS או שיתוף Windows דרך SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">שם השיתוף, למשל Music</string>
-    <string name="smb_folder_hint">תיקייה (אופציונלי)</string>
-    <string name="smb_disconnect">ניתוק</string>
-    <string name="smb_test_failed">אין גישה: %1$s</string>
     <string name="playlist">רשימת השמעה</string>
     <string name="open">פתח</string>
     <string name="open_playlist">פתח רשימת השמעה</string>
@@ -601,11 +560,8 @@
 
     <string name="default_youtube_profile">פרופיל ברירת מחדל של YouTube Music</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">משמיע גרסה מרחבית עשירה יותר כאשר זמינה.</string>
 
-    <string name="dolby_atmos_unavailable">מכשיר זה אינו תומך ב-Atmos, שירים ינוגנו בגרסה רגילה</string>
 
     <string name="export_compatible_downloads">ייצא הורדות תואמות</string>
 
@@ -1015,9 +971,6 @@
     <string name="artist_signatures_online">מקוון</string>
     <string name="search_source_addons">תוספים</string>
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
-    <string name="app_icon">סמל האפליקציה</string>
-    <string name="app_icon_default">ברירת מחדל</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster מציג את MusiX באפליקציות הקופצות רק עם סמל ברירת המחדל.</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
     <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
     <string name="not_enough_this_week">השמיעו עוד כמה שירים השבוע כדי לפתוח את ה-Replay שלכם.</string>
@@ -1072,34 +1025,9 @@
     <string name="lossless_verified_until">אומת · עד %1$s</string>
     <string name="lyrics_share_video_silent">לא ניתן היה להשיג את האודיו של השיר, ולכן לסרטון הזה אין צליל.</string>
     <string name="choose_in_youtube_music">בחירה ב-YouTube Music</string>
-    <string name="lock_screen_player">נגן במסך הנעילה</string>
-    <string name="lock_screen_player_subtitle">עטיפה, מילים מסונכרנות ופקדים במסך הנעילה בזמן שמוזיקה מתנגנת</string>
-    <string name="lock_screen_player_needs_setup">יש לאשר את הרשאות ההגדרה כדי להפעיל. הקש להגדרה</string>
-    <string name="lock_screen_previous">הקודם</string>
-    <string name="lock_screen_play_pause">הפעלה או השהיה</string>
-    <string name="lock_screen_next">הבא</string>
-    <string name="lock_screen_like">אהבתי</string>
-    <string name="lock_screen_unlock">ביטול נעילה</string>
-    <string name="lock_screen_setup">הגדרת מסך הנעילה</string>
-    <string name="lock_screen_setup_subtitle">יש לאשר את כל אלה כדי להפעיל את הנגן במסך הנעילה</string>
-    <string name="lock_screen_setup_overlay">הצגה מעל אפליקציות אחרות</string>
-    <string name="lock_screen_setup_overlay_subtitle">מאפשר לנגן להיפתח מעל מסך הנעילה</string>
-    <string name="lock_screen_setup_battery">סוללה: ללא הגבלות</string>
-    <string name="lock_screen_setup_battery_subtitle">מונע מהמערכת לסגור את הנגן בזמן ההשמעה</string>
-    <string name="lock_screen_setup_manufacturer">הרשאות יצרן</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">בטלפונים של Xiaomi,‏ vivo ודומים, יש לאפשר גם הצגה במסך הנעילה, חלונות קופצים ברקע והפעלה אוטומטית</string>
-    <string name="lock_screen_setup_grant">אישור</string>
-    <string name="lock_screen_setup_open">פתיחת ההגדרות</string>
-    <string name="lock_screen_options">אפשרויות</string>
-    <string name="lock_screen_lyrics_interactive">מילים אינטראקטיביות</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">גלילה במילים והקשה על שורה כדי לקפוץ אליה</string>
-    <string name="lock_screen_progress">סרגל התקדמות</string>
-    <string name="lock_screen_progress_subtitle">הצגת סרגל דילוג עם הזמן שחלף והזמן הכולל</string>
     <string name="remove_from_history">הסר מההיסטוריה</string>
     <string name="history_removed">הוסר מההיסטוריה</string>
     <string name="history_remove_failed">לא ניתן להסיר מההיסטוריה</string>
-    <string name="lock_screen_art_transition">מעבר עטיפה</string>
-    <string name="lock_screen_art_transition_subtitle">ממזג את העטיפה בזו של השיר הבא בזמן ש-Automix ממזג אותם.</string>
     <string name="all_cache_cleared">כל המטמון נוקה</string>
     <string name="lossless_expiring_title">הסשן של %1$s מסתיים בקרוב</string>
     <string name="lossless_expiring_body">מסתיים בעוד %1$d דק׳. הקישו לחידוש.</string>

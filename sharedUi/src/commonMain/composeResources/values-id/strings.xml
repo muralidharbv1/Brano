@@ -249,8 +249,6 @@
     <string name="animated_cover_art">Sampul animasi</string>
     <string name="animated_cover_art_subtitle">Memutar video berulang yang disertakan beberapa rilisan alih-alih sampul diam</string>
     <string name="animated_cover_cellular">Putar sampul animasi lewat data seluler</string>
-    <string name="app_icon">Ikon aplikasi</string>
-    <string name="app_icon_default">Default</string>
     <string name="app_language">Bahasa aplikasi</string>
     <string name="appearance">Tampilan</string>
     <string name="artist_signatures">Tanda tangan artis</string>
@@ -285,9 +283,6 @@
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_subtitle">Memadukan satu trek ke trek berikutnya</string>
     <string name="dark">Gelap</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Putar versi suara surround yang lebih imersif jika tersedia.</string>
-    <string name="dolby_atmos_unavailable">Perangkat ini tidak mendukung Atmos, lagu diputar dalam versi standar</string>
     <string name="dont_repeat_songs">Jangan ulangi lagu dalam sesi ini</string>
     <string name="dont_repeat_songs_subtitle">Putar Otomatis tidak akan menyarankan lagu yang sudah diputar atau disarankan dalam sesi ini</string>
     <string name="download_quality">Kualitas unduhan</string>
@@ -309,8 +304,6 @@
     <string name="full_screen_cover_art_subtitle">Membuat sampul memenuhi tepi pemutar alih-alih berbentuk persegi</string>
     <string name="hide_song_status">Sembunyikan status lagu</string>
     <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” atau “Diputar oleh” di pemutar utama</string>
-    <string name="hide_status_bar_in_player">Sembunyikan bilah status di pemutar</string>
-    <string name="hide_status_bar_in_player_subtitle">Menyembunyikan jam, baterai, dan ikon notifikasi saat pemutar utama terbuka</string>
     <string name="hide_volume_bar">Sembunyikan bilah volume</string>
     <string name="hide_volume_bar_subtitle">Menghapus penggeser volume dari pemutar utama</string>
     <string name="high">Tinggi</string>
@@ -398,7 +391,6 @@
     <string name="source">Sumber</string>
     <string name="sources_subtitle">Dari mana audio berasal dan urutan yang digunakan</string>
     <string name="spatial_audio">Audio spasial</string>
-    <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini — Dolby Atmos sudah spasial</string>
     <string name="spatial_audio_subtitle">Melebarkan trek stereo untuk pengalaman yang lebih imersif</string>
     <string name="standard">Standar</string>
     <string name="stop_music_on_close">Hentikan musik saat ditutup dari aplikasi terbaru</string>
@@ -743,7 +735,6 @@
     </plurals>
     <string name="hide_ai_songs">Sembunyikan lagu buatan AI</string>
     <string name="hide_ai_songs_subtitle">Menjauhkan lagu dari channel di daftar blokir AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) dari Beranda, penelusuran, dan radio</string>
-    <string name="lock_screen_player">Pemutar layar kunci</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="history_removed">Dihapus dari riwayat</string>
     <string name="history_remove_failed">Tidak dapat menghapus dari riwayat</string>

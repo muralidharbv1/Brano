@@ -250,8 +250,6 @@
     <string name="animated_cover_art">עטיפת אלבום מונפשת</string>
     <string name="animated_cover_art_subtitle">מנגן את סרטון הלופ שמגיע עם חלק מההוצאות במקום עטיפה סטטית</string>
     <string name="animated_cover_cellular">הפעלת עטיפה מונפשת ברשת הסלולרית</string>
-    <string name="app_icon">סמל האפליקציה</string>
-    <string name="app_icon_default">ברירת מחדל</string>
     <string name="app_language">שפת האפליקציה</string>
     <string name="appearance">מראה</string>
     <string name="artist_signatures">חתימות של אמנים</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">מעבר הדרגתי</string>
     <string name="crossfade_subtitle">ממזג רצועה אחת לתוך הבאה</string>
     <string name="dark">כהה</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">משמיע גרסה מרחבית עשירה יותר כאשר זמינה.</string>
-    <string name="dolby_atmos_unavailable">מכשיר זה אינו תומך ב-Atmos, שירים ינוגנו בגרסה רגילה</string>
     <string name="dont_repeat_songs">מניעת חזרה על שירים באותה הפעלה</string>
     <string name="dont_repeat_songs_subtitle">ההשמעה האוטומטית לא תציע שיר שכבר הושמע או הוצע בהפעלה הנוכחית</string>
     <string name="download_quality">איכות הורדה</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">מותח את העטיפה עד לקצוות הנגן במקום עטיפה מרובעת</string>
     <string name="hide_song_status">הסתרת סטטוס השיר</string>
     <string name="hide_song_status_subtitle">מסתיר את הטקסט „מושמע מתוך” או „הושמע על ידי” בנגן הראשי</string>
-    <string name="hide_status_bar_in_player">הסתרת שורת המצב בנגן</string>
-    <string name="hide_status_bar_in_player_subtitle">מסתיר את השעון, הסוללה וסמלי ההתראות כשהנגן הראשי פתוח</string>
     <string name="hide_volume_bar">הסתרת סרגל עוצמת הקול</string>
     <string name="hide_volume_bar_subtitle">מסיר את מחוון עוצמת הקול מהנגן הראשי</string>
     <string name="high">גבוה</string>
@@ -399,7 +392,6 @@
     <string name="source">מקורות</string>
     <string name="sources_subtitle">מאיפה מגיע האודיו והסדר שבו נעשה שימוש</string>
     <string name="spatial_audio">אודיו מרחבי</string>
-    <string name="spatial_audio_atmos_subtitle">מושהה עבור הרצועה הזו — Dolby Atmos כבר מרחבי</string>
     <string name="spatial_audio_subtitle">מרחיב רצועות סטריאו לתחושה סוחפת יותר</string>
     <string name="standard">סטנדרטי</string>
     <string name="stop_music_on_close">עצירת מוזיקה בסגירה מהאפליקציות האחרונות</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">הסתרת שירים שנוצרו בבינה מלאכותית</string>
     <string name="hide_ai_songs_subtitle">מרחיק מהבית, מהחיפוש ומהרדיו שירים מערוצים שברשימת החסימה AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">נגן במסך הנעילה</string>
     <string name="remove_from_history">הסר מההיסטוריה</string>
     <string name="history_removed">הוסר מההיסטוריה</string>
     <string name="history_remove_failed">לא ניתן להסיר מההיסטוריה</string>

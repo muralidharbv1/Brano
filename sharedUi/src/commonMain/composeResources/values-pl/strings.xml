@@ -252,8 +252,6 @@
     <string name="animated_cover_art">Animowana okładka</string>
     <string name="animated_cover_art_subtitle">Odtwarza animowaną okładkę dostępną w niektórych wydaniach zamiast statycznej</string>
     <string name="animated_cover_cellular">Odtwarzaj animowaną okładkę w sieci komórkowej</string>
-    <string name="app_icon">Ikona aplikacji</string>
-    <string name="app_icon_default">Domyślna</string>
     <string name="app_language">Język aplikacji</string>
     <string name="appearance">Wygląd</string>
     <string name="artist_signatures">Podpisy artystów</string>
@@ -288,9 +286,6 @@
     <string name="crossfade">Przenikanie</string>
     <string name="crossfade_subtitle">Płynne przejścia między utworami</string>
     <string name="dark">Ciemny</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Odtwarza bardziej wciągający dźwięk przestrzenny, jeśli jest dostępny.</string>
-    <string name="dolby_atmos_unavailable">To urządzenie nie obsługuje Atmos, utwory będą odtwarzane w wersji standardowej</string>
     <string name="dont_repeat_songs">Nie powtarzaj utworów w bieżącej sesji</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay nie zaproponuje utworu, który został już odtworzony lub zaproponowany w tej sesji</string>
     <string name="download_quality">Jakość pobierania</string>
@@ -312,8 +307,6 @@
     <string name="full_screen_cover_art_subtitle">Wyświetla okładkę na całym ekranie odtwarzacza zamiast kwadratowej okładki</string>
     <string name="hide_song_status">Ukryj status utworu</string>
     <string name="hide_song_status_subtitle">Ukrywa tekst „Odtwarzane z” lub „Odtwarzane przez” w głównym odtwarzaczu</string>
-    <string name="hide_status_bar_in_player">Ukryj pasek stanu w odtwarzaczu</string>
-    <string name="hide_status_bar_in_player_subtitle">Ukrywa zegar, baterię i ikony powiadomień, gdy główny odtwarzacz jest otwarty</string>
     <string name="hide_volume_bar">Ukryj pasek głośności</string>
     <string name="hide_volume_bar_subtitle">Usuwa suwak głośności z głównego odtwarzacza</string>
     <string name="high">Wysokie</string>
@@ -401,7 +394,6 @@
     <string name="source">Źródła</string>
     <string name="sources_subtitle">Skąd pochodzi dźwięk i używana kolejność</string>
     <string name="spatial_audio">Dźwięk przestrzenny</string>
-    <string name="spatial_audio_atmos_subtitle">Wstrzymane dla tego utworu – Dolby Atmos już jest przestrzenny</string>
     <string name="spatial_audio_subtitle">Większa immersja dzięki poszerzeniu utworów stereo</string>
     <string name="standard">Standardowy</string>
     <string name="stop_music_on_close">Zatrzymaj muzykę po wyjściu z ostatnich</string>
@@ -765,7 +757,6 @@
     </plurals>
     <string name="hide_ai_songs">Ukryj utwory wygenerowane przez AI</string>
     <string name="hide_ai_songs_subtitle">Usuwa z ekranu głównego, wyszukiwania i radia utwory z kanałów z listy blokowanych AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">Odtwarzacz na ekranie blokady</string>
     <string name="remove_from_history">Usuń z historii</string>
     <string name="history_removed">Usunięto z historii</string>
     <string name="history_remove_failed">Nie udało się usunąć z historii</string>

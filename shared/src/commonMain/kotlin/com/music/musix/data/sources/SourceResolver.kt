@@ -110,9 +110,8 @@ object SourceResolver {
     }
 
     /**
-     * `&mix=` on an addon row's playback URI: which mix the row itself was,
-     * [MIX_ATMOS] or [MIX_STEREO] as its search answer tagged it, or [MIX_ANY]
-     * when it said neither.
+     * `&mix=` on an addon row's playback URI: [MIX_STEREO] as its search
+     * answer tagged it, or [MIX_ANY] when it said neither.
      *
      * Present on every addon row and nothing else. Those reach the queue one
      * way — picked by hand from the Addons search, then replayed from history
@@ -124,7 +123,6 @@ object SourceResolver {
      */
     const val MIX_PARAM = "mix"
     const val MIX_STEREO = "stereo"
-    const val MIX_ATMOS = "atmos"
     const val MIX_ANY = "any"
 
     /**
@@ -174,16 +172,10 @@ object SourceResolver {
         }
 
         if (pinned != null) {
-            val own = attempt(pinned) {
-                if (picked) {
-                    pinned.stream(trackId, request, stereoOnly = pickedMix == MIX_STEREO)
-                } else {
-                    pinned.stream(trackId, request)
-                }
-            }
+            val own = attempt(pinned) { pinned.stream(trackId, request) }
             if (own != null) {
                 if (late != null) {
-                    if (upgrades.isEmpty() || own.format.isLossless == true || own.format.isDolbyAtmos) {
+                    if (upgrades.isEmpty() || own.format.isLossless == true) {
                         late.complete(null)
                     } else {
                         searchLossless(upgrades, target, request, late)
@@ -221,7 +213,7 @@ object SourceResolver {
         val job = CoroutineScope(SupervisorJob() + ioDispatcher).launch {
             val found = runCatching {
                 bestAcross(sources, target, request) { _, stream ->
-                    stream.format.isLossless == true || stream.format.isDolbyAtmos
+                    stream.format.isLossless == true
                 }
             }.getOrNull()
             found?.let { (source, stream) ->
@@ -596,10 +588,8 @@ object SourceResolver {
                 // isBetter reads lossy-vs-unknown as a lossless difference —
                 // which refused JioSaavn's 320 over a 147 kbps Opus.
                 val candidate = stream.format
-                playing?.isDolbyAtmos != true && (
-                    candidate.isLossless == true || candidate.isDolbyAtmos ||
-                        (candidate.kbps ?: 0) > (playing?.kbps ?: 0)
-                    )
+                candidate.isLossless == true ||
+                    (candidate.kbps ?: 0) > (playing?.kbps ?: 0)
             } else {
                 worthSwapping(stream.format, playing)
             }
@@ -792,11 +782,7 @@ object SourceResolver {
                 waitForAll = true,
                 strictLength = strictLength,
             ) ?: continue
-            // Dolby Atmos is not bit-exact PCM, but it is the native premium
-            // rendition that playback already prefers.  Keep it on the same
-            // first-class download path instead of throwing it away and
-            // falling back to YouTube solely because it has no bitrate tag.
-            if (stream.format.isLossless == true || stream.format.isDolbyAtmos) {
+            if (stream.format.isLossless == true) {
                 TrackLog.d(
                     TAG,
                     "download: '${target.title}' from ${source.displayName} at ${stream.format.summary}",
@@ -809,7 +795,7 @@ object SourceResolver {
             }
             TrackLog.d(
                 TAG,
-                "${source.displayName} offered ${stream.format.summary} to download; not lossless or Dolby",
+                "${source.displayName} offered ${stream.format.summary} to download; not lossless",
             )
             if (isBetter(stream.format, best?.second?.format)) best = source to stream
         }
@@ -867,14 +853,7 @@ object SourceResolver {
      * in the audio for nothing. 160 to 320 clears it; 128 to 192 does not.
      */
     fun worthSwapping(candidate: StreamFormat, playing: StreamFormat?): Boolean {
-        // Never away from an immersive mix. A FLAC is a better *copy* and a
-        // worse *mix* once Atmos is what the listener chose, and cutting one in
-        // over the other mid-song is a downgrade dressed as an upgrade.
-        // [QualityUpgrade.needsLosslessFollowUp] already treats Atmos as final,
-        // so this is the belt to that braces — it also covers the late answer
-        // that arrives from a pass started before the Atmos stream landed.
-        if (playing?.isDolbyAtmos == true && !candidate.isDolbyAtmos) return false
-        if (candidate.isLossless == true || candidate.isDolbyAtmos) return true
+        if (candidate.isLossless == true) return true
         val gain = (candidate.kbps ?: return false) - (playing?.kbps ?: return false)
         return gain >= UPGRADE_MIN_GAIN_KBPS
     }
@@ -1060,7 +1039,7 @@ object SourceResolver {
         return best
     }
 
-    /** The first of [running] to answer lossless (or Atmos), or null once none has. */
+    /** The first of [running] to answer lossless, or null once none has. */
     private suspend fun firstLossless(
         running: MutableList<Deferred<Pair<MusicSource, SourceStream?>>>,
         accept: suspend (MusicSource, SourceStream) -> Boolean,
@@ -1070,7 +1049,7 @@ object SourceResolver {
             running -= done
             val (source, stream) = done.await()
             if (stream == null || !accept(source, stream)) continue
-            if (stream.format.isLossless == true || stream.format.isDolbyAtmos) {
+            if (stream.format.isLossless == true) {
                 TrackLog.d(TAG, "late lossless: ${source.displayName} at ${stream.format.summary}")
                 return stream
             }
@@ -1221,33 +1200,11 @@ object SourceResolver {
     ): List<Song> {
         val sameLength = matches.filter { TrackMatcher.withinSeconds(it, target, SAME_RECORDING_SEC) }
         val eligible = sameLength.ifEmpty { matches }
-        // The immersive mix goes first when the listener asked for immersive
-        // audio and the device can decode it. This is not a quality rung and
-        // is not competing with one: a catalogue may publish the Atmos mix as
-        // its own row rather than as an alternate rendition of the stereo one,
-        // in which case no `?atmos=` hint on the stereo row can ever reach it
-        // — picking the row *is* the only way to hear it. Ordering is enough;
-        // [streamBest] stops at the first row that answers, and an Atmos
-        // answer on a device that cannot play it was already refused upstream
-        // by [SourceTiers.unplayable].
-        if (atmosWanted()) {
-            val immersiveFirst = eligible.sortedByDescending { it.sourceQuality == SourceTiers.DOLBY }
-            if (immersiveFirst.firstOrNull()?.sourceQuality == SourceTiers.DOLBY) return immersiveFirst
-        }
         if (!wantsLossless) return eligible
         // Stable, so the confidence order [TrackMatcher.ranked] produced
         // survives inside each tier.
         return eligible.sortedByDescending { it.sourceQuality == SourceTiers.LOSSLESS }
     }
-
-    /**
-     * Whether an immersive mix is worth preferring right now — the same two
-     * gates the playback side enforces in [SourceTiers.unplayable] and the
-     * addon path sends its `?atmos=` hint on, asked in the one place that
-     * chooses between rows.
-     */
-    private fun atmosWanted(): Boolean =
-        SourceRegistry.host.playsDolbyAtmos && AppSettings.dolbyAtmos.value
 
     private suspend fun streamBest(
         source: MusicSource,
@@ -1270,7 +1227,7 @@ object SourceResolver {
                 matchedId = trackId,
             )
             val served = stream.format
-            if (!wantsLossless || served.isLossless == true || served.isDolbyAtmos || served.statesNothingLossy) {
+            if (!wantsLossless || served.isLossless == true || served.statesNothingLossy) {
                 TrackLog.d(
                     TAG,
                     "${source.displayName} matched '${match.title}' by '${match.artist}' " +
@@ -1312,17 +1269,6 @@ object SourceResolver {
      */
     fun isBetter(candidate: StreamFormat, current: StreamFormat?): Boolean {
         if (current == null) return true
-        // Immersive first, and ahead of lossless rather than behind it. This
-        // used to sit *after* the lossless test, which made it unreachable in
-        // the only comparison it exists for: an Atmos stream is E-AC-3 and so
-        // answers `isLossless == false`, so a FLAC won on the line above and
-        // the Atmos line below never ran. A track offered as both then played
-        // as the FLAC no matter what the Atmos setting said — and worse, a
-        // mid-playback upgrade would cut the FLAC in over an Atmos stream
-        // already playing. Anything immersive that reaches here has already
-        // cleared [SourceTiers.unplayable], so it is a mix this device and
-        // this listener both want.
-        if (candidate.isDolbyAtmos != current.isDolbyAtmos) return candidate.isDolbyAtmos
         if (candidate.isLossless != current.isLossless) return candidate.isLossless == true
         return (candidate.kbps ?: 0) > (current.kbps ?: 0)
     }

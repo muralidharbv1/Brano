@@ -1219,7 +1219,7 @@ private fun InlineQueueRow(
             // nothing reads as the app having missed it.
             .then(
                 if (selectionChecked != null) Modifier.clickable(enabled = !locked, onClick = onClick)
-                else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress, coverUrl = com.music.musix.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(CARD_ART_PX), title = song.title),
+                else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress, coverUrl = song.thumbnailUrl?.artworkAt(CARD_ART_PX), title = song.title),
             )
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1235,7 +1235,7 @@ private fun InlineQueueRow(
             handle()
         }
         AsyncImage(
-            model = rememberRemoteArtworkUrl(song),
+            model = song.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

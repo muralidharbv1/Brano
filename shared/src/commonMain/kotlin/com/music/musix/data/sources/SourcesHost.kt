@@ -12,8 +12,6 @@ interface SourcesHost {
     /** Sent as `MusiX/v<this>` in the User-Agent of every addon call that doesn't set its own. */
     val appVersion: String get() = ""
 
-    /** Whether this device can decode E-AC-3 JOC (Dolby Atmos). */
-    val playsDolbyAtmos: Boolean get() = false
 
     /** Whether this platform can play a source of [kind] at all. Addons and YouTube always can. */
     fun supports(kind: SourceKind): Boolean = kind == SourceKind.ADDON || kind == SourceKind.YOUTUBE || kind.isLossless

@@ -1,10 +1,8 @@
 package com.music.musix.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,18 +20,14 @@ import com.music.musix.download.SavedCollection
 // sits on its "On device" shelf.
 
 /**
- * The phone's folders, drawn as a list at the top of the page: Downloads, the
- * song cache when Settings has it shown, and the two remote libraries it can
- * reach. Local Music is not here — it is a cover in the Playlists grid; see
- * [localMusicItem].
+ * The phone's folders, drawn as a list at the top of the page: Downloads and
+ * the song cache when Settings has it shown. Local Music is not here — it is a
+ * cover in the Playlists grid; see [localMusicItem].
  */
 @Composable
 fun libraryLinks(): List<LibraryLink> {
-    val webdavConfigured by AppSettings.webdavUrl.collectAsStateWithLifecycle()
-    val smbHost by AppSettings.smbHost.collectAsStateWithLifecycle()
-    val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
-    fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
+    fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Folder) = LibraryLink(
         item = ShelfItem(
             title = title,
             subtitle = subtitle,
@@ -56,17 +50,6 @@ fun libraryLinks(): List<LibraryLink> {
             stringResource(R.string.cached_songs_subtitle),
             CACHE_FOLDER_BROWSE_ID,
         ).takeIf { showCacheFolder },
-        // Only once set up in Sources; unconfigured, they'd just be dead ends.
-        link(
-            stringResource(R.string.webdav),
-            stringResource(R.string.webdav_subtitle),
-            com.music.musix.data.webdav.WebDavConfig.BROWSE_ID,
-        ).takeIf { webdavConfigured.isNotBlank() },
-        link(
-            stringResource(R.string.smb),
-            stringResource(R.string.smb_subtitle),
-            com.music.musix.data.smb.SmbConfig.BROWSE_ID,
-        ).takeIf { smbHost.isNotBlank() && smbShare.isNotBlank() },
     )
 }
 
@@ -119,8 +102,6 @@ fun deviceFolderIcon(browseId: String): ImageVector? = when (browseId) {
     "local:downloads" -> Icons.Rounded.Download
     "local:all" -> Icons.Rounded.Folder
     CACHE_FOLDER_BROWSE_ID -> Icons.Rounded.Storage
-    com.music.musix.data.webdav.WebDavConfig.BROWSE_ID -> Icons.Rounded.Cloud
-    com.music.musix.data.smb.SmbConfig.BROWSE_ID -> Icons.Rounded.Lan
     else -> null
 }
 

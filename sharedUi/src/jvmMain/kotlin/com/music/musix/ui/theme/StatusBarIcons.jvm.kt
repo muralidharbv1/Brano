@@ -8,10 +8,6 @@ import androidx.compose.runtime.Composable
 @Composable
 actual fun StatusBarIcons(dark: Boolean) = Unit
 
-// Nor one to hide.
-@Composable
-actual fun HideStatusBar(hidden: Boolean) = Unit
-
 @Composable
 actual fun HideSystemBars(hidden: Boolean) = Unit
 

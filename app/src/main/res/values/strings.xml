@@ -6,14 +6,6 @@
     <string name="download_notification_title">Downloading</string>
     <string name="download_notification_starting">Starting</string>
     <string name="download_notification_queued">%1$s · %2$d more queued</string>
-    <string name="upload_channel_name">Uploads</string>
-    <string name="upload_channel_description">Songs being sent to your WebDAV server</string>
-    <string name="upload_notification_title">Uploading</string>
-    <string name="upload_notification_queued">%1$s · %2$d more queued</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">Uploading %1$d song</item>
-        <item quantity="other">Uploading %1$d songs</item>
-    </plurals>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="close">Close</string>
@@ -131,8 +123,6 @@
     <string name="song_cache_cleared">Song cache cleared</string>
     <string name="image_cache_cleared">Image cache cleared</string>
     <string name="no_equalizer">No system equalizer on this device</string>
-    <string name="no_dolby_atmos">No Dolby Atmos panel on this device</string>
-    <string name="dolby_atmos_open_failed">Couldn’t open Dolby Atmos settings</string>
     <string name="update_available">Update available: v%1$s</string>
     <string name="software_update">Software Update</string>
     <string name="update_available_body">MusiX %1$s is available to download.</string>
@@ -187,12 +177,8 @@
     <string name="converting_to_audio">Converting to audio…</string>
     <string name="revert_to_original">Revert to original</string>
     <string name="upgrade_quality">Upgrade quality</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Play the more immersive, surround version of a song when there is one.</string>
-    <string name="dolby_atmos_unavailable">This device can\'t play Atmos, so these songs play in their usual version</string>
     <string name="spatial_audio">Spatial audio</string>
     <string name="spatial_audio_subtitle">Widens stereo tracks for a more immersive feel</string>
-    <string name="spatial_audio_atmos_subtitle">Paused for this track — Dolby Atmos is already spatial</string>
     <string name="animated_cover_cellular">Play animated cover over cellular</string>
     <string name="work_out_genres">Work out genres</string>
     <string name="choose_file">Choose file</string>
@@ -299,39 +285,6 @@
     <string name="eq_preset_custom">Custom</string>
     <string name="show_nerd_stats">Show stats for nerds</string>
     <string name="show_nerd_stats_subtitle">Codec, bitrate and sample rate on the player</string>
-    <string name="app_icon">App icon</string>
-    <string name="lock_screen_player">Lock screen player</string>
-    <string name="lock_screen_player_subtitle">Artwork, synced lyrics and controls over the lock screen while music plays</string>
-    <string name="lock_screen_player_needs_setup">Grant the setup permissions to turn it on. Tap to set up</string>
-    <string name="lock_screen_setup">Lock screen setup</string>
-    <string name="lock_screen_setup_subtitle">Grant all of these to turn on the lock screen player</string>
-    <string name="lock_screen_setup_overlay">Display over other apps</string>
-    <string name="lock_screen_setup_overlay_subtitle">Lets the player open over the lock screen</string>
-    <string name="lock_screen_setup_battery">Battery: no restrictions</string>
-    <string name="lock_screen_setup_battery_subtitle">Stops the system closing the player during playback</string>
-    <string name="lock_screen_setup_manufacturer">Manufacturer permissions</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">On Xiaomi, vivo and similar phones, also allow Show on lock screen, pop-up windows while in background, and Autostart</string>
-    <string name="lock_screen_setup_grant">Grant</string>
-    <string name="lock_screen_setup_open">Open settings</string>
-    <string name="lock_screen_previous">Previous</string>
-    <string name="lock_screen_play_pause">Play or pause</string>
-    <string name="lock_screen_next">Next</string>
-    <string name="lock_screen_like">Like</string>
-    <string name="lock_screen_unlock">Unlock</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster lists MusiX in its pop-up apps only with the Default icon.</string>
-    <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
-    <string name="app_icon_liquid_glass_dark" translatable="false">Dark</string>
-    <string name="app_icon_liquid_glass_clear" translatable="false">Liquid Glass Clear</string>
-    <string name="app_icon_liquid_glass_clear_dark" translatable="false">Liquid Glass Clear Dark</string>
-    <string name="app_icon_samsung_glass" translatable="false">Samsung Glass</string>
-    <string name="app_icon_samsung_glass_dark" translatable="false">Samsung Glass Dark</string>
-    <string name="app_icon_samsung_glass_clear" translatable="false">Samsung Glass Clear</string>
-    <string name="app_icon_samsung_glass_clear_dark" translatable="false">Samsung Glass Clear Dark</string>
-    <string name="app_icon_pixel_glass" translatable="false">Pixel Glass</string>
-    <string name="app_icon_pixel_glass_dark" translatable="false">Pixel Glass Dark</string>
-    <string name="app_icon_pixel_glass_clear" translatable="false">Pixel Glass Clear</string>
-    <string name="app_icon_pixel_glass_clear_dark" translatable="false">Pixel Glass Clear Dark</string>
     <string name="theme">Theme</string>
     <string name="system_font">Use system font</string>
     <string name="system_font_subtitle">Shows text in your device\'s font instead of SF Pro</string>
@@ -362,8 +315,6 @@
     <string name="stop_music_on_close_subtitle">Stops playback when swiped away from recent apps</string>
     <string name="hide_volume_bar">Hide volume bar</string>
     <string name="hide_volume_bar_subtitle">Removes the volume slider from the main player</string>
-    <string name="hide_status_bar_in_player">Hide status bar in player</string>
-    <string name="hide_status_bar_in_player_subtitle">Hides the clock, battery and notification icons while the main player is open</string>
     <string name="hide_song_status">Hide Song Status</string>
     <string name="show_queue_history">Show queue history</string>
     <string name="show_queue_history_subtitle">Show up to 25 previously played songs above Now playing in the queue</string>
@@ -689,33 +640,6 @@
     <string name="use_all_audio_folders_subtitle">Remove the folder limit and scan music across the device</string>
     <string name="album">album</string>
     <string name="artist">artist</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">Music on your server</string>
-    <string name="webdav_not_configured">Connect a server under Sources</string>
-    <string name="webdav_empty">No audio files found on the WebDAV server. Check the URL in Settings.</string>
-    <string name="webdav_description">Point MusiX at a WebDAV music folder — your Nextcloud Music directory or any server speaking WebDAV.</string>
-    <string name="webdav_server_url">Server URL</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">Disconnect</string>
-    <string name="webdav_test_failed">Couldn’t reach it: %1$s</string>
-    <string name="upload_to_webdav">Upload to WebDAV</string>
-    <string name="webdav_conflict_title">“%1$s” is already on the server</string>
-    <string name="webdav_conflict_message">Overwrite it, or keep both copies?</string>
-    <string name="webdav_overwrite">Overwrite</string>
-    <string name="webdav_keep_both">Keep both</string>
-    <string name="webdav_skip">Skip</string>
-    <string name="webdav_apply_to_all">Apply to all</string>
-    <string name="webdav_upload_summary">%1$d uploaded · %2$d skipped · %3$d failed</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">Music on a file share</string>
-    <string name="smb_not_configured">Connect a share under Sources</string>
-    <string name="smb_empty">No audio files found on the SMB share. Check the server in Sources.</string>
-    <string name="smb_description">Point MusiX at a shared music folder — a NAS or Windows share speaking SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">Share name, e.g. Music</string>
-    <string name="smb_folder_hint">Folder inside the share, e.g. media/music (optional)</string>
-    <string name="smb_disconnect">Disconnect</string>
-    <string name="smb_test_failed">Couldn’t reach it: %1$s</string>
     <string name="playlist">playlist</string>
     <string name="playlist_action">Playlist</string>
     <string name="open">Open</string>
@@ -975,16 +899,9 @@
     <string name="lossless_verified_until">Verified · until %1$s</string>
     <string name="lyrics_share_video_silent">Couldn’t get the song’s audio, so this video has no sound.</string>
     <string name="choose_in_youtube_music">Choose in YouTube Music</string>
-    <string name="lock_screen_options">Options</string>
-    <string name="lock_screen_lyrics_interactive">Interactive lyrics</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">Scroll the lyrics and tap a line to jump to it</string>
-    <string name="lock_screen_progress">Progress bar</string>
-    <string name="lock_screen_progress_subtitle">Show a seek bar with elapsed and total time</string>
     <string name="remove_from_history">Remove from history</string>
     <string name="history_removed">Removed from history</string>
     <string name="history_remove_failed">Couldn\'t remove from history</string>
-    <string name="lock_screen_art_transition">Artwork transition</string>
-    <string name="lock_screen_art_transition_subtitle">Blends the cover into the next song\'s while Automix mixes them.</string>
     <string name="all_cache_cleared">All cache cleared</string>
     <string name="lossless_expiring_title">%1$s session ending soon</string>
     <string name="lossless_expiring_body">Ends in %1$d min. Tap to renew it.</string>

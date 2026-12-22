@@ -252,8 +252,6 @@
     <string name="animated_cover_art">Анимированная обложка</string>
     <string name="animated_cover_art_subtitle">Воспроизводит зацикленное видео, которое есть у некоторых релизов вместо неподвижной обложки</string>
     <string name="animated_cover_cellular">Воспроизводить анимированную обложку через мобильные данные</string>
-    <string name="app_icon">Значок приложения</string>
-    <string name="app_icon_default">По умолчанию</string>
     <string name="app_language">Язык приложения</string>
     <string name="appearance">Внешний вид</string>
     <string name="artist_signatures">Подписи исполнителей</string>
@@ -288,9 +286,6 @@
     <string name="crossfade">Кроссфейд</string>
     <string name="crossfade_subtitle">Плавно переходит от одного трека к другому</string>
     <string name="dark">Тёмная</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Воспроизводит более объемный объемный звук, если доступно.</string>
-    <string name="dolby_atmos_unavailable">Это устройство не поддерживает Atmos, треки будут играть в обычном формате</string>
     <string name="dont_repeat_songs">Не повторять песни в текущей сессии</string>
     <string name="dont_repeat_songs_subtitle">Автовоспроизведение не будет предлагать уже сыгранную или предложенную в этой сессии песню</string>
     <string name="download_quality">Качество загрузки</string>
@@ -312,8 +307,6 @@
     <string name="full_screen_cover_art_subtitle">Растягивает обложку до краёв плеера вместо квадратного варианта</string>
     <string name="hide_song_status">Скрыть статус песни</string>
     <string name="hide_song_status_subtitle">Скрывает текст «Играет из» или «Воспроизводит» в основном плеере</string>
-    <string name="hide_status_bar_in_player">Скрывать строку состояния в плеере</string>
-    <string name="hide_status_bar_in_player_subtitle">Скрывает часы, батарею и значки уведомлений, пока открыт главный плеер</string>
     <string name="hide_volume_bar">Скрыть полосу громкости</string>
     <string name="hide_volume_bar_subtitle">Убирает ползунок громкости с главного плеера</string>
     <string name="high">Высокое</string>
@@ -401,7 +394,6 @@
     <string name="source">Источники</string>
     <string name="sources_subtitle">Откуда поступает аудио и в каком порядке</string>
     <string name="spatial_audio">Пространственный звук</string>
-    <string name="spatial_audio_atmos_subtitle">Приостановлено для этого трека — Dolby Atmos уже пространственный</string>
     <string name="spatial_audio_subtitle">Расширяет стереодорожки для более глубокого погружения</string>
     <string name="standard">Стандартное</string>
     <string name="stop_music_on_close">Останавливать музыку при закрытии из недавних</string>
@@ -763,7 +755,6 @@
     </plurals>
     <string name="hide_ai_songs">Скрывать песни, созданные ИИ</string>
     <string name="hide_ai_songs_subtitle">Убирает из главной, поиска и радио песни каналов из чёрного списка AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">Плеер на экране блокировки</string>
     <string name="remove_from_history">Удалить из истории</string>
     <string name="history_removed">Удалено из истории</string>
     <string name="history_remove_failed">Не удалось удалить из истории</string>

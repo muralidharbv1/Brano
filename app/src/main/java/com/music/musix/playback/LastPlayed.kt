@@ -90,20 +90,44 @@ object LastPlayed {
         val stored = runCatching { json.decodeFromString<StoredQueue>(raw) }.getOrNull()
             ?: return null
         if (stored.tracks.isEmpty()) return null
-        val songs = stored.tracks.map(StoredTrack::toSong)
         val index = if (prefs.contains(KEY_INDEX)) {
             prefs.getInt(KEY_INDEX, 0)
         } else {
             stored.legacyIndex ?: 0
-        }
+        }.coerceIn(0, stored.tracks.size - 1)
         val positionMs = if (prefs.contains(KEY_POSITION)) {
             prefs.getLong(KEY_POSITION, 0L)
         } else {
             stored.legacyPositionMs ?: 0L
         }
+        val kept = stored.tracks.filterNot { it.isRetiredRemote() }
+        if (kept.size != stored.tracks.size) {
+            // WebDAV and SMB tracks are removed: drop them from the saved queue.
+            if (kept.isEmpty()) {
+                prefs.edit().clear().commit()
+                return null
+            }
+            val droppedBefore = stored.tracks.take(index).count { it.isRetiredRemote() }
+            val newIndex = (index - droppedBefore).coerceIn(0, kept.size - 1)
+            val encoded = runCatching {
+                json.encodeToString(StoredQueue.serializer(), StoredQueue(tracks = kept))
+            }.getOrNull()
+            if (encoded != null) {
+                prefs.edit()
+                    .putString(KEY_QUEUE, encoded)
+                    .putInt(KEY_INDEX, newIndex)
+                    .putLong(KEY_POSITION, positionMs.coerceAtLeast(0L))
+                    .apply()
+            }
+            return Snapshot(
+                songs = kept.map(StoredTrack::toSong),
+                index = newIndex,
+                positionMs = positionMs.coerceAtLeast(0L),
+            )
+        }
         return Snapshot(
-            songs = songs,
-            index = index.coerceIn(songs.indices),
+            songs = stored.tracks.map(StoredTrack::toSong),
+            index = index,
             positionMs = positionMs.coerceAtLeast(0L),
         )
     }
@@ -149,6 +173,12 @@ object LastPlayed {
         val sourceType: String? = null,
         val sourceId: String? = null,
     ) {
+        fun isRetiredRemote(): Boolean =
+            id.startsWith("webdav:") || id.startsWith("smb:") ||
+                local?.startsWith("smb://") == true ||
+                local?.startsWith("http://") == true ||
+                local?.startsWith("https://") == true
+
         fun toSong(): Song {
             val resolvedTier = when (tier) {
                 "USER_QUEUE" -> com.music.musix.data.model.QueueTier.USER_QUEUE

@@ -132,6 +132,11 @@ object BoundedContextPersistence {
     fun load(): State? {
         val raw = runCatching { prefs.getString(KEY_STATE, null) }.getOrNull() ?: return null
         val state = decode(raw) ?: return null
+        // WebDAV and SMB are removed: drop any saved queue that holds their tracks.
+        if (state.entries.any { it.song.isRetiredRemoteSource() }) {
+            prefs.edit().clear().apply()
+            return null
+        }
         val currentEntryId = state.entries[state.currentIndex].song.queueEntryId
         val scalarEntryId = runCatching { prefs.getString(KEY_CURRENT_ENTRY_ID, null) }.getOrNull()
         if (currentEntryId != scalarEntryId) return state
@@ -139,6 +144,12 @@ object BoundedContextPersistence {
             ?: return state
         return state.copy(positionMs = positionMs.coerceAtLeast(0L))
     }
+
+    private fun Song.isRetiredRemoteSource(): Boolean =
+        videoId.startsWith("webdav:") || videoId.startsWith("smb:") ||
+            localUri?.startsWith("smb://") == true ||
+            localUri?.startsWith("http://") == true ||
+            localUri?.startsWith("https://") == true
 
     @Synchronized
     fun clear() {

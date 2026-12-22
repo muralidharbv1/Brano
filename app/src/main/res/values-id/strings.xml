@@ -6,13 +6,6 @@
     <string name="download_notification_title">Mengunduh</string>
     <string name="download_notification_starting">Memulai</string>
     <string name="download_notification_queued">%1$s · %2$d lagi dalam antrean</string>
-    <string name="upload_channel_name">Unggahan</string>
-    <string name="upload_channel_description">Lagu yang sedang dikirim ke server WebDAV kamu</string>
-    <string name="upload_notification_title">Mengunggah</string>
-    <string name="upload_notification_queued">%1$s · %2$d lagi dalam antrean</string>
-    <plurals name="uploading_song_count">
-        <item quantity="other">Mengunggah %1$d lagu</item>
-    </plurals>
     <string name="cancel">Batal</string>
     <string name="save">Simpan</string>
     <string name="close">Tutup</string>
@@ -94,8 +87,6 @@
     <string name="song_cache_cleared">Cache lagu dibersihkan</string>
     <string name="image_cache_cleared">Cache gambar dibersihkan</string>
     <string name="no_equalizer">Tidak ada equalizer sistem di perangkat ini</string>
-    <string name="no_dolby_atmos">Tidak ada panel Dolby Atmos di perangkat ini</string>
-    <string name="dolby_atmos_open_failed">Tidak dapat membuka pengaturan Dolby Atmos</string>
     <string name="update_available">Pembaruan tersedia: v%1$s</string>
     <string name="software_update">Pembaruan Perangkat Lunak</string>
     <string name="update_available_body">MusiX %1$s tersedia untuk diunduh.</string>
@@ -140,7 +131,6 @@
     <string name="download_wifi_only">Unduh hanya lewat Wi-Fi</string>
     <string name="spatial_audio">Audio spasial</string>
     <string name="spatial_audio_subtitle">Melebarkan trek stereo untuk pengalaman yang lebih imersif</string>
-    <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini — Dolby Atmos sudah spasial</string>
     <string name="animated_cover_cellular">Putar sampul animasi lewat data seluler</string>
     <string name="work_out_genres">Hitung genre</string>
     <string name="choose_file">Pilih file</string>
@@ -212,8 +202,6 @@
     <string name="stop_music_on_close_subtitle">Menghentikan pemutaran saat aplikasi digeser keluar dari aplikasi terbaru</string>
     <string name="hide_volume_bar">Sembunyikan bilah volume</string>
     <string name="hide_volume_bar_subtitle">Menghapus penggeser volume dari pemutar utama</string>
-    <string name="hide_status_bar_in_player">Sembunyikan bilah status di pemutar</string>
-    <string name="hide_status_bar_in_player_subtitle">Menyembunyikan jam, baterai, dan ikon notifikasi saat pemutar utama terbuka</string>
     <string name="hide_song_status">Sembunyikan status lagu</string>
     <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” atau “Diputar oleh” di pemutar utama</string>
     <string name="off">Nonaktif</string>
@@ -445,33 +433,6 @@
     <string name="use_all_audio_folders_subtitle">Menghapus batas folder dan memindai musik di seluruh perangkat</string>
     <string name="album">album</string>
     <string name="artist">artis</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">Musik di server kamu</string>
-    <string name="webdav_not_configured">Hubungkan server di Sumber</string>
-    <string name="webdav_empty">Tidak ada file audio di server WebDAV. Periksa URL di Setelan.</string>
-    <string name="webdav_description">Arahkan MusiX ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
-    <string name="webdav_server_url">URL server</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">Putuskan</string>
-    <string name="webdav_test_failed">Tidak bisa dijangkau: %1$s</string>
-    <string name="upload_to_webdav">Unggah ke WebDAV</string>
-    <string name="webdav_conflict_title">“%1$s” sudah ada di server</string>
-    <string name="webdav_conflict_message">Timpa, atau simpan kedua salinan?</string>
-    <string name="webdav_overwrite">Timpa</string>
-    <string name="webdav_keep_both">Simpan keduanya</string>
-    <string name="webdav_skip">Lewati</string>
-    <string name="webdav_apply_to_all">Terapkan ke semua</string>
-    <string name="webdav_upload_summary">%1$d terunggah · %2$d dilewati · %3$d gagal</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">Musik di folder berbagi</string>
-    <string name="smb_not_configured">Hubungkan folder berbagi di Sumber</string>
-    <string name="smb_empty">Tidak ada file audio di folder berbagi SMB. Periksa server di Sumber.</string>
-    <string name="smb_description">Arahkan MusiX ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">Nama share, mis. Music</string>
-    <string name="smb_folder_hint">Folder (opsional)</string>
-    <string name="smb_disconnect">Putuskan</string>
-    <string name="smb_test_failed">Tidak bisa dijangkau: %1$s</string>
     <string name="playlist">playlist</string>
     <string name="open">Buka</string>
     <string name="open_playlist">Buka playlist</string>
@@ -583,11 +544,8 @@
 
     <string name="default_youtube_profile">Profil default YouTube Music</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">Putar versi suara surround yang lebih imersif jika tersedia.</string>
 
-    <string name="dolby_atmos_unavailable">Perangkat ini tidak mendukung Atmos, lagu diputar dalam versi standar</string>
 
     <string name="export_compatible_downloads">Ekspor unduhan yang kompatibel</string>
 
@@ -995,9 +953,6 @@
     <string name="artist_signatures_online">Online</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
-    <string name="app_icon">Ikon aplikasi</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster hanya menampilkan MusiX di aplikasi pop-up-nya dengan ikon Default.</string>
     <string name="show_queue_history">Tampilkan riwayat antrean</string>
     <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>
     <string name="not_enough_this_week">Putar beberapa lagu lagi minggu ini untuk membuka Replay Anda.</string>
@@ -1052,34 +1007,9 @@
     <string name="lossless_verified_until">Terverifikasi · hingga %1$s</string>
     <string name="lyrics_share_video_silent">Audio lagu tidak dapat diambil, jadi video ini tanpa suara.</string>
     <string name="choose_in_youtube_music">Pilih di YouTube Music</string>
-    <string name="lock_screen_player">Pemutar layar kunci</string>
-    <string name="lock_screen_player_subtitle">Sampul, lirik tersinkron, dan kontrol di layar kunci saat musik diputar</string>
-    <string name="lock_screen_player_needs_setup">Berikan izin penyiapan untuk mengaktifkannya. Ketuk untuk menyiapkan</string>
-    <string name="lock_screen_previous">Sebelumnya</string>
-    <string name="lock_screen_play_pause">Putar atau jeda</string>
-    <string name="lock_screen_next">Berikutnya</string>
-    <string name="lock_screen_like">Suka</string>
-    <string name="lock_screen_unlock">Buka kunci</string>
-    <string name="lock_screen_setup">Penyiapan layar kunci</string>
-    <string name="lock_screen_setup_subtitle">Berikan semua izin ini untuk mengaktifkan pemutar layar kunci</string>
-    <string name="lock_screen_setup_overlay">Tampilkan di atas aplikasi lain</string>
-    <string name="lock_screen_setup_overlay_subtitle">Memungkinkan pemutar terbuka di atas layar kunci</string>
-    <string name="lock_screen_setup_battery">Baterai: tanpa batasan</string>
-    <string name="lock_screen_setup_battery_subtitle">Mencegah sistem menutup pemutar selama pemutaran</string>
-    <string name="lock_screen_setup_manufacturer">Izin produsen</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">Di Xiaomi, vivo, dan ponsel serupa, izinkan juga Tampilkan di layar kunci, jendela pop-up di latar belakang, dan Mulai otomatis</string>
-    <string name="lock_screen_setup_grant">Izinkan</string>
-    <string name="lock_screen_setup_open">Buka setelan</string>
-    <string name="lock_screen_options">Opsi</string>
-    <string name="lock_screen_lyrics_interactive">Lirik interaktif</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">Gulir lirik dan ketuk baris untuk melompat ke sana</string>
-    <string name="lock_screen_progress">Bilah progres</string>
-    <string name="lock_screen_progress_subtitle">Tampilkan bilah geser dengan waktu berjalan dan total</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="history_removed">Dihapus dari riwayat</string>
     <string name="history_remove_failed">Tidak dapat menghapus dari riwayat</string>
-    <string name="lock_screen_art_transition">Transisi sampul</string>
-    <string name="lock_screen_art_transition_subtitle">Memadukan sampul ke sampul lagu berikutnya saat Automix mencampurnya.</string>
     <string name="all_cache_cleared">Semua cache dibersihkan</string>
     <string name="lossless_expiring_title">Sesi %1$s segera berakhir</string>
     <string name="lossless_expiring_body">Berakhir dalam %1$d mnt. Ketuk untuk memperpanjang.</string>

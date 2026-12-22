@@ -1,7 +1,6 @@
 package com.music.musix.data.sources.addon
 
 import com.music.musix.data.TrackLog
-import com.music.musix.data.settings.AppSettings
 import com.music.musix.platform.HttpRequest
 import com.music.musix.platform.NetHttp
 import com.music.musix.platform.currentTimeMillis
@@ -167,13 +166,10 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
      * a `/` or a `?` would otherwise rewrite the request into a different
      * endpoint entirely.
      *
-     * [stereoOnly] withholds the `?atmos=` hint — see [settingsFor]. It is for
-     * a stereo row the listener picked by hand from the Addons search: there
-     * `auto` is not an offer but an override, and the addon answers with the
-     * Atmos sibling of the very row that was chosen over it.
+     * Always asks for the stereo mix — see [settingsFor].
      */
-    suspend fun stream(trackId: String, tier: String, stereoOnly: Boolean = false): Result<AddonStream> {
-        val params = settingsFor(tier, stereoOnly)
+    suspend fun stream(trackId: String, tier: String): Result<AddonStream> {
+        val params = settingsFor(tier)
         return streams.get(
             key = keyOf(trackId, params.toString()),
             describe = { "▶ addon stream(${redact(baseUrl)}) id=$trackId tier=$tier" },
@@ -209,10 +205,10 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
      * endpoint is fine should still be searchable, one tier hint the poorer,
      * rather than failing outright on a document nothing here strictly needs.
      *
-     * Last comes `atmos`, which is the one parameter here that is not about
-     * quality. See [atmosHint].
+     * Last comes `atmos`, pinned to its off value when the addon declares one,
+     * so a catalogue that holds an immersive mix answers with the stereo one.
      */
-    private suspend fun settingsFor(tier: String, stereoOnly: Boolean = false): Map<String, String> {
+    private suspend fun settingsFor(tier: String): Map<String, String> {
         val declared = manifest().getOrNull()?.settings.orEmpty()
         val params = LinkedHashMap<String, String>()
         declared.forEach { setting ->
@@ -225,60 +221,18 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
                 .mapNotNull { it.stringValue }
             params[QUALITY_KEY] = matchTier(tier, options) ?: tier
         }
-        if (stereoOnly) {
-            // Asked for the stereo mix by name, so nothing that lets the addon
-            // swap in an immersive one: no hint, and a declared `atmos`
-            // setting pinned to its "off" value rather than its default.
-            val atmosSetting = declared.firstOrNull { it.key == ATMOS_KEY }
-            if (atmosSetting == null) {
-                params.remove(ATMOS_KEY)
-            } else {
-                params[ATMOS_KEY] = atmosSetting.options
-                    .mapNotNull { it.stringValue }
-                    .firstOrNull { ATMOS_OFF.matches(it) }
-                    ?: ATMOS_NEVER
-            }
+        // Always ask for the stereo mix: no hint, and a declared `atmos`
+        // setting pinned to its "off" value rather than its default.
+        val atmosSetting = declared.firstOrNull { it.key == ATMOS_KEY }
+        if (atmosSetting == null) {
+            params.remove(ATMOS_KEY)
         } else {
-            atmosHint()?.let { if (ATMOS_KEY !in params) params[ATMOS_KEY] = it }
+            params[ATMOS_KEY] = atmosSetting.options
+                .mapNotNull { it.stringValue }
+                .firstOrNull { ATMOS_OFF.matches(it) }
+                ?: ATMOS_NEVER
         }
         return params
-    }
-
-    /**
-     * `auto` when this device and this user both want immersive audio, null
-     * otherwise — the standard `?atmos=` hint the spec defines for hosts.
-     *
-     * Without it an addon holding an Atmos mix has no way to know it may serve
-     * one, so it takes its default branch and sends stereo. That is the whole
-     * of why MusiX never heard Atmos from an addon: not a detection bug —
-     * [AddonStream.isDolbyAtmos] reads every spelling an addon sends — but a
-     * question that was never asked.
-     *
-     * Three things about the shape of this are deliberate:
-     *
-     *  - **The value is exactly `auto`.** `1`/`true` select the spec's *strict*
-     *    mode, where a track with no immersive mix is an error rather than a
-     *    stereo answer — which would turn every ordinary track on an
-     *    Atmos-capable addon into a miss. `auto` is try-Atmos-then-stereo.
-     *  - **It is asked for, not asserted.** Both gates are the same two the
-     *    playback side enforces in
-     *    [ModuleSource.unplayable][com.music.musix.data.sources.ModuleSource.unplayable],
-     *    so an addon is only ever offered Atmos when an Atmos answer would
-     *    actually be accepted. With either gate shut the parameter is absent
-     *    entirely and the addon's own default — stereo — stands.
-     *  - **[putIfAbsent], never an override.** An addon that declared its own
-     *    `atmos` setting has said what it wants; the manifest's default wins
-     *    and this adds nothing. Addons that have never heard of the parameter
-     *    ignore it, which is the same basis on which `quality` is already sent
-     *    unconditionally.
-     *
-     * Nothing here names a particular addon. The decoder probe is cached per
-     * process and the settings read is a flow's current value, so this costs
-     * nothing on the IO thread it already runs on.
-     */
-    private fun atmosHint(): String? {
-        val wanted = SourceRegistry.host.playsDolbyAtmos && AppSettings.dolbyAtmos.value
-        return if (wanted) ATMOS_AUTO else null
     }
 
     /**
@@ -436,9 +390,8 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
 
         private const val QUALITY_KEY = "quality"
 
-        /** The spec's immersive-audio hint: `auto` normally, an "off" only for a stereo row picked by hand. */
+        /** The addon's immersive-audio setting, always pinned to its "off" value. */
         private const val ATMOS_KEY = "atmos"
-        private const val ATMOS_AUTO = "auto"
         private const val ATMOS_NEVER = "0"
         private val ATMOS_OFF = Regex("0|false|off|no|none|never|stereo", RegexOption.IGNORE_CASE)
 

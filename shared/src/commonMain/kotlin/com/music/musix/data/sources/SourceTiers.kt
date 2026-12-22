@@ -10,9 +10,6 @@ object SourceTiers {
     const val HIGH = "HIGH"
     const val LOW = "LOW"
 
-    /** Dolby Atmos rows get their own label: Tidal files them under its lowest quality, which reads as the worst. */
-    const val DOLBY = "DOLBY"
-
     /** Lowest first, the order the quality badge ranks them. */
     val TIERS = listOf(LOW, HIGH, LOSSLESS)
 
@@ -49,7 +46,7 @@ object SourceTiers {
         return url.indexOf(url.substring(0, originEnd), originEnd) >= 0
     }
 
-    /** Whether [format] is Dolby Atmos that this run must not play (switched off, or no decoder). */
-    fun unplayable(format: StreamFormat, atmosAllowed: Boolean): Boolean =
-        format.isDolbyAtmos && !atmosAllowed
+    /** Whether [format] is Dolby Atmos. Brano always plays the normal stereo version, so Atmos is refused. */
+    fun unplayable(format: StreamFormat): Boolean =
+        format.isDolbyAtmos
 }

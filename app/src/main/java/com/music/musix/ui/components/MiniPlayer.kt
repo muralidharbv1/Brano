@@ -248,7 +248,7 @@ fun MiniPlayer(
                         .thumbnailBorder(RoundedCornerShape(ART_CORNER))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
-                    val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
+                    val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
                     // AutoMix's artwork transition, provided by the host that knows the queue.
                     val autoMixArtwork = LocalMiniAutoMixArtwork.current
                     if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.fillMaxSize()) else AsyncImage(

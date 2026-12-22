@@ -250,8 +250,6 @@
     <string name="animated_cover_art">एनिमेटेड कवर आर्ट</string>
     <string name="animated_cover_art_subtitle">स्थिर स्लीव के बजाय कुछ रिलीज़ में मौजूद लूपिंग वीडियो चलाता है</string>
     <string name="animated_cover_cellular">मोबाइल डेटा पर एनिमेटेड कवर चलाएं</string>
-    <string name="app_icon">ऐप आइकन</string>
-    <string name="app_icon_default">डिफ़ॉल्ट</string>
     <string name="app_language">ऐप की भाषा</string>
     <string name="appearance">दिखावट</string>
     <string name="artist_signatures">कलाकारों के हस्ताक्षर</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">क्रॉसफ़ेड</string>
     <string name="crossfade_subtitle">एक ट्रैक को अगले में मिलाता है</string>
     <string name="dark">डार्क</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">उपलब्ध होने पर अधिक सराउंड और इमर्सिव संस्करण चलाएं।</string>
-    <string name="dolby_atmos_unavailable">यह डिवाइस Atmos का समर्थन नहीं करता, गाने सामान्य संस्करण में बजेंगे</string>
     <string name="dont_repeat_songs">मौजूदा सेशन में गाने न दोहराएं</string>
     <string name="dont_repeat_songs_subtitle">ऑटोप्ले इस सेशन में पहले से चलाया या सुझाया गया गाना दोबारा सुझाव नहीं देगा</string>
     <string name="download_quality">डाउनलोड क्वालिटी</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">चौकोर स्लीव के बजाय कवर को प्लेयर के किनारों तक ले जाता है</string>
     <string name="hide_song_status">गाने का स्टेटस छिपाएँ</string>
     <string name="hide_song_status_subtitle">मुख्य प्लेयर में “यहाँ से चल रहा है” या “इन्होंने चलाया” टेक्स्ट छिपाता है</string>
-    <string name="hide_status_bar_in_player">प्लेयर में स्टेटस बार छिपाएं</string>
-    <string name="hide_status_bar_in_player_subtitle">मुख्य प्लेयर खुला रहने पर घड़ी, बैटरी और नोटिफ़िकेशन आइकन छिपा देता है</string>
     <string name="hide_volume_bar">वॉल्यूम बार छिपाएं</string>
     <string name="hide_volume_bar_subtitle">मुख्य प्लेयर से वॉल्यूम स्लाइडर हटा देता है</string>
     <string name="high">ज़्यादा</string>
@@ -399,7 +392,6 @@
     <string name="source">स्रोत</string>
     <string name="sources_subtitle">ऑडियो कहां से आता है और किस क्रम में इस्तेमाल होता है</string>
     <string name="spatial_audio">स्पेशियल ऑडियो</string>
-    <string name="spatial_audio_atmos_subtitle">इस ट्रैक के लिए रुका हुआ — Dolby Atmos पहले से ही स्पेशियल है</string>
     <string name="spatial_audio_subtitle">ज़्यादा इमर्सिव अनुभव के लिए स्टीरियो ट्रैक को चौड़ा करता है</string>
     <string name="standard">मानक</string>
     <string name="stop_music_on_close">हाल के ऐप्स से बंद करने पर संगीत रोकें</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">AI से बने गाने छिपाएँ</string>
     <string name="hide_ai_songs_subtitle">AiSList ब्लॉकलिस्ट के चैनलों के गाने (AiSList, aisloplist.com, CC BY-NC 4.0) होम, सर्च और रेडियो से बाहर रखता है</string>
-    <string name="lock_screen_player">लॉक स्क्रीन प्लेयर</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
     <string name="history_removed">इतिहास से हटाया गया</string>
     <string name="history_remove_failed">इतिहास से हटाया नहीं जा सका</string>

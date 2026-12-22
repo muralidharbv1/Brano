@@ -33,6 +33,7 @@ object LocalPlaylistStore {
     private fun load() {
         if (!this::prefs.isInitialized) return
         val raw = prefs.getString(KEY_PLAYLISTS, null) ?: return
+        var removed = false
         runCatching {
             val list = mutableListOf<LocalPlaylist>()
             val jsonArray = JSONArray(raw)
@@ -55,11 +56,17 @@ object LocalPlaylistStore {
                         albumName = sObj.optString("albumName").takeIf { it.isNotBlank() && it != "null" },
                         isVideo = sObj.optBoolean("isVideo", false),
                     )
-                    songs.add(song)
+                    // WebDAV and SMB tracks are removed: drop them from saved playlists.
+                    if (song.videoId.startsWith("webdav:") || song.videoId.startsWith("smb:")) {
+                        removed = true
+                    } else {
+                        songs.add(song)
+                    }
                 }
                 list.add(LocalPlaylist(id, title, songs))
             }
             _playlists.value = list
+            if (removed) persist(list)
         }
     }
 

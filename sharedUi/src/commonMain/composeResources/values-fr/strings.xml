@@ -250,8 +250,6 @@
     <string name="animated_cover_art">Pochette animée</string>
     <string name="animated_cover_art_subtitle">Lit la vidéo en boucle que proposent certaines sorties au lieu d'une pochette fixe</string>
     <string name="animated_cover_cellular">Lire la pochette animée avec les données mobiles</string>
-    <string name="app_icon">Icône de l'app</string>
-    <string name="app_icon_default">Par défaut</string>
     <string name="app_language">Langue de l'application</string>
     <string name="appearance">Apparence</string>
     <string name="artist_signatures">Signatures d'artistes</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_subtitle">Fait fondre une piste dans la suivante</string>
     <string name="dark">Sombre</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Joue la version surround plus immersive quand disponible.</string>
-    <string name="dolby_atmos_unavailable">Cet appareil ne prend pas en charge Atmos, lecture en version normale</string>
     <string name="dont_repeat_songs">Ne pas répéter les chansons dans la session actuelle</string>
     <string name="dont_repeat_songs_subtitle">La lecture automatique ne proposera pas une chanson déjà jouée ou suggérée pendant cette session</string>
     <string name="download_quality">Qualité de téléchargement</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">Étend la pochette jusqu'aux bords du lecteur au lieu d'un carré</string>
     <string name="hide_song_status">Masquer le statut du titre</string>
     <string name="hide_song_status_subtitle">Masque le texte « Lecture depuis » ou « Lu par » dans le lecteur principal</string>
-    <string name="hide_status_bar_in_player">Masquer la barre d'état dans le lecteur</string>
-    <string name="hide_status_bar_in_player_subtitle">Masque l'heure, la batterie et les icônes de notification tant que le lecteur principal est ouvert</string>
     <string name="hide_volume_bar">Masquer la barre de volume</string>
     <string name="hide_volume_bar_subtitle">Retire le curseur de volume du lecteur principal</string>
     <string name="high">Élevée</string>
@@ -399,7 +392,6 @@
     <string name="source">Sources</string>
     <string name="sources_subtitle">D'où vient l'audio et l'ordre utilisé</string>
     <string name="spatial_audio">Audio spatial</string>
-    <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
     <string name="spatial_audio_subtitle">Élargit les pistes stéréo pour une expérience plus immersive</string>
     <string name="standard">Standard</string>
     <string name="stop_music_on_close">Arrêter la musique en fermant depuis les récents</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">Masquer les titres générés par IA</string>
     <string name="hide_ai_songs_subtitle">Écarte de l’accueil, de la recherche et de la radio les titres des chaînes de la liste de blocage AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
-    <string name="lock_screen_player">Lecteur sur l’écran de verrouillage</string>
     <string name="remove_from_history">Retirer de l'historique</string>
     <string name="history_removed">Retiré de l'historique</string>
     <string name="history_remove_failed">Impossible de retirer de l'historique</string>

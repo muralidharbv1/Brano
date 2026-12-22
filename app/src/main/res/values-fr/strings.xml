@@ -6,15 +6,6 @@
     <string name="download_notification_title">Téléchargement</string>
     <string name="download_notification_starting">Démarrage</string>
     <string name="download_notification_queued">%1$s · %2$d de plus en file d\'attente</string>
-    <string name="upload_channel_name">Envois</string>
-    <string name="upload_channel_description">Titres envoyés vers votre serveur WebDAV</string>
-    <string name="upload_notification_title">Envoi en cours</string>
-    <string name="upload_notification_queued">%1$s · %2$d autres en attente</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">Envoi de %1$d titre</item>
-        <item quantity="many">Envoi de %1$d titres</item>
-        <item quantity="other">Envoi de %1$d titres</item>
-    </plurals>
     <string name="cancel">Annuler</string>
     <string name="save">Enregistrer</string>
     <string name="close">Fermer</string>
@@ -100,8 +91,6 @@
     <string name="song_cache_cleared">Cache des chansons vidé</string>
     <string name="image_cache_cleared">Cache des images vidé</string>
     <string name="no_equalizer">Aucun égaliseur système sur cet appareil</string>
-    <string name="no_dolby_atmos">Aucun panneau Dolby Atmos sur cet appareil</string>
-    <string name="dolby_atmos_open_failed">Impossible d\'ouvrir les paramètres Dolby Atmos</string>
     <string name="update_available">Mise à jour disponible : v%1$s</string>
     <string name="software_update">Mise à jour logicielle</string>
     <string name="update_available_body">MusiX %1$s est disponible au téléchargement.</string>
@@ -146,7 +135,6 @@
     <string name="download_wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="spatial_audio">Audio spatial</string>
     <string name="spatial_audio_subtitle">Élargit les pistes stéréo pour une expérience plus immersive</string>
-    <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
     <string name="animated_cover_cellular">Lire la pochette animée avec les données mobiles</string>
     <string name="work_out_genres">Déterminer les genres</string>
     <string name="choose_file">Choisir un fichier</string>
@@ -218,8 +206,6 @@
     <string name="stop_music_on_close_subtitle">Arrête la lecture lorsque l\'application est retirée des récents</string>
     <string name="hide_volume_bar">Masquer la barre de volume</string>
     <string name="hide_volume_bar_subtitle">Retire le curseur de volume du lecteur principal</string>
-    <string name="hide_status_bar_in_player">Masquer la barre d\'état dans le lecteur</string>
-    <string name="hide_status_bar_in_player_subtitle">Masque l\'heure, la batterie et les icônes de notification tant que le lecteur principal est ouvert</string>
     <string name="hide_song_status">Masquer le statut du titre</string>
     <string name="hide_song_status_subtitle">Masque le texte « Lecture depuis » ou « Lu par » dans le lecteur principal</string>
     <string name="off">Désactivé</string>
@@ -461,33 +447,6 @@
     <string name="use_all_audio_folders_subtitle">Supprime la limite de dossier et analyse la musique sur tout l\'appareil</string>
     <string name="album">album</string>
     <string name="artist">artiste</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">La musique sur votre serveur</string>
-    <string name="webdav_not_configured">Connectez un serveur dans Sources</string>
-    <string name="webdav_empty">Aucun fichier audio trouvé sur le serveur WebDAV. Vérifiez l\'URL dans les Paramètres.</string>
-    <string name="webdav_description">Reliez MusiX à un dossier de musique WebDAV : votre dossier Musique Nextcloud ou n\'importe quel serveur compatible WebDAV.</string>
-    <string name="webdav_server_url">URL du serveur</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">Déconnecter</string>
-    <string name="webdav_test_failed">Impossible de l\'atteindre : %1$s</string>
-    <string name="upload_to_webdav">Envoyer vers WebDAV</string>
-    <string name="webdav_conflict_title">« %1$s » est déjà sur le serveur</string>
-    <string name="webdav_conflict_message">L\'écraser, ou garder les deux copies ?</string>
-    <string name="webdav_overwrite">Écraser</string>
-    <string name="webdav_keep_both">Garder les deux</string>
-    <string name="webdav_skip">Ignorer</string>
-    <string name="webdav_apply_to_all">Appliquer à tous</string>
-    <string name="webdav_upload_summary">%1$d envoyés · %2$d ignorés · %3$d échoués</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">La musique sur un partage réseau</string>
-    <string name="smb_not_configured">Connectez un partage dans Sources</string>
-    <string name="smb_empty">Aucun fichier audio trouvé sur le partage SMB. Vérifiez le serveur dans Sources.</string>
-    <string name="smb_description">Reliez MusiX à un dossier de musique partagé : un NAS ou un partage Windows via SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">Nom du partage, ex. Music</string>
-    <string name="smb_folder_hint">Dossier (facultatif)</string>
-    <string name="smb_disconnect">Déconnecter</string>
-    <string name="smb_test_failed">Impossible de l\'atteindre : %1$s</string>
     <string name="playlist">playlist</string>
     <string name="open">Ouvrir</string>
     <string name="open_playlist">Ouvrir la playlist</string>
@@ -600,11 +559,8 @@
 
     <string name="default_youtube_profile">Profil par défaut de YouTube Music</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">Joue la version surround plus immersive quand disponible.</string>
 
-    <string name="dolby_atmos_unavailable">Cet appareil ne prend pas en charge Atmos, lecture en version normale</string>
 
     <string name="export_compatible_downloads">Exporter les téléchargements compatibles</string>
 
@@ -1014,9 +970,6 @@
     <string name="artist_signatures_online">En ligne</string>
     <string name="search_source_addons">Modules complémentaires</string>
     <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
-    <string name="app_icon">Icône de l\'app</string>
-    <string name="app_icon_default">Par défaut</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster n’affiche MusiX dans ses applis en fenêtre contextuelle qu’avec l’icône par défaut.</string>
     <string name="show_queue_history">Afficher l\'historique de la file</string>
     <string name="show_queue_history_subtitle">Affiche jusqu\'à 25 titres déjà écoutés au-dessus de « En cours de lecture » dans la file</string>
     <string name="not_enough_this_week">Écoutez encore quelques titres cette semaine pour débloquer votre Replay.</string>
@@ -1071,34 +1024,9 @@
     <string name="lossless_verified_until">Vérifié · jusqu\'au %1$s</string>
     <string name="lyrics_share_video_silent">Impossible de récupérer l’audio du titre, cette vidéo est donc sans son.</string>
     <string name="choose_in_youtube_music">Choisir dans YouTube Music</string>
-    <string name="lock_screen_player">Lecteur sur l’écran de verrouillage</string>
-    <string name="lock_screen_player_subtitle">Pochette, paroles synchronisées et commandes sur l’écran de verrouillage pendant la lecture</string>
-    <string name="lock_screen_player_needs_setup">Accordez les autorisations de configuration pour l’activer. Appuyez pour configurer</string>
-    <string name="lock_screen_previous">Précédent</string>
-    <string name="lock_screen_play_pause">Lecture ou pause</string>
-    <string name="lock_screen_next">Suivant</string>
-    <string name="lock_screen_like">J’aime</string>
-    <string name="lock_screen_unlock">Déverrouiller</string>
-    <string name="lock_screen_setup">Configuration de l’écran de verrouillage</string>
-    <string name="lock_screen_setup_subtitle">Accordez toutes ces autorisations pour activer le lecteur sur l’écran de verrouillage</string>
-    <string name="lock_screen_setup_overlay">Afficher par-dessus les autres apps</string>
-    <string name="lock_screen_setup_overlay_subtitle">Permet d’ouvrir le lecteur par-dessus l’écran de verrouillage</string>
-    <string name="lock_screen_setup_battery">Batterie : aucune restriction</string>
-    <string name="lock_screen_setup_battery_subtitle">Empêche le système de fermer le lecteur pendant la lecture</string>
-    <string name="lock_screen_setup_manufacturer">Autorisations du fabricant</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">Sur Xiaomi, vivo et téléphones similaires, autorisez aussi Afficher sur l’écran de verrouillage, les fenêtres pop-up en arrière-plan et le démarrage automatique</string>
-    <string name="lock_screen_setup_grant">Autoriser</string>
-    <string name="lock_screen_setup_open">Ouvrir les paramètres</string>
-    <string name="lock_screen_options">Options</string>
-    <string name="lock_screen_lyrics_interactive">Paroles interactives</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">Faites défiler les paroles et touchez une ligne pour y aller</string>
-    <string name="lock_screen_progress">Barre de progression</string>
-    <string name="lock_screen_progress_subtitle">Affiche une barre de lecture avec le temps écoulé et la durée totale</string>
     <string name="remove_from_history">Retirer de l\'historique</string>
     <string name="history_removed">Retiré de l\'historique</string>
     <string name="history_remove_failed">Impossible de retirer de l\'historique</string>
-    <string name="lock_screen_art_transition">Transition de pochette</string>
-    <string name="lock_screen_art_transition_subtitle">Fond la pochette dans celle du titre suivant pendant que Automix les mixe.</string>
     <string name="all_cache_cleared">Tout le cache a été vidé</string>
     <string name="lossless_expiring_title">La session %1$s se termine bientôt</string>
     <string name="lossless_expiring_body">Se termine dans %1$d min. Touchez pour la renouveler.</string>

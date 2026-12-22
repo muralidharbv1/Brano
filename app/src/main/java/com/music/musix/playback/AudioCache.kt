@@ -25,7 +25,6 @@ import java.io.IOException
 import com.music.musix.data.innertube.StreamResolver
 import com.music.musix.data.model.Song
 import com.music.musix.data.settings.AppSettings
-import com.music.musix.data.sources.DeviceCodecs
 import com.music.musix.data.sources.SourceKind
 import com.music.musix.data.sources.SourceRegistry
 import com.music.musix.data.sources.SourceResolver
@@ -455,7 +454,7 @@ object AudioCache {
                 when {
                     rendition != null -> "$videoId#$rendition"
                     SourceResolver.canSubstituteForYouTube() ->
-                        "$videoId#alt${atmosKeySuffix()}".let { completeSibling(videoId, it) ?: it }
+                        "$videoId#alt".let { completeSibling(videoId, it) ?: it }
                     else -> completeSibling(videoId, videoId) ?: videoId
                 }
             }
@@ -468,11 +467,7 @@ object AudioCache {
                 val source = uri.getQueryParameter("s")
                 val track = uri.getQueryParameter("t")
                 if (source != null && track != null) {
-                    // A stereo row picked by hand gets an entry of its own: the
-                    // shared one may hold the Atmos mix the addon used to send
-                    // for it — see [SourceResolver.MIX_PARAM].
-                    val stereo = uri.getQueryParameter(SourceResolver.MIX_PARAM) == SourceResolver.MIX_STEREO
-                    val base = if (stereo) "$source|$track#stereo" else "$source|$track"
+                    val base = "$source|$track"
                     QualityUpgrade.cacheTag(uri)?.let { "$base#$it" } ?: base
                 } else {
                     null
@@ -486,11 +481,12 @@ object AudioCache {
      * [preferred] — the key the current settings name — holds nothing at all.
      *
      * Which key a track lands under depends on settings that can change after
-     * it was cached: ranking a source above YouTube, or turning Dolby Atmos
-     * off, moves it from `videoId` to `videoId#alt` or `#alt-noatmos`, and
-     * un-ranking it moves it back. Offline that made a track the Cached songs
-     * folder lists — fully on disk — fail to play at all, because the player
-     * asked for an empty entry and the network to fill it was not there.
+     * it was cached: ranking a source above YouTube moves it from `videoId` to
+     * `videoId#alt`, and un-ranking it moves it back. Offline that made a track
+     * the Cached songs folder lists — fully on disk — fail to play at all,
+     * because the player asked for an empty entry and the network to fill it
+     * was not there. Older builds also wrote a `#alt-noatmos` sibling; it holds
+     * stereo bytes and is still accepted offline.
      *
      * Only for a copy that is complete: a complete entry is never written to
      * again, so reading it cannot start the mixed-file seam [phoneKey] keeps
@@ -499,8 +495,7 @@ object AudioCache {
      * Online it depends on the direction. With a source ranked above YouTube
      * the preferred `#alt` key keeps its own rendition — falling back to the
      * plain entry would hand back a YouTube Opus copy in place of the better
-     * one a source would resolve, and `#alt` against `#alt-noatmos` is the
-     * Atmos setting itself. With nothing ranked above YouTube, the plain key
+     * one a source would resolve. With nothing ranked above YouTube, the plain key
      * would only ever resolve the same YouTube stream, so a kept YouTube or
      * JioSaavn copy under `#alt` is taken online too. Measured: East Side Flow
      * cached under `#alt` while a source was ranked first, the source then
@@ -563,26 +558,6 @@ object AudioCache {
             .getOrNull()
         return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) != true
     }
-
-    /**
-     * Splits the `#alt` bucket in two along whatever this process currently
-     * believes about Dolby Atmos, so a listener who turns the setting off
-     * cannot be handed an Atmos file back out of the cache.
-     *
-     * Without this, `#alt` names one entry regardless of which rendition of
-     * "not YouTube" ended up in it, and [CacheDataSource] answers from that
-     * entry without ever calling the resolver — see the class doc. A track
-     * first played with Atmos on writes an Atmos file under `#alt`; turning
-     * the setting off changes nothing about that file, so the very next play
-     * of the same track reads it straight off disk, atmosAllowed check and
-     * all, because the check lives in [ModuleSource.unplayable] and that code
-     * never runs. The suffix means "atmos off" resolves and caches under a
-     * key the "atmos on" file was never written to, so the setting actually
-     * takes effect on replay; flipping back on reads the original file again
-     * rather than re-fetching it.
-     */
-    private fun atmosKeySuffix(): String =
-        if (DeviceCodecs.atmosPlayable && AppSettings.dolbyAtmos.value) "" else "-noatmos"
 
     /**
      * Which kind of server a cache entry's bytes came from, as recorded by
@@ -1018,8 +993,10 @@ object AudioCache {
     }
 
     /**
-     * Drops every entry an addon or module filled ([Origin.OTHER]), and every
-     * copy Automix downloaded for analysis alone that playback never read,
+     * Drops every entry an addon or module filled ([Origin.OTHER]) — which
+     * includes every streamed Dolby Atmos entry, since only addons and modules
+     * ever served Atmos — and every copy Automix downloaded for analysis alone
+     * that playback never read,
      * except the ones belonging to [keep] — the tracks around the playhead,
      * whose bytes are still being read, seeked through and analysed.
      *

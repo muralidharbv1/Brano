@@ -107,10 +107,6 @@ object NerdStats {
         val isLossless: Boolean
             get() = isLosslessMime(mimeType)
 
-        /** Dolby Atmos decoded as E-AC-3 JOC; deliberately distinct from lossless. */
-        val isDolbyAtmos: Boolean
-            get() = isDolbyAtmosMime(mimeType)
-
         /**
          * Whether this is better than CD quality — the line Tidal, Qobuz and
          * Apple Music all draw it at: past 16-bit or past 48kHz, not merely
@@ -188,9 +184,6 @@ object NerdStats {
     fun megahertzLabel(hz: Int): String? =
         if (hz < 1_000_000) null
         else (hz / 1_000_000).toString() + (hz % 1_000_000).toString().padStart(6, '0').trimEnd('0').let { if (it.isEmpty()) "" else ".$it" } + " MHz"
-
-    fun isDolbyAtmosMime(mimeType: String?): Boolean =
-        mimeType != null && (mimeType.endsWith("eac3-joc") || mimeType.endsWith("eac3"))
 
     fun isRawPcm(mimeType: String?): Boolean =
         mimeType != null && (mimeType == "audio/raw" || mimeType.endsWith("wav", ignoreCase = true) || mimeType == "audio/x-wav")
@@ -415,7 +408,7 @@ object NerdStats {
      * this point: a read-ahead resolve, or the standby deck's during a
      * crossfade. Clearing it here would erase the incoming track's own claim,
      * which [PlaybackService][com.music.musix.playback.PlaybackService]
-     * reads straight after this call to decide whether it is Dolby Atmos.
+     * reads straight after this call.
      */
     fun onTrackTransition(mediaId: String? = null) {
         generation.addAndFetch(1L)

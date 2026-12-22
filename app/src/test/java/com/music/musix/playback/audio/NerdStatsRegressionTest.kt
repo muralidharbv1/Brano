@@ -99,7 +99,6 @@ class NerdStatsRegressionTest {
 
         NerdStats.onTrackTransition("next")
 
-        assertTrue(NerdStats.declaredFormat("next")?.isDolbyAtmos == true)
         assertEquals("Addon", NerdStats.sourceFor("next"))
         assertEquals(160, NerdStats.pickedBitrateKbps("next"))
     }

@@ -250,8 +250,6 @@
     <string name="animated_cover_art">Hareketli kapak resmi</string>
     <string name="animated_cover_art_subtitle">Bazı sürümlerin geldiği döngülü videoyu sabit bir kılıf yerine oynatır</string>
     <string name="animated_cover_cellular">Mobil veri ile hareketli kapağı oynat</string>
-    <string name="app_icon">Uygulama simgesi</string>
-    <string name="app_icon_default">Varsayılan</string>
     <string name="app_language">Uygulama dili</string>
     <string name="appearance">Görünüm</string>
     <string name="artist_signatures">Sanatçı imzaları</string>
@@ -286,9 +284,6 @@
     <string name="crossfade">Çapraz geçiş</string>
     <string name="crossfade_subtitle">Bir parçayı diğerine karıştırır</string>
     <string name="dark">Koyu</string>
-    <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="dolby_atmos_subtitle">Varsa parçanın daha etkileyici surround versiyonunu oynatır.</string>
-    <string name="dolby_atmos_unavailable">Bu cihaz Atmos'u desteklemiyor, parçalar normal versiyonda çalınacak</string>
     <string name="dont_repeat_songs">Mevcut oturumda şarkıları tekrar etme</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay bu oturumda zaten çalınmış veya önerilmiş bir şarkıyı önermez</string>
     <string name="download_quality">İndirme kalitesi</string>
@@ -310,8 +305,6 @@
     <string name="full_screen_cover_art_subtitle">Kapağı kare bir kılıf yerine oynatıcının kenarlarına kadar uzatır</string>
     <string name="hide_song_status">Şarkı durumunu gizle</string>
     <string name="hide_song_status_subtitle">Ana oynatıcıdaki “Şuradan çalınıyor” veya “Çalan” yazısını gizler</string>
-    <string name="hide_status_bar_in_player">Oynatıcıda durum çubuğunu gizle</string>
-    <string name="hide_status_bar_in_player_subtitle">Ana oynatıcı açıkken saat, pil ve bildirim simgelerini gizler</string>
     <string name="hide_volume_bar">Ses çubuğunu gizle</string>
     <string name="hide_volume_bar_subtitle">Ses kaydırıcısını ana oynatıcıdan kaldırır</string>
     <string name="high">Yüksek</string>
@@ -399,7 +392,6 @@
     <string name="source">Kaynaklar</string>
     <string name="sources_subtitle">Sesin nereden geldiği ve kullanılan sıra</string>
     <string name="spatial_audio">Uzamsal ses</string>
-    <string name="spatial_audio_atmos_subtitle">Bu parça için duraklatıldı — Dolby Atmos zaten uzamsal</string>
     <string name="spatial_audio_subtitle">Daha sürükleyici bir dinleme için stereo parçaları genişletir</string>
     <string name="standard">Standart</string>
     <string name="stop_music_on_close">Son kullanılanlardan kapatınca müziği durdur</string>
@@ -751,7 +743,6 @@
     </plurals>
     <string name="hide_ai_songs">Yapay zekâ ile üretilmiş şarkıları gizle</string>
     <string name="hide_ai_songs_subtitle">AiSList engel listesindeki kanalların şarkılarını (AiSList, aisloplist.com, CC BY-NC 4.0) Ana Sayfa, arama ve radyodan uzak tutar</string>
-    <string name="lock_screen_player">Kilit ekranı oynatıcısı</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="history_removed">Geçmişten kaldırıldı</string>
     <string name="history_remove_failed">Geçmişten kaldırılamadı</string>

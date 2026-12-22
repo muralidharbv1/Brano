@@ -203,7 +203,7 @@ private fun UserAgentRow(value: String, default: String, onChange: (String) -> U
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
             Text(
-                text = value.trim().ifBlank { "$default · ${stringResource(R.string.app_icon_default)}" },
+                text = value.trim().ifBlank { default },
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
@@ -217,87 +217,6 @@ private fun UserAgentRow(value: String, default: String, onChange: (String) -> U
             )
         }
     }
-}
-
-/**
- * One field of a hosted server editor: the saved value it opens with, the
- * hint, and how the keyboard behaves on it.
- */
-data class FieldConfig(
-    val initial: String,
-    val placeholder: String,
-    val keyboardType: KeyboardType = KeyboardType.Text,
-    val isPassword: Boolean = false,
-)
-
-/**
- * A server editor that owns its own state: field values, the last test
- * result and the testing flag. The caller hands over fixed field configs
- * plus what test and save mean for those values, and gets back the same
- * frosted card as [ServerEditorAlert] — without the dozen remembered states
- * each host otherwise repeats.
- *
- * The configs are fixed per call site, so remembering once per opening is
- * sound; the host leaves composition on dismiss, which is when the next
- * opening starts over from the saved values.
- */
-@Composable
-fun ServerEditorHost(
-    title: String,
-    description: String,
-    fields: List<FieldConfig>,
-    canSubmit: (List<String>) -> Boolean,
-    testFailedRes: Int,
-    onTest: suspend (List<String>) -> Result<Unit>,
-    onSave: (List<String>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val states = remember { fields.map { mutableStateOf(it.initial) } }
-    var status by remember { mutableStateOf<String?>(null) }
-    var statusIsGood by remember { mutableStateOf(false) }
-    var testing by remember { mutableStateOf(false) }
-    val values = states.map { it.value }
-    ServerEditorAlert(
-        title = title,
-        description = description,
-        fields = fields.mapIndexed { index, field ->
-            EditorField(
-                value = states[index].value,
-                onChange = { states[index].value = it; status = null },
-                placeholder = field.placeholder,
-                keyboardType = field.keyboardType,
-                isPassword = field.isPassword,
-            )
-        },
-        status = status,
-        statusIsGood = statusIsGood,
-        testing = testing,
-        canSubmit = canSubmit(values),
-        onTest = {
-            testing = true
-            status = null
-            scope.launch {
-                onTest(values).fold(
-                    onSuccess = {
-                        status = context.getString(R.string.connected)
-                        statusIsGood = true
-                    },
-                    onFailure = {
-                        status = context.getString(
-                            testFailedRes,
-                            it.message ?: context.getString(R.string.failed),
-                        )
-                        statusIsGood = false
-                    },
-                )
-                testing = false
-            }
-        },
-        onSave = { onSave(values) },
-        onDismiss = onDismiss,
-    )
 }
 
 /**
@@ -386,77 +305,6 @@ fun AddonEditorAlert(
         onRemove = onRemove,
         onDismiss = onDismiss,
     )
-}
-
-/**
- * A name clash mid-upload: the server already holds a file under the name a
- * track would land as.
- *
- * Three stacked outcomes rather than a yes/no — overwriting destroys the
- * server copy, so the non-destructive answer leads as the emphasised action.
- * [showApplyToAll] is only true mid-batch, where one answer can carry every
- * clash still queued behind this one.
- */
-@Composable
-fun WebDavConflictAlert(
-    fileName: String,
-    showApplyToAll: Boolean,
-    applyToAll: Boolean,
-    onApplyToAllChange: (Boolean) -> Unit,
-    onOverwrite: () -> Unit,
-    onKeepBoth: () -> Unit,
-    onSkip: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertScaffold( onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.webdav_conflict_title, fileName),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.webdav_conflict_message),
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-        }
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_keep_both),
-            emphasised = true,
-            onClick = onKeepBoth,
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_overwrite),
-            emphasised = false,
-            onClick = onOverwrite,
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_skip),
-            emphasised = false,
-            onClick = onSkip,
-        )
-        if (showApplyToAll) {
-            AlertRule()
-            ChoiceRow(
-                label = stringResource(R.string.webdav_apply_to_all),
-                detail = null,
-                checked = applyToAll,
-                onClick = { onApplyToAllChange(!applyToAll) },
-            )
-        }
-    }
 }
 
 /**

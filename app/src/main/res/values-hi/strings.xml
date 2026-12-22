@@ -6,14 +6,6 @@
     <string name="download_notification_title">डाउनलोड हो रहा है</string>
     <string name="download_notification_starting">शुरू हो रहा है</string>
     <string name="download_notification_queued">%1$s · %2$d और कतार में</string>
-    <string name="upload_channel_name">अपलोड</string>
-    <string name="upload_channel_description">आपके WebDAV सर्वर पर भेजे जा रहे गाने</string>
-    <string name="upload_notification_title">अपलोड हो रहा है</string>
-    <string name="upload_notification_queued">%1$s · %2$d और कतार में</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">%1$d गाना अपलोड हो रहा है</item>
-        <item quantity="other">%1$d गाने अपलोड हो रहे हैं</item>
-    </plurals>
     <string name="cancel">रद्द करें</string>
     <string name="save">सेव करें</string>
     <string name="close">बंद करें</string>
@@ -99,8 +91,6 @@
     <string name="song_cache_cleared">गाना कैश साफ़ किया गया</string>
     <string name="image_cache_cleared">इमेज कैश साफ़ किया गया</string>
     <string name="no_equalizer">इस डिवाइस पर कोई सिस्टम इक्वलाइज़र नहीं है</string>
-    <string name="no_dolby_atmos">इस डिवाइस पर कोई Dolby Atmos पैनल नहीं है</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmos सेटिंग्स नहीं खोली जा सकीं</string>
     <string name="update_available">अपडेट उपलब्ध है: v%1$s</string>
     <string name="software_update">सॉफ़्टवेयर अपडेट</string>
     <string name="update_available_body">MusiX %1$s डाउनलोड के लिए उपलब्ध है।</string>
@@ -145,7 +135,6 @@
     <string name="download_wifi_only">केवल Wi-Fi पर डाउनलोड करें</string>
     <string name="spatial_audio">स्पेशियल ऑडियो</string>
     <string name="spatial_audio_subtitle">ज़्यादा इमर्सिव अनुभव के लिए स्टीरियो ट्रैक को चौड़ा करता है</string>
-    <string name="spatial_audio_atmos_subtitle">इस ट्रैक के लिए रुका हुआ — Dolby Atmos पहले से ही स्पेशियल है</string>
     <string name="animated_cover_cellular">मोबाइल डेटा पर एनिमेटेड कवर चलाएं</string>
     <string name="work_out_genres">शैलियों का पता लगाएं</string>
     <string name="choose_file">फ़ाइल चुनें</string>
@@ -217,8 +206,6 @@
     <string name="stop_music_on_close_subtitle">ऐप को हाल के ऐप्स से हटाने पर प्लेबैक रोक देता है</string>
     <string name="hide_volume_bar">वॉल्यूम बार छिपाएं</string>
     <string name="hide_volume_bar_subtitle">मुख्य प्लेयर से वॉल्यूम स्लाइडर हटा देता है</string>
-    <string name="hide_status_bar_in_player">प्लेयर में स्टेटस बार छिपाएं</string>
-    <string name="hide_status_bar_in_player_subtitle">मुख्य प्लेयर खुला रहने पर घड़ी, बैटरी और नोटिफ़िकेशन आइकन छिपा देता है</string>
     <string name="hide_song_status">गाने का स्टेटस छिपाएँ</string>
     <string name="hide_song_status_subtitle">मुख्य प्लेयर में “यहाँ से चल रहा है” या “इन्होंने चलाया” टेक्स्ट छिपाता है</string>
     <string name="off">बंद</string>
@@ -460,33 +447,6 @@
     <string name="use_all_audio_folders_subtitle">फ़ोल्डर की सीमा हटाएं और पूरे डिवाइस में संगीत स्कैन करें</string>
     <string name="album">एल्बम</string>
     <string name="artist">कलाकार</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">आपके सर्वर पर संगीत</string>
-    <string name="webdav_not_configured">स्रोत में जाकर सर्वर कनेक्ट करें</string>
-    <string name="webdav_empty">WebDAV सर्वर पर कोई ऑडियो फ़ाइल नहीं मिली। सेटिंग्स में URL जाँचें।</string>
-    <string name="webdav_description">MusiX को किसी WebDAV संगीत फ़ोल्डर से जोड़ें — आपकी Nextcloud Music डायरेक्टरी या WebDAV सपोर्ट करने वाला कोई भी सर्वर।</string>
-    <string name="webdav_server_url">सर्वर URL</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">डिस्कनेक्ट करें</string>
-    <string name="webdav_test_failed">कनेक्ट नहीं हो सका: %1$s</string>
-    <string name="upload_to_webdav">WebDAV पर अपलोड करें</string>
-    <string name="webdav_conflict_title">“%1$s” पहले से सर्वर पर है</string>
-    <string name="webdav_conflict_message">ओवरराइट करें, या दोनों कॉपी रखें?</string>
-    <string name="webdav_overwrite">ओवरराइट करें</string>
-    <string name="webdav_keep_both">दोनों रखें</string>
-    <string name="webdav_skip">छोड़ें</string>
-    <string name="webdav_apply_to_all">सभी पर लागू करें</string>
-    <string name="webdav_upload_summary">%1$d अपलोड · %2$d छोड़े · %3$d विफल</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">शेयर किए गए फ़ोल्डर में संगीत</string>
-    <string name="smb_not_configured">स्रोत में जाकर शेयर कनेक्ट करें</string>
-    <string name="smb_empty">SMB शेयर पर कोई ऑडियो फ़ाइल नहीं मिली। स्रोत में सर्वर जाँचें।</string>
-    <string name="smb_description">MusiX को किसी शेयर किए गए संगीत फ़ोल्डर से जोड़ें — SMB वाला कोई NAS या Windows शेयर।</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">शेयर का नाम, जैसे Music</string>
-    <string name="smb_folder_hint">फ़ोल्डर (वैकल्पिक)</string>
-    <string name="smb_disconnect">डिस्कनेक्ट करें</string>
-    <string name="smb_test_failed">कनेक्ट नहीं हो सका: %1$s</string>
     <string name="playlist">प्लेलिस्ट</string>
     <string name="open">खोलें</string>
     <string name="open_playlist">प्लेलिस्ट खोलें</string>
@@ -599,11 +559,8 @@
 
     <string name="default_youtube_profile">YouTube Music डिफ़ॉल्ट प्रोफ़ाइल</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">उपलब्ध होने पर अधिक सराउंड और इमर्सिव संस्करण चलाएं।</string>
 
-    <string name="dolby_atmos_unavailable">यह डिवाइस Atmos का समर्थन नहीं करता, गाने सामान्य संस्करण में बजेंगे</string>
 
     <string name="export_compatible_downloads">संगत डाउनलोड निर्यात करें</string>
 
@@ -1013,9 +970,6 @@
     <string name="artist_signatures_online">ऑनलाइन</string>
     <string name="search_source_addons">ऐडऑन</string>
     <string name="search_addons_none">कोई ऐडऑन चालू नहीं है। सेटिंग → स्रोत में जाकर एक जोड़ें।</string>
-    <string name="app_icon">ऐप आइकन</string>
-    <string name="app_icon_default">डिफ़ॉल्ट</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster अपने पॉप-अप ऐप्स में MusiX को सिर्फ़ डिफ़ॉल्ट आइकन के साथ दिखाता है।</string>
     <string name="show_queue_history">कतार का इतिहास दिखाएँ</string>
     <string name="show_queue_history_subtitle">कतार में “अभी चल रहा है” के ऊपर पहले चले 25 तक गाने दिखाएँ</string>
     <string name="not_enough_this_week">अपना Replay अनलॉक करने के लिए इस हफ़्ते कुछ और गाने सुनें।</string>
@@ -1070,34 +1024,9 @@
     <string name="lossless_verified_until">सत्यापित · %1$s तक</string>
     <string name="lyrics_share_video_silent">गाने का ऑडियो नहीं मिल सका, इसलिए इस वीडियो में आवाज़ नहीं है।</string>
     <string name="choose_in_youtube_music">YouTube Music में चुनें</string>
-    <string name="lock_screen_player">लॉक स्क्रीन प्लेयर</string>
-    <string name="lock_screen_player_subtitle">संगीत चलते समय लॉक स्क्रीन पर आर्टवर्क, सिंक किए गए लिरिक्स और कंट्रोल</string>
-    <string name="lock_screen_player_needs_setup">चालू करने के लिए सेटअप की अनुमतियाँ दें। सेट अप करने के लिए टैप करें</string>
-    <string name="lock_screen_previous">पिछला</string>
-    <string name="lock_screen_play_pause">चलाएँ या रोकें</string>
-    <string name="lock_screen_next">अगला</string>
-    <string name="lock_screen_like">पसंद</string>
-    <string name="lock_screen_unlock">अनलॉक</string>
-    <string name="lock_screen_setup">लॉक स्क्रीन सेटअप</string>
-    <string name="lock_screen_setup_subtitle">लॉक स्क्रीन प्लेयर चालू करने के लिए ये सभी अनुमतियाँ दें</string>
-    <string name="lock_screen_setup_overlay">दूसरे ऐप्स के ऊपर दिखाएँ</string>
-    <string name="lock_screen_setup_overlay_subtitle">प्लेयर को लॉक स्क्रीन के ऊपर खुलने देता है</string>
-    <string name="lock_screen_setup_battery">बैटरी: कोई प्रतिबंध नहीं</string>
-    <string name="lock_screen_setup_battery_subtitle">प्लेबैक के दौरान सिस्टम को प्लेयर बंद करने से रोकता है</string>
-    <string name="lock_screen_setup_manufacturer">निर्माता की अनुमतियाँ</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">Xiaomi, vivo और मिलते-जुलते फ़ोन पर, लॉक स्क्रीन पर दिखाएँ, बैकग्राउंड में पॉप-अप विंडो और ऑटोस्टार्ट भी चालू करें</string>
-    <string name="lock_screen_setup_grant">अनुमति दें</string>
-    <string name="lock_screen_setup_open">सेटिंग खोलें</string>
-    <string name="lock_screen_options">विकल्प</string>
-    <string name="lock_screen_lyrics_interactive">इंटरैक्टिव लिरिक्स</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">लिरिक्स स्क्रॉल करें और किसी लाइन पर टैप करके वहाँ जाएँ</string>
-    <string name="lock_screen_progress">प्रोग्रेस बार</string>
-    <string name="lock_screen_progress_subtitle">बीता हुआ और कुल समय के साथ सीक बार दिखाएँ</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
     <string name="history_removed">इतिहास से हटाया गया</string>
     <string name="history_remove_failed">इतिहास से हटाया नहीं जा सका</string>
-    <string name="lock_screen_art_transition">आर्टवर्क ट्रांज़िशन</string>
-    <string name="lock_screen_art_transition_subtitle">Automix के गाने मिलाते समय कवर अगले गाने के कवर में घुल जाता है।</string>
     <string name="all_cache_cleared">सारा कैश साफ़ किया गया</string>
     <string name="lossless_expiring_title">%1$s सत्र जल्द खत्म होगा</string>
     <string name="lossless_expiring_body">%1$d मिनट में खत्म होगा। नवीनीकरण के लिए टैप करें।</string>

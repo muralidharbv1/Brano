@@ -6,14 +6,6 @@
     <string name="download_notification_title">İndiriliyor</string>
     <string name="download_notification_starting">Başlatılıyor</string>
     <string name="download_notification_queued">%1$s · %2$d tane daha sırada</string>
-    <string name="upload_channel_name">Yüklemeler</string>
-    <string name="upload_channel_description">WebDAV sunucuna gönderilen şarkılar</string>
-    <string name="upload_notification_title">Yükleniyor</string>
-    <string name="upload_notification_queued">%1$s · %2$d tane daha sırada</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">%1$d şarkı yükleniyor</item>
-        <item quantity="other">%1$d şarkı yükleniyor</item>
-    </plurals>
     <string name="cancel">İptal</string>
     <string name="save">Kaydet</string>
     <string name="close">Kapat</string>
@@ -104,8 +96,6 @@
     <string name="song_cache_cleared">Şarkı önbelleği temizlendi</string>
     <string name="image_cache_cleared">Resim önbelleği temizlendi</string>
     <string name="no_equalizer">Bu cihazda sistem ekolayzırı yok</string>
-    <string name="no_dolby_atmos">Bu cihazda Dolby Atmos paneli yok</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmos ayarları açılamadı</string>
     <string name="update_available">Güncelleme mevcut: v%1$s</string>
     <string name="software_update">Yazılım Güncellemesi</string>
     <string name="update_available_body">MusiX %1$s indirilmeye hazır.</string>
@@ -158,7 +148,6 @@
     <string name="revert_to_original">Orijinaline geri dön</string>
     <string name="spatial_audio">Uzamsal ses</string>
     <string name="spatial_audio_subtitle">Daha sürükleyici bir dinleme için stereo parçaları genişletir</string>
-    <string name="spatial_audio_atmos_subtitle">Bu parça için duraklatıldı — Dolby Atmos zaten uzamsal</string>
     <string name="animated_cover_cellular">Mobil veri ile hareketli kapağı oynat</string>
     <string name="work_out_genres">Türleri belirle</string>
     <string name="choose_file">Dosya seç</string>
@@ -242,8 +231,6 @@
     <string name="stop_music_on_close_subtitle">Uygulama son kullanılanlardan kaydırılarak kapatıldığında çalmayı durdurur</string>
     <string name="hide_volume_bar">Ses çubuğunu gizle</string>
     <string name="hide_volume_bar_subtitle">Ses kaydırıcısını ana oynatıcıdan kaldırır</string>
-    <string name="hide_status_bar_in_player">Oynatıcıda durum çubuğunu gizle</string>
-    <string name="hide_status_bar_in_player_subtitle">Ana oynatıcı açıkken saat, pil ve bildirim simgelerini gizler</string>
     <string name="hide_song_status">Şarkı durumunu gizle</string>
     <string name="hide_song_status_subtitle">Ana oynatıcıdaki “Şuradan çalınıyor” veya “Çalan” yazısını gizler</string>
     <string name="off">Kapalı</string>
@@ -487,33 +474,6 @@
     <string name="use_all_audio_folders_subtitle">Klasör sınırını kaldırır ve tüm cihazda müzik tarar</string>
     <string name="album">albüm</string>
     <string name="artist">sanatçı</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">Sunucundaki müzikler</string>
-    <string name="webdav_not_configured">Kaynaklar bölümünden bir sunucu bağla</string>
-    <string name="webdav_empty">WebDAV sunucusunda ses dosyası bulunamadı. Ayarlar\'daki URL\'yi kontrol et.</string>
-    <string name="webdav_description">MusiX\'u bir WebDAV müzik klasörüne yönlendir — Nextcloud müzik dizinin ya da WebDAV destekleyen herhangi bir sunucu.</string>
-    <string name="webdav_server_url">Sunucu URL\'si</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">Bağlantıyı kes</string>
-    <string name="webdav_test_failed">Ulaşılamadı: %1$s</string>
-    <string name="upload_to_webdav">WebDAV\'a yükle</string>
-    <string name="webdav_conflict_title">“%1$s” sunucuda zaten var</string>
-    <string name="webdav_conflict_message">Üzerine yazılsın mı, yoksa iki kopya da tutulsun mu?</string>
-    <string name="webdav_overwrite">Üzerine yaz</string>
-    <string name="webdav_keep_both">İkisini de tut</string>
-    <string name="webdav_skip">Atla</string>
-    <string name="webdav_apply_to_all">Tümüne uygula</string>
-    <string name="webdav_upload_summary">%1$d yüklendi · %2$d atlandı · %3$d başarısız</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">Paylaşılan klasördeki müzikler</string>
-    <string name="smb_not_configured">Kaynaklar bölümünden bir paylaşım bağla</string>
-    <string name="smb_empty">SMB paylaşımında ses dosyası bulunamadı. Kaynaklar\'daki sunucuyu kontrol et.</string>
-    <string name="smb_description">MusiX\'u paylaşılan bir müzik klasörüne yönlendir — SMB kullanan bir NAS ya da Windows paylaşımı.</string>
-    <string name="smb_server_hint">nas.local veya 192.168.1.10:4445</string>
-    <string name="smb_share_hint">Paylaşım adı, ör. Music</string>
-    <string name="smb_folder_hint">Klasör (isteğe bağlı)</string>
-    <string name="smb_disconnect">Bağlantıyı kes</string>
-    <string name="smb_test_failed">Ulaşılamadı: %1$s</string>
     <string name="playlist">çalma listesi</string>
     <string name="playlist_action">Çalma Listesi</string>
     <string name="open">Aç</string>
@@ -594,11 +554,8 @@
 
     <string name="card_views_format">%1$s görüntüleme</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">Varsa parçanın daha etkileyici surround versiyonunu oynatır.</string>
 
-    <string name="dolby_atmos_unavailable">Bu cihaz Atmos\'u desteklemiyor, parçalar normal versiyonda çalınacak</string>
 
     <string name="export_compatible_downloads">Uyumlu indirmeleri dışa aktar</string>
 
@@ -981,9 +938,6 @@
     <string name="artist_signatures_online">Çevrimiçi</string>
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
-    <string name="app_icon">Uygulama simgesi</string>
-    <string name="app_icon_default">Varsayılan</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster, MusiX’yı açılır pencere uygulamalarında yalnızca varsayılan simgeyle gösterir.</string>
     <string name="show_queue_history">Sıra geçmişini göster</string>
     <string name="show_queue_history_subtitle">Sırada “Şimdi çalıyor” öğesinin üstünde daha önce çalınan en fazla 25 şarkıyı gösterir</string>
     <string name="not_enough_this_week">Replay’inizin kilidini açmak için bu hafta birkaç şarkı daha dinleyin.</string>
@@ -1029,34 +983,9 @@
     <string name="lossless_verified_until">Doğrulandı · %1$s tarihine kadar</string>
     <string name="lyrics_share_video_silent">Şarkının sesi alınamadı, bu yüzden bu videoda ses yok.</string>
     <string name="choose_in_youtube_music">YouTube Music’te seç</string>
-    <string name="lock_screen_player">Kilit ekranı oynatıcısı</string>
-    <string name="lock_screen_player_subtitle">Müzik çalarken kilit ekranında kapak, senkronize şarkı sözleri ve kontroller</string>
-    <string name="lock_screen_player_needs_setup">Açmak için kurulum izinlerini verin. Kurmak için dokunun</string>
-    <string name="lock_screen_previous">Önceki</string>
-    <string name="lock_screen_play_pause">Oynat veya duraklat</string>
-    <string name="lock_screen_next">Sonraki</string>
-    <string name="lock_screen_like">Beğen</string>
-    <string name="lock_screen_unlock">Kilidi aç</string>
-    <string name="lock_screen_setup">Kilit ekranı kurulumu</string>
-    <string name="lock_screen_setup_subtitle">Kilit ekranı oynatıcısını açmak için bunların hepsine izin verin</string>
-    <string name="lock_screen_setup_overlay">Diğer uygulamaların üzerinde göster</string>
-    <string name="lock_screen_setup_overlay_subtitle">Oynatıcının kilit ekranının üzerinde açılmasını sağlar</string>
-    <string name="lock_screen_setup_battery">Pil: kısıtlama yok</string>
-    <string name="lock_screen_setup_battery_subtitle">Sistemin çalma sırasında oynatıcıyı kapatmasını önler</string>
-    <string name="lock_screen_setup_manufacturer">Üretici izinleri</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">Xiaomi, vivo ve benzeri telefonlarda Kilit ekranında göster, arka planda açılır pencereler ve Otomatik başlatmaya da izin verin</string>
-    <string name="lock_screen_setup_grant">İzin ver</string>
-    <string name="lock_screen_setup_open">Ayarları aç</string>
-    <string name="lock_screen_options">Seçenekler</string>
-    <string name="lock_screen_lyrics_interactive">Etkileşimli şarkı sözleri</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">Sözleri kaydırın ve bir satıra dokunarak oraya atlayın</string>
-    <string name="lock_screen_progress">İlerleme çubuğu</string>
-    <string name="lock_screen_progress_subtitle">Geçen ve toplam süreyle bir arama çubuğu gösterir</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="history_removed">Geçmişten kaldırıldı</string>
     <string name="history_remove_failed">Geçmişten kaldırılamadı</string>
-    <string name="lock_screen_art_transition">Kapak geçişi</string>
-    <string name="lock_screen_art_transition_subtitle">Automix şarkıları karıştırırken kapağı sonraki şarkınınkine geçirir.</string>
     <string name="all_cache_cleared">Tüm önbellek temizlendi</string>
     <string name="lossless_expiring_title">%1$s oturumu yakında bitiyor</string>
     <string name="lossless_expiring_body">%1$d dk içinde bitecek. Yenilemek için dokunun.</string>

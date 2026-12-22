@@ -6,14 +6,6 @@
     <string name="download_notification_title">Wird heruntergeladen</string>
     <string name="download_notification_starting">Wird gestartet</string>
     <string name="download_notification_queued">%1$s · %2$d weitere in Warteschlange</string>
-    <string name="upload_channel_name">Uploads</string>
-    <string name="upload_channel_description">Songs, die an deinen WebDAV-Server gesendet werden</string>
-    <string name="upload_notification_title">Wird hochgeladen</string>
-    <string name="upload_notification_queued">%1$s · %2$d weitere in der Warteschlange</string>
-    <plurals name="uploading_song_count">
-        <item quantity="one">%1$d Song wird hochgeladen</item>
-        <item quantity="other">%1$d Songs werden hochgeladen</item>
-    </plurals>
     <string name="cancel">Abbrechen</string>
     <string name="save">Speichern</string>
     <string name="close">Schließen</string>
@@ -99,8 +91,6 @@
     <string name="song_cache_cleared">Song-Cache geleert</string>
     <string name="image_cache_cleared">Bild-Cache geleert</string>
     <string name="no_equalizer">Kein System-Equalizer auf diesem Gerät</string>
-    <string name="no_dolby_atmos">Kein Dolby-Atmos-Panel auf diesem Gerät</string>
-    <string name="dolby_atmos_open_failed">Dolby-Atmos-Einstellungen konnten nicht geöffnet werden</string>
     <string name="update_available">Update verfügbar: v%1$s</string>
     <string name="software_update">Softwareupdate</string>
     <string name="update_available_body">MusiX %1$s steht zum Download bereit.</string>
@@ -145,7 +135,6 @@
     <string name="download_wifi_only">Nur über WLAN herunterladen</string>
     <string name="spatial_audio">Räumliches Audio</string>
     <string name="spatial_audio_subtitle">Verbreitert Stereo-Tracks für ein intensiveres Klangerlebnis</string>
-    <string name="spatial_audio_atmos_subtitle">Für diesen Titel pausiert – Dolby Atmos ist bereits räumlich</string>
     <string name="animated_cover_cellular">Animiertes Cover bei mobilen Daten abspielen</string>
     <string name="work_out_genres">Genres ermitteln</string>
     <string name="choose_file">Datei auswählen</string>
@@ -217,8 +206,6 @@
     <string name="stop_music_on_close_subtitle">Stoppt die Wiedergabe, wenn die App aus den letzten Apps entfernt wird</string>
     <string name="hide_volume_bar">Lautstärkeleiste ausblenden</string>
     <string name="hide_volume_bar_subtitle">Entfernt den Lautstärkeregler aus dem Hauptplayer</string>
-    <string name="hide_status_bar_in_player">Statusleiste im Player ausblenden</string>
-    <string name="hide_status_bar_in_player_subtitle">Blendet Uhr, Akku und Benachrichtigungssymbole aus, solange der Hauptplayer geöffnet ist</string>
     <string name="hide_song_status">Songstatus ausblenden</string>
     <string name="hide_song_status_subtitle">Blendet den Text „Wiedergabe aus“ bzw. „Abgespielt von“ im Player aus</string>
     <string name="off">Aus</string>
@@ -460,33 +447,6 @@
     <string name="use_all_audio_folders_subtitle">Entfernt die Ordnerbegrenzung und durchsucht Musik auf dem gesamten Gerät</string>
     <string name="album">Album</string>
     <string name="artist">Künstler</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">Musik auf deinem Server</string>
-    <string name="webdav_not_configured">Verbinde unter „Quellen“ einen Server</string>
-    <string name="webdav_empty">Keine Audiodateien auf dem WebDAV-Server gefunden. Prüfe die URL in den Einstellungen.</string>
-    <string name="webdav_description">Verbinde MusiX mit einem WebDAV-Musikordner – deinem Nextcloud-Musikverzeichnis oder einem beliebigen WebDAV-Server.</string>
-    <string name="webdav_server_url">Server-URL</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">Trennen</string>
-    <string name="webdav_test_failed">Nicht erreichbar: %1$s</string>
-    <string name="upload_to_webdav">Auf WebDAV hochladen</string>
-    <string name="webdav_conflict_title">„%1$s“ ist bereits auf dem Server</string>
-    <string name="webdav_conflict_message">Überschreiben oder beide Kopien behalten?</string>
-    <string name="webdav_overwrite">Überschreiben</string>
-    <string name="webdav_keep_both">Beide behalten</string>
-    <string name="webdav_skip">Überspringen</string>
-    <string name="webdav_apply_to_all">Auf alle anwenden</string>
-    <string name="webdav_upload_summary">%1$d hochgeladen · %2$d übersprungen · %3$d fehlgeschlagen</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">Musik auf einer Dateifreigabe</string>
-    <string name="smb_not_configured">Verbinde unter „Quellen“ eine Freigabe</string>
-    <string name="smb_empty">Keine Audiodateien auf der SMB-Freigabe gefunden. Prüfe den Server unter „Quellen“.</string>
-    <string name="smb_description">Verbinde MusiX mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">Freigabename, z. B. Music</string>
-    <string name="smb_folder_hint">Ordner (optional)</string>
-    <string name="smb_disconnect">Trennen</string>
-    <string name="smb_test_failed">Nicht erreichbar: %1$s</string>
     <string name="playlist">Playlist</string>
     <string name="open">Öffnen</string>
     <string name="open_playlist">Playlist öffnen</string>
@@ -599,11 +559,8 @@
 
     <string name="default_youtube_profile">Standard-YouTube Music-Profil</string>
 
-    <string name="dolby_atmos">Dolby Atmos</string>
 
-    <string name="dolby_atmos_subtitle">Spielt immersiven Surround-Sound, falls verfügbar.</string>
 
-    <string name="dolby_atmos_unavailable">Dieses Gerät unterstützt kein Atmos, Wiedergabe in normaler Version</string>
 
     <string name="export_compatible_downloads">Kompatible Downloads exportieren</string>
 
@@ -1013,9 +970,6 @@
     <string name="artist_signatures_online">Online</string>
     <string name="search_source_addons">Add-ons</string>
     <string name="search_addons_none">Es sind keine Addons aktiviert. Füge eines unter Einstellungen → Quellen hinzu.</string>
-    <string name="app_icon">App-Symbol</string>
-    <string name="app_icon_default">Standard</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster zeigt MusiX in den Pop-up-Apps nur mit dem Standardsymbol an.</string>
     <string name="show_queue_history">Wiedergabeverlauf anzeigen</string>
     <string name="show_queue_history_subtitle">Bis zu 25 zuletzt gespielte Songs über „Aktuelle Wiedergabe“ in der Warteschlange anzeigen</string>
     <string name="not_enough_this_week">Höre diese Woche noch ein paar Songs mehr, um dein Replay freizuschalten.</string>
@@ -1070,34 +1024,9 @@
     <string name="lossless_verified_until">Verifiziert · bis %1$s</string>
     <string name="lyrics_share_video_silent">Der Ton des Songs konnte nicht geladen werden, daher hat dieses Video keinen Ton.</string>
     <string name="choose_in_youtube_music">In YouTube Music auswählen</string>
-    <string name="lock_screen_player">Sperrbildschirm-Player</string>
-    <string name="lock_screen_player_subtitle">Cover, synchronisierte Songtexte und Steuerung auf dem Sperrbildschirm, während Musik läuft</string>
-    <string name="lock_screen_player_needs_setup">Erteile die Berechtigungen der Einrichtung, um ihn einzuschalten. Zum Einrichten tippen</string>
-    <string name="lock_screen_previous">Zurück</string>
-    <string name="lock_screen_play_pause">Abspielen oder pausieren</string>
-    <string name="lock_screen_next">Weiter</string>
-    <string name="lock_screen_like">Gefällt mir</string>
-    <string name="lock_screen_unlock">Entsperren</string>
-    <string name="lock_screen_setup">Sperrbildschirm einrichten</string>
-    <string name="lock_screen_setup_subtitle">Erteile alle diese Berechtigungen, um den Sperrbildschirm-Player einzuschalten</string>
-    <string name="lock_screen_setup_overlay">Über anderen Apps einblenden</string>
-    <string name="lock_screen_setup_overlay_subtitle">Lässt den Player über dem Sperrbildschirm öffnen</string>
-    <string name="lock_screen_setup_battery">Akku: keine Einschränkungen</string>
-    <string name="lock_screen_setup_battery_subtitle">Verhindert, dass das System den Player während der Wiedergabe schließt</string>
-    <string name="lock_screen_setup_manufacturer">Herstellerberechtigungen</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">Auf Xiaomi, vivo und ähnlichen Geräten außerdem „Auf Sperrbildschirm anzeigen“, Pop-up-Fenster im Hintergrund und Autostart erlauben</string>
-    <string name="lock_screen_setup_grant">Erlauben</string>
-    <string name="lock_screen_setup_open">Einstellungen öffnen</string>
-    <string name="lock_screen_options">Optionen</string>
-    <string name="lock_screen_lyrics_interactive">Interaktive Songtexte</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">Songtext scrollen und auf eine Zeile tippen, um dorthin zu springen</string>
-    <string name="lock_screen_progress">Fortschrittsleiste</string>
-    <string name="lock_screen_progress_subtitle">Eine Suchleiste mit verstrichener und gesamter Zeit anzeigen</string>
     <string name="remove_from_history">Aus dem Verlauf entfernen</string>
     <string name="history_removed">Aus dem Verlauf entfernt</string>
     <string name="history_remove_failed">Konnte nicht aus dem Verlauf entfernt werden</string>
-    <string name="lock_screen_art_transition">Cover-Übergang</string>
-    <string name="lock_screen_art_transition_subtitle">Blendet das Cover in das des nächsten Songs über, während Automix sie mischt.</string>
     <string name="all_cache_cleared">Gesamter Cache geleert</string>
     <string name="lossless_expiring_title">%1$s-Sitzung endet bald</string>
     <string name="lossless_expiring_body">Endet in %1$d Min. Zum Verlängern tippen.</string>

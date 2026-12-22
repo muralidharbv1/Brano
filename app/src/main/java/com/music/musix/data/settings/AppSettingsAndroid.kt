@@ -7,7 +7,6 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import com.music.musix.BuildConfig
 import com.music.musix.auth.AuthStore
-import com.music.musix.data.webdav.update
 import com.russhwolf.settings.SharedPreferencesSettings
 
 /** Android's side of [AppSettings]: the same `musix_settings` file as ever, plus the encrypted [AuthStore]. */
@@ -15,16 +14,7 @@ private class AndroidAppSettingsHost(
     private val prefs: SharedPreferences,
     private val authStore: AuthStore,
 ) : AppSettingsHost() {
-    override var webdavPassword: String? by authStore::webdavPassword
-    override var smbPassword: String? by authStore::smbPassword
     override val signatureApiUrl: String = BuildConfig.SIGNATURE_API_URL
-
-    override fun smbAuthChanged(host: String, share: String, basePath: String, username: String, password: String) =
-        com.music.musix.data.smb.SmbAuth.update(host, share, basePath, username, password)
-
-    override fun webdavAuthChanged(url: String, username: String, password: String) =
-        com.music.musix.data.webdav.WebDavAuth.update(url, username, password)
-
 
     override fun dumpPrefs(): Map<String, Any?> = prefs.all
 

@@ -67,7 +67,6 @@ import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
 import com.music.musix.ui.player.LocalMiniAutoMixArtwork
-import com.music.musix.ui.player.rememberRemoteArtworkUrl
 
 /**
  * The liquid glass navigation bar: the iOS 26 shape where the now playing
@@ -367,7 +366,7 @@ private fun GlassNowPlaying(
                         .clip(RoundedCornerShape(artCorner))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
-                    val miniArtModel = rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
+                    val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
                     // AutoMix's artwork transition, where the host provides it.
                     val autoMixArtwork = LocalMiniAutoMixArtwork.current
                     if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.matchParentSize()) else AsyncImage(

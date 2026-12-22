@@ -1,8 +1,6 @@
 package com.music.musix
 
-import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.sources.AddonSource
-import com.music.musix.data.sources.DeviceCodecs
 import com.music.musix.data.sources.SourceConfig
 import com.music.musix.data.sources.SourceHealth
 import com.music.musix.data.sources.SourceKind
@@ -56,16 +54,12 @@ class AddonSourceTest {
         server.start()
         // Both are read on every stream answer. Pinned so a test asserting on
         // format never depends on what the machine running it can decode.
-        DeviceCodecs.forced = true
         useAndroidSourcesHost()
-        AppSettings.dolbyAtmos.value = true
     }
 
     @After
     fun tearDown() {
         server.shutdown()
-        DeviceCodecs.forced = null
-        AppSettings.dolbyAtmos.value = true
     }
 
     // ── URL handling ──────────────────────────────────────────────────────
@@ -377,125 +371,26 @@ class AddonSourceTest {
         assertEquals("LOSSLESS", requestFor("/search").queryParameter("quality"))
     }
 
-    // ── Immersive audio ───────────────────────────────────────────────────
+    // ── Stereo only ───────────────────────────────────────────────────────
 
-    /**
-     * The hint that makes Atmos reachable at all.
-     *
-     * An addon's immersive mix is opt-in by design — the default branch serves
-     * stereo — so a host that never sends `?atmos=` is served stereo forever,
-     * however good its detection of what comes back is. It travels on both
-     * endpoints because the spec has settings travel on every request, and
-     * search is where a row's advertised quality is read.
-     */
+    /** Brano always asks for the stereo mix: no `?atmos=` hint travels on any call. */
     @Test
-    fun `the atmos hint travels on search and stream when the device and the user both want it`() =
-        runBlocking {
-            route("/manifest.json", manifest())
-            route("/search", json("""{"tracks":[]}"""))
-            route("/stream/t1", json("""{"url":"https://cdn/a.flac","codec":"flac"}"""))
-
-            val source = AddonSource(config())
-            source.search("x", limit = 5)
-            source.stream("t1", StreamRequest.Lossless)
-
-            // Exactly "auto": 1/true select the spec's strict mode, where a
-            // track with no immersive mix is an error rather than a stereo
-            // answer — which would turn every ordinary track into a miss.
-            assertEquals("auto", requestFor("/search").queryParameter("atmos"))
-            assertEquals("auto", requestFor("/stream/t1").queryParameter("atmos"))
-        }
-
-    /**
-     * Switched off in Settings is a real preference — Atmos is lossy E-AC-3,
-     * and a wired-headphones listener may want the bit-exact stereo FLAC. Not
-     * asking is what gets them it, rather than asking and then refusing the
-     * answer.
-     */
-    @Test
-    fun `no atmos hint is sent when the setting is off`() = runBlocking {
-        AppSettings.dolbyAtmos.value = false
+    fun `no atmos hint is sent on search or stream`() = runBlocking {
         route("/manifest.json", manifest())
+        route("/search", json("""{"tracks":[]}"""))
         route("/stream/t1", json("""{"url":"https://cdn/a.flac","codec":"flac"}"""))
 
-        AddonSource(config()).stream("t1", StreamRequest.Lossless)
+        val source = AddonSource(config())
+        source.search("x", limit = 5)
+        source.stream("t1", StreamRequest.Lossless)
 
+        assertNull(requestFor("/search").queryParameter("atmos"))
         assertNull(requestFor("/stream/t1").queryParameter("atmos"))
     }
 
-    /** A device with no E-AC-3 decoder would only have to refuse what it asked for. */
+    /** With no hint, an addon that holds an immersive mix answers with its stereo ladder. */
     @Test
-    fun `no atmos hint is sent when the device cannot decode it`() = runBlocking {
-        DeviceCodecs.forced = false
-        route("/manifest.json", manifest())
-        route("/stream/t1", json("""{"url":"https://cdn/a.flac","codec":"flac"}"""))
-
-        AddonSource(config()).stream("t1", StreamRequest.Lossless)
-
-        assertNull(requestFor("/stream/t1").queryParameter("atmos"))
-    }
-
-    /**
-     * An addon that declared its own `atmos` setting has already said what it
-     * wants. Its default stands; the hint is only ever filling a gap.
-     */
-    @Test
-    fun `a declared atmos default is not overridden by the hint`() = runBlocking {
-        route(
-            "/manifest.json",
-            json(
-                """
-                {"id":"a","name":"A","resources":["search","stream","settings"],
-                 "settings":[{"key":"atmos","type":"select","default":"only",
-                              "options":[{"value":"only"},{"value":"auto"},{"value":"off"}]}]}
-                """.trimIndent(),
-            ),
-        )
-        route("/stream/t1", json("""{"url":"https://cdn/a.flac","codec":"flac"}"""))
-
-        AddonSource(config()).stream("t1", StreamRequest.Lossless)
-
-        assertEquals("only", requestFor("/stream/t1").queryParameter("atmos"))
-    }
-
-    /**
-     * The whole path, against the payload a real Atmos-capable addon sends —
-     * the hint goes out, the DASH answer comes back, and every field that
-     * identifies it as immersive is one this app reads.
-     *
-     * Note what is *not* in `AUDIO_CODECS`: the underscore spelling
-     * `eac3_joc`. Adding it there would have `formatOf` return it verbatim,
-     * which then misses the hyphenated `DOLBY_ATMOS_CODECS` and silently
-     * breaks [StreamFormat.isDolbyAtmos]. The free-text fallback is the
-     * correct path, and this is what locks it.
-     */
-    @Test
-    fun `asking for atmos gets an immersive answer the player is told how to open`() = runBlocking {
-        val url = "https://cdn.example.com/dash/tidal-atmos"
-        route("/manifest.json", manifest())
-        server.dispatcher = atmosDispatcher(url)
-
-        val stream = AddonSource(config()).stream("t1", StreamRequest.Lossless)!!
-
-        assertEquals(url, stream.url)
-        assertEquals("eac3-joc", stream.format.codec)
-        assertTrue(stream.format.isDolbyAtmos)
-        assertEquals("Dolby Atmos", stream.format.summary)
-        // An immersive mix is E-AC-3 with joint object coding. It is not a
-        // bit-exact copy of anything, and ranking it as one would have it beat
-        // the FLAC it is not.
-        assertEquals(false, stream.format.isLossless)
-        assertEquals("application/dash+xml", StreamContainer.manifestMimeOf(url))
-    }
-
-    /**
-     * The same addon, the same track, with the setting off: no hint, so the
-     * server takes its stereo branch and the listener gets the bit-exact copy
-     * they asked for. No silent skip, no fall through to YouTube.
-     */
-    @Test
-    fun `without the hint the same addon answers with the stereo ladder`() = runBlocking {
-        AppSettings.dolbyAtmos.value = false
+    fun `an addon that holds an immersive mix answers with the stereo ladder`() = runBlocking {
         route("/manifest.json", manifest())
         server.dispatcher = atmosDispatcher("https://cdn.example.com/dash/tidal-atmos")
 
@@ -508,17 +403,12 @@ class AddonSourceTest {
 
     /**
      * The two rows a real Tidal-backed addon returns for one song, verbatim
-     * (September 2026). They are the same recording — same 362s runtime — and
-     * the immersive one is a *different track id*, filed under `LOW`.
-     *
-     * Read on `audioQuality` alone the Atmos row is the worst thing in the
-     * list and sorts last, so the lossless stereo row is opened first, answers
-     * with a perfectly good FLAC, and the immersive mix is never requested.
-     * That is not something an `?atmos=` hint can fix: the mix is not a
-     * rendition of the row being asked about.
+     * (September 2026): a stereo lossless row and an immersive row with its
+     * own track id. Brano plays the normal stereo version, so the immersive
+     * row is dropped from the results and never offered as a pick.
      */
     @Test
-    fun `a Tidal immersive row is tagged as Atmos and not as its LOW bitrate label`() = runBlocking {
+    fun `a Tidal immersive row is dropped and the stereo row stays`() = runBlocking {
         route("/manifest.json", manifest())
         route(
             "/search",
@@ -538,16 +428,13 @@ class AddonSourceTest {
 
         val songs = AddonSource(config()).search("gehra hua", limit = 10)
 
-        assertEquals(2, songs.size)
+        assertEquals(1, songs.size)
         assertEquals("LOSSLESS", songs[0].sourceQuality)
-        // Not "LOW", which is what the row literally says and what would sort
-        // it below every stereo copy of the same recording.
-        assertEquals("DOLBY", songs[1].sourceQuality)
     }
 
-    /** `audioModes` alone carries it when no addon sets the explicit flag. */
+    /** `audioModes` alone marks an immersive row, and it is dropped too. */
     @Test
-    fun `an immersive row is recognised from audioModes with no atmos flag`() = runBlocking {
+    fun `an immersive row is dropped from audioModes with no atmos flag`() = runBlocking {
         route("/manifest.json", manifest())
         route(
             "/search",
@@ -557,7 +444,7 @@ class AddonSourceTest {
             ),
         )
 
-        assertEquals("DOLBY", AddonSource(config()).search("s", limit = 5)[0].sourceQuality)
+        assertTrue(AddonSource(config()).search("s", limit = 5).isEmpty())
     }
 
     /** A plain stereo row is untouched by any of this. */
@@ -599,44 +486,29 @@ class AddonSourceTest {
         assertTrue(songs[0].sourceHiRes)
         assertEquals("LOSSLESS", songs[1].sourceQuality)
         assertFalse(songs[1].sourceHiRes)
-        // An immersive row is badged Dolby Atmos, never also Hi-Res.
-        assertEquals("DOLBY", songs[2].sourceQuality)
-        assertFalse(songs[2].sourceHiRes)
+        // The immersive row is dropped, never offered as a stereo pick.
+        assertEquals(2, songs.size)
     }
 
     /**
-     * The stereo row picked from the Addons search, on an addon that answers
-     * `?atmos=auto` with the immersive mix: asked the ordinary way, the
-     * Lossless row tapped played as Dolby Atmos. Asked as a picked stereo row,
-     * no hint goes out and the FLAC comes back.
+     * The row picked from the Addons search, on an addon that would answer a
+     * hint with the immersive mix: no hint goes out and the FLAC comes back.
      */
     @Test
-    fun `a picked stereo row is asked for without the atmos hint and plays stereo`() = runBlocking {
+    fun `a picked row is asked for without the atmos hint and plays stereo`() = runBlocking {
         server.dispatcher = atmosDispatcher("https://cdn.example.com/dash/tidal-atmos")
         route("/manifest.json", manifest())
 
-        val picked = AddonSource(config()).stream("t1", StreamRequest.Lossless, stereoOnly = true)!!
+        val picked = AddonSource(config()).stream("t1", StreamRequest.Lossless)!!
 
         assertNull(requestFor("/stream/t1").queryParameter("atmos"))
         assertFalse(picked.format.isDolbyAtmos)
         assertEquals("flac", picked.format.codec)
     }
 
-    /** The ordinary path — matching, upgrades — still offers the addon Atmos. */
+    /** A declared `atmos` setting is pinned to its own "off" value on every stream request. */
     @Test
-    fun `an unpicked stream still carries the atmos hint`() = runBlocking {
-        server.dispatcher = atmosDispatcher("https://cdn.example.com/dash/tidal-atmos")
-        route("/manifest.json", manifest())
-
-        val stream = AddonSource(config()).stream("t1", StreamRequest.Lossless)!!
-
-        assertEquals("auto", requestFor("/stream/t1").queryParameter("atmos"))
-        assertTrue(stream.format.isDolbyAtmos)
-    }
-
-    /** A declared `atmos` setting is turned to its own "off" for a picked stereo row. */
-    @Test
-    fun `a picked stereo row sends the declared atmos setting's off value`() = runBlocking {
+    fun `a declared atmos setting is sent as its off value`() = runBlocking {
         route(
             "/manifest.json",
             json(
@@ -649,7 +521,7 @@ class AddonSourceTest {
         )
         route("/stream/t1", json("""{"url":"https://cdn/a.flac","codec":"flac"}"""))
 
-        AddonSource(config()).stream("t1", StreamRequest.Lossless, stereoOnly = true)
+        AddonSource(config()).stream("t1", StreamRequest.Lossless)
 
         assertEquals("off", requestFor("/stream/t1").queryParameter("atmos"))
     }
@@ -894,26 +766,15 @@ class AddonSourceTest {
 
     /**
      * An immersive rendition is routinely the only one an addon will give for a
-     * track, so a device that cannot decode it has to refuse here — there is no
-     * lower-ranked sibling for the resolver to fall to.
+     * track. Brano always plays stereo, so Atmos is refused and the resolver
+     * moves to a source that serves it.
      */
     @Test
-    fun `an Atmos rendition is refused on a device that cannot decode it`() = runBlocking {
-        DeviceCodecs.forced = false
+    fun `an Atmos rendition is always refused`() = runBlocking {
         route("/manifest.json", manifest())
         route("/stream/t1", json("""{"url":"https://cdn/a.mp4","codec":"eac3_joc","quality":"Dolby Atmos"}"""))
 
         assertNull(AddonSource(config()).stream("t1", StreamRequest.Lossless))
-    }
-
-    @Test
-    fun `an Atmos rendition plays on a device that can decode it`() = runBlocking {
-        route("/manifest.json", manifest())
-        route("/stream/t1", json("""{"url":"https://cdn/a.mp4","codec":"eac3-joc","quality":"Dolby Atmos"}"""))
-
-        val stream = AddonSource(config()).stream("t1", StreamRequest.Lossless)
-        assertNotNull(stream)
-        assertTrue(stream!!.format.isDolbyAtmos)
     }
 
     // ── Against what a real addon actually sends ──────────────────────────

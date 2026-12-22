@@ -15,8 +15,6 @@ import kotlinx.coroutines.CompletableDeferred
 abstract class AndroidSourcesBehaviour : SourcesHost {
     override val appVersion: String get() = BuildConfig.VERSION_NAME
 
-    override val playsDolbyAtmos: Boolean get() = DeviceCodecs.atmosPlayable
-
     override fun supports(kind: SourceKind) = true
 
     override fun build(config: SourceConfig): MusicSource? = when (config.kind) {

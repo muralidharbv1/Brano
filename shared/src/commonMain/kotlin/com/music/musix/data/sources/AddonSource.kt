@@ -2,7 +2,6 @@ package com.music.musix.data.sources
 
 import com.music.musix.data.TrackLog
 import com.music.musix.data.model.Song
-import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.sources.addon.AddonClient
 import com.music.musix.data.sources.addon.AddonException
 import com.music.musix.data.sources.addon.AddonManifest
@@ -206,7 +205,7 @@ class AddonSource(
                 return@withContext emptyList()
             }
             tracks.asSequence()
-                .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+                .filter { it.id.isNotBlank() && it.title.isNotBlank() && !it.isDolbyAtmos }
                 .take(limit)
                 .map { track ->
                     remember(track)
@@ -219,18 +218,8 @@ class AddonSource(
                         durationText = track.durationSec?.let {
                             "${it / 60}:${(it % 60).toString().padStart(2, '0')}"
                         },
-                        // Atmos is read before the tier label and not from it.
-                        // Tidal publishes its immersive rows as
-                        // `audioQuality: LOW`, so a row scored on that label
-                        // alone sorts the one mix the listener turned Atmos on
-                        // for *below* every stereo row — see
-                        // [AddonTrack.isDolbyAtmos].
-                        sourceQuality = if (track.isDolbyAtmos) {
-                            SourceTiers.DOLBY
-                        } else {
-                            SourceTiers.qualityTier("${track.audioQuality} ${track.format}")
-                        },
-                        sourceHiRes = !track.isDolbyAtmos && track.isHiRes,
+                        sourceQuality = SourceTiers.qualityTier("${track.audioQuality} ${track.format}"),
+                        sourceHiRes = track.isHiRes,
                     )
                 }
                 .toList()
@@ -239,22 +228,10 @@ class AddonSource(
     // ── Stream ────────────────────────────────────────────────────────────
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
-        stream(trackId, request, stereoOnly = false)
-
-    /**
-     * As [stream], for a row the listener picked from the Addons search.
-     *
-     * [stereoOnly] is that row being the stereo mix, and it withholds the
-     * `?atmos=auto` every other request carries — see [AddonClient.stream].
-     * Only the pinned play of a row asks for this; matching a YouTube track
-     * to an addon and the upgrade passes still welcome whichever mix the
-     * addon thinks best.
-     */
-    suspend fun stream(trackId: String, request: StreamRequest, stereoOnly: Boolean): SourceStream? =
         withContext(ioDispatcher) {
             if (!admitted("a stream")) return@withContext null
             val tier = request.tier
-            val result = client.stream(trackId, tier, stereoOnly)
+            val result = client.stream(trackId, tier)
             val answer = result.getOrNull()
 
             if (answer == null) {
@@ -283,15 +260,7 @@ class AddonSource(
                 return@withContext fromRow(trackId, tier)
             }
 
-            openable(url, answer, trackId, tier).also { stream ->
-                if (stereoOnly && stream?.format?.isDolbyAtmos == true) {
-                    TrackLog.w(
-                        TAG,
-                        "${config.displayName}: asked for the stereo mix of $trackId with no Atmos hint " +
-                            "and was sent Atmos anyway",
-                    )
-                }
-            }
+            openable(url, answer, trackId, tier)
         }
 
     /**
@@ -344,16 +313,10 @@ class AddonSource(
         }
 
         val format = formatOf(answer, url, tier)
-        val playsAtmos = SourceRegistry.host.playsDolbyAtmos
-        if (SourceTiers.unplayable(format, atmosAllowed = playsAtmos && AppSettings.dolbyAtmos.value)) {
-            val why = if (playsAtmos) {
-                "which is switched off in Settings"
-            } else {
-                "which this device has no decoder for"
-            }
+        if (SourceTiers.unplayable(format)) {
             TrackLog.w(
                 TAG,
-                "${config.displayName}: answered a $tier request with ${format.summary}, $why — passing",
+                "${config.displayName}: answered a $tier request with ${format.summary}, which Brano does not play — passing",
             )
             return null
         }

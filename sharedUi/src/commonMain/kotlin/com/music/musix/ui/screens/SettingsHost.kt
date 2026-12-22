@@ -38,8 +38,6 @@ class LocalMusicFolder(val label: String?, val pick: () -> Unit)
  */
 interface SettingsHost {
     /** Whether the mini player can show a music video, which offers its setting. */
-    /** null hides the Dolby Atmos row; otherwise whether this device can decode it. */
-    val playsDolbyAtmos: Boolean? get() = null
     /** null hides the output-precision and USB DAC rows. */
     val audioOutput: StateFlow<AudioOutputInfo?> get() = NO_OUTPUT
     /** false shows the "equaliser can't touch a bitstream" notice. */
@@ -72,9 +70,6 @@ interface SettingsHost {
     val hasQualityOptions: Boolean get() = hasEngineOptions
     /** false hides the Liquid Glass switch: it gates Android's own nav bar, which iOS replaces with the always-glass GlassNavBar. */
     val hasLiquidGlassOption: Boolean get() = true
-    val appIconRow: (@Composable () -> Unit)? get() = null
-    /** Android only: the lock-screen player's switch and the permissions it needs. */
-    val lockScreenRow: (@Composable () -> Unit)? get() = null
 
     /** Open a web link in the browser. Null hides the GitHub / Developer rows. */
     val openUrl: ((String) -> Unit)? get() = null

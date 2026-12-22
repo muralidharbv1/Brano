@@ -6,13 +6,6 @@
     <string name="download_notification_title">正在下载</string>
     <string name="download_notification_starting">正在开始</string>
     <string name="download_notification_queued">%1$s · 还有%2$d首排队中</string>
-    <string name="upload_channel_name">上传</string>
-    <string name="upload_channel_description">正在发送到你的 WebDAV 服务器的歌曲</string>
-    <string name="upload_notification_title">正在上传</string>
-    <string name="upload_notification_queued">%1$s · 还有 %2$d 首在排队</string>
-    <plurals name="uploading_song_count">
-        <item quantity="other">正在上传 %1$d 首歌曲</item>
-    </plurals>
     <string name="cancel">取消</string>
     <string name="save">保存</string>
     <string name="close">关闭</string>
@@ -94,8 +87,6 @@
     <string name="song_cache_cleared">歌曲缓存已清除</string>
     <string name="image_cache_cleared">图片缓存已清除</string>
     <string name="no_equalizer">此设备没有系统均衡器</string>
-    <string name="no_dolby_atmos">此设备没有杜比全景声面板</string>
-    <string name="dolby_atmos_open_failed">无法打开杜比全景声设置</string>
     <string name="update_available">有可用更新：v%1$s</string>
     <string name="software_update">软件更新</string>
     <string name="update_available_body">MusiX %1$s 现已可供下载。</string>
@@ -140,7 +131,6 @@
     <string name="download_wifi_only">仅通过 Wi-Fi 下载</string>
     <string name="spatial_audio">空间音频</string>
     <string name="spatial_audio_subtitle">拓宽立体声音轨，带来更沉浸的体验</string>
-    <string name="spatial_audio_atmos_subtitle">此曲目已暂停 — Dolby Atmos 本身就是空间音频</string>
     <string name="animated_cover_cellular">在移动数据下播放动态封面</string>
     <string name="work_out_genres">推算流派</string>
     <string name="choose_file">选择文件</string>
@@ -212,8 +202,6 @@
     <string name="stop_music_on_close_subtitle">从最近任务中划走应用时停止播放</string>
     <string name="hide_volume_bar">隐藏音量条</string>
     <string name="hide_volume_bar_subtitle">从主播放器中移除音量滑块</string>
-    <string name="hide_status_bar_in_player">在播放器中隐藏状态栏</string>
-    <string name="hide_status_bar_in_player_subtitle">主播放器打开时隐藏时钟、电量和通知图标</string>
     <string name="hide_song_status">隐藏歌曲状态</string>
     <string name="hide_song_status_subtitle">隐藏主播放器中的“播放自”或“播放者”文字</string>
     <string name="off">关闭</string>
@@ -445,33 +433,6 @@
     <string name="use_all_audio_folders_subtitle">取消文件夹限制，扫描整个设备上的音乐</string>
     <string name="album">专辑</string>
     <string name="artist">艺人</string>
-    <string name="webdav">WebDAV</string>
-    <string name="webdav_subtitle">你服务器上的音乐</string>
-    <string name="webdav_not_configured">请在“来源”中连接服务器</string>
-    <string name="webdav_empty">WebDAV 服务器上没有找到音频文件。请在设置中检查 URL。</string>
-    <string name="webdav_description">将 MusiX 指向一个 WebDAV 音乐文件夹 — 你的 Nextcloud 音乐目录或任何支持 WebDAV 的服务器。</string>
-    <string name="webdav_server_url">服务器 URL</string>
-    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
-    <string name="webdav_disconnect">断开连接</string>
-    <string name="webdav_test_failed">无法连接：%1$s</string>
-    <string name="upload_to_webdav">上传到 WebDAV</string>
-    <string name="webdav_conflict_title">“%1$s”已在服务器上</string>
-    <string name="webdav_conflict_message">要覆盖，还是保留两份？</string>
-    <string name="webdav_overwrite">覆盖</string>
-    <string name="webdav_keep_both">保留两份</string>
-    <string name="webdav_skip">跳过</string>
-    <string name="webdav_apply_to_all">全部应用</string>
-    <string name="webdav_upload_summary">已上传 %1$d · 已跳过 %2$d · 失败 %3$d</string>
-    <string name="smb">SMB</string>
-    <string name="smb_subtitle">共享文件夹中的音乐</string>
-    <string name="smb_not_configured">请在“来源”中连接共享</string>
-    <string name="smb_empty">SMB 共享中没有找到音频文件。请在“来源”中检查服务器。</string>
-    <string name="smb_description">将 MusiX 指向一个共享音乐文件夹 — 支持 SMB 的 NAS 或 Windows 共享。</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
-    <string name="smb_share_hint">共享名称，例如 Music</string>
-    <string name="smb_folder_hint">文件夹（可选）</string>
-    <string name="smb_disconnect">断开连接</string>
-    <string name="smb_test_failed">无法连接：%1$s</string>
     <string name="playlist">播放列表</string>
     <string name="open">打开</string>
     <string name="open_playlist">打开播放列表</string>
@@ -583,11 +544,8 @@
 
     <string name="default_youtube_profile">YouTube Music 默认个人资料</string>
 
-    <string name="dolby_atmos">杜比全景声 (Dolby Atmos)</string>
 
-    <string name="dolby_atmos_subtitle">如果歌曲有更沉浸的环绕声版本，则优先播放。</string>
 
-    <string name="dolby_atmos_unavailable">此设备不支持杜比全景声，歌曲将以普通版本播放</string>
 
     <string name="export_compatible_downloads">导出兼容的下载</string>
 
@@ -987,9 +945,6 @@
 
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
-    <string name="app_icon">应用图标</string>
-    <string name="app_icon_default">默认</string>
-    <string name="app_icon_game_booster_note">只有使用默认图标时，Samsung Game Booster 才会在弹出式应用中列出 MusiX。</string>
     <string name="show_queue_history">显示队列历史</string>
     <string name="show_queue_history_subtitle">在队列中“正在播放”上方显示最多 25 首已播放的歌曲</string>
     <string name="not_enough_this_week">本周再多播放几首歌曲即可解锁你的 Replay。</string>
@@ -1052,34 +1007,9 @@
     <string name="lossless_verified_until">已验证 · 有效期至 %1$s</string>
     <string name="lyrics_share_video_silent">无法获取歌曲音频，因此此视频没有声音。</string>
     <string name="choose_in_youtube_music">在 YouTube Music 中选择</string>
-    <string name="lock_screen_player">锁屏播放器</string>
-    <string name="lock_screen_player_subtitle">播放音乐时在锁屏上显示封面、同步歌词和控制按钮</string>
-    <string name="lock_screen_player_needs_setup">请授予设置中的权限以开启。点按进行设置</string>
-    <string name="lock_screen_previous">上一首</string>
-    <string name="lock_screen_play_pause">播放或暂停</string>
-    <string name="lock_screen_next">下一首</string>
-    <string name="lock_screen_like">喜欢</string>
-    <string name="lock_screen_unlock">解锁</string>
-    <string name="lock_screen_setup">锁屏设置</string>
-    <string name="lock_screen_setup_subtitle">授予以下全部权限以开启锁屏播放器</string>
-    <string name="lock_screen_setup_overlay">显示在其他应用上层</string>
-    <string name="lock_screen_setup_overlay_subtitle">允许播放器在锁屏上层打开</string>
-    <string name="lock_screen_setup_battery">电池：无限制</string>
-    <string name="lock_screen_setup_battery_subtitle">防止系统在播放时关闭播放器</string>
-    <string name="lock_screen_setup_manufacturer">厂商权限</string>
-    <string name="lock_screen_setup_manufacturer_subtitle">在小米、vivo 等手机上，还需允许“锁屏显示”、“后台弹出界面”和“自启动”</string>
-    <string name="lock_screen_setup_grant">授予</string>
-    <string name="lock_screen_setup_open">打开设置</string>
-    <string name="lock_screen_options">选项</string>
-    <string name="lock_screen_lyrics_interactive">可交互歌词</string>
-    <string name="lock_screen_lyrics_interactive_subtitle">滚动歌词，点按某一行即可跳转</string>
-    <string name="lock_screen_progress">进度条</string>
-    <string name="lock_screen_progress_subtitle">显示带有已播放时间和总时长的进度条</string>
     <string name="remove_from_history">从历史记录中移除</string>
     <string name="history_removed">已从历史记录中移除</string>
     <string name="history_remove_failed">无法从历史记录中移除</string>
-    <string name="lock_screen_art_transition">封面过渡</string>
-    <string name="lock_screen_art_transition_subtitle">Automix 混音时，封面会渐变为下一首歌的封面。</string>
     <string name="all_cache_cleared">已清除全部缓存</string>
     <string name="lossless_expiring_title">%1$s 会话即将到期</string>
     <string name="lossless_expiring_body">%1$d 分钟后到期。轻点以续期。</string>
