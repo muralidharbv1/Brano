@@ -153,7 +153,6 @@ import com.music.musix.data.settings.OutputPcmMode
 import com.music.musix.data.settings.AutomixPerformanceMode
 import com.music.musix.data.settings.AudioQuality
 import com.music.musix.data.settings.DownloadQuality
-import com.music.musix.data.settings.ThemeMode
 import com.music.musix.data.settings.HomeDialSource
 import com.music.musix.data.settings.HomeDialTileStyle
 import com.music.musix.ui.player.appLanguageTag
@@ -210,7 +209,6 @@ fun SettingsScreen(
     val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
-    val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
     val homeSpeedDial by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
     val showArtistsAndSubscriptionsInLibrary by AppSettings.showArtistsAndSubscriptionsInLibrary.collectAsStateWithLifecycle()
@@ -762,16 +760,6 @@ fun SettingsScreen(
         }
 
         SearchableSettingsGroup(search, SettingsCategory.APPEARANCE, header = stringResource(Res.string.appearance)) {
-            val themeTitle = stringResource(Res.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
-                SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
-                SegmentedControl(
-                    options = ThemeMode.entries.map { it.localizedLabel() },
-                    selectedIndex = ThemeMode.entries.indexOf(theme),
-                    onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
             val systemFontTitle = stringResource(Res.string.system_font)
             row(systemFontTitle, "font", "typeface", "text") {
                 SettingsRow(
@@ -1447,15 +1435,6 @@ private fun DownloadQuality.localizedLabel(): String = stringResource(
         DownloadQuality.STANDARD -> Res.string.standard
         DownloadQuality.HIGH -> Res.string.high
         DownloadQuality.LOSSLESS -> Res.string.lossless
-    },
-)
-
-@Composable
-private fun ThemeMode.localizedLabel(): String = stringResource(
-    when (this) {
-        ThemeMode.SYSTEM -> Res.string.system
-        ThemeMode.LIGHT -> Res.string.light
-        ThemeMode.DARK -> Res.string.dark
     },
 )
 

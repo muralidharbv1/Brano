@@ -151,7 +151,7 @@ fun <T : Any> HeldContextMenu(
     // cover bounds only set where the pop starts its travel from.
     val popCoverDp = 216.dp
     val naturalCoverPx = with(LocalDensity.current) { popCoverDp.roundToPx() }.coerceAtLeast(1)
-    val coverOnly = hasCover || naturalCoverPx <= heldItem.bounds.height
+    val coverOnly = heldItem.coverUrl != null
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val plate = if (dark) Color(0xFF0A0A0A) else Color.White
     val plateColor = if (coverOnly) Color.Transparent else plate

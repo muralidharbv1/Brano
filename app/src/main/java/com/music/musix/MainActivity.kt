@@ -365,15 +365,10 @@ class MainActivity : AppCompatActivity() {
             )
         }
         setContent {
-            val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val systemFont by AppSettings.systemFont.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
             val composeView = LocalView.current
-            val darkTheme = when (theme) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val darkTheme = true
             MusiXTheme(darkTheme = darkTheme, systemFont = systemFont) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for MusiX, is a page that

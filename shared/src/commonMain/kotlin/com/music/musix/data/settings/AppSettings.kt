@@ -762,6 +762,7 @@ object AppSettings {
             .remove("smb_share")
             .remove("smb_base_path")
             .remove("smb_username")
+            .remove(KEY_THEME)
             .apply()
         readAll()
     }
@@ -833,9 +834,7 @@ object AppSettings {
         reverbEnabled.value = prefs.getBoolean(KEY_REVERB_ENABLED, false)
         reverb.value = ReverbSettings.decode(prefs.getString(KEY_REVERB, null))
         playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
-        themeMode.value = runCatching {
-            ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
-        }.getOrDefault(ThemeMode.DARK)
+        themeMode.value = ThemeMode.DARK
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, REPEAT_MODE_OFF)
