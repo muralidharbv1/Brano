@@ -38,6 +38,15 @@ data class StreamFormat(
     val isLossless: Boolean?
         get() = codec?.let { it in LOSSLESS_CODECS }
 
+    /** True when a lossless stream exceeds CD quality (>16-bit or >48 kHz). */
+    val isHiRes: Boolean
+        get() = isLossless == true && ((bitDepth ?: 0) > 16 || (sampleRateHz ?: 0) > 48_000)
+
+    /** Comparable resolution score for lossless streams; 0 when lossy or unknown. */
+    val losslessScore: Long
+        get() = if (isLossless != true) 0L else
+            (bitDepth?.toLong() ?: 16L) * 1_000_000L + (sampleRateHz?.toLong() ?: 44_100L)
+
     /** Dolby Atmos carried in E-AC-3 JOC. This is immersive, but not lossless. */
     val isDolbyAtmos: Boolean
         get() = codec in DOLBY_ATMOS_CODECS

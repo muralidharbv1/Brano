@@ -1406,13 +1406,13 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
                 if (late != null && sourceMediaId != null) {
-                    val lossy = resolved?.takeIf { it.format.isLossless != true }
-                    val handed = lossy != null && QualityUpgrade.settledForLess(
+                    val upgradable = resolved?.takeIf { it.format.isLossless != true || !it.format.isHiRes }
+                    val handed = upgradable != null && QualityUpgrade.settledForLess(
                         mediaId = sourceMediaId,
                         target = SourceResolver.targetIn(dataSpec.uri),
                         inFlight = late,
-                        playing = lossy.format,
-                        servedBy = lossy.sourceConfigId,
+                        playing = upgradable.format,
+                        servedBy = upgradable.sourceConfigId,
                     )
                     if (!handed) late.cancel()
                 }
@@ -5283,6 +5283,20 @@ class PlaybackService : MediaLibraryService() {
             // Everything that was asked for, ahead of the fallback: the
             // ordinary good case, and the one with no seam in it.
             if (!quick.belowRequest) {
+                if (quick.format.isLossless == true && !quick.format.isHiRes) {
+                    val handed = QualityUpgrade.settledForLess(
+                        mediaId = videoId,
+                        target = target,
+                        inFlight = late,
+                        playing = quick.format,
+                        servedBy = quick.sourceConfigId,
+                    )
+                    if (!handed) {
+                        late.cancel()
+                        NerdStats.onLosslessRaceEnd(videoId)
+                    }
+                    return Resolved.Module(quick)
+                }
                 late.cancel()
                 NerdStats.onLosslessRaceEnd(videoId)
                 return Resolved.Module(quick)

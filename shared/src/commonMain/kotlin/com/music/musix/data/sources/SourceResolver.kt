@@ -896,7 +896,10 @@ object SourceResolver {
      * in the audio for nothing. 160 to 320 clears it; 128 to 192 does not.
      */
     fun worthSwapping(candidate: StreamFormat, playing: StreamFormat?): Boolean {
-        if (candidate.isLossless == true) return true
+        if (candidate.isLossless == true) {
+            if (playing?.isLossless != true) return true
+            return candidate.isHiRes && candidate.losslessScore > playing.losslessScore
+        }
         val gain = (candidate.kbps ?: return false) - (playing?.kbps ?: return false)
         return gain >= UPGRADE_MIN_GAIN_KBPS
     }
@@ -1057,17 +1060,28 @@ object SourceResolver {
                 // stop waiting on stragglers (first-come, first-served).
                 if (best != null && (!waitForAll || best.second.format.isLossless == true)) break
             }
-            // Sound starts on the settle-for (JioSaavn's 320 while lossless was
-            // asked for) without waiting, but the sources still searching are
-            // not thrown away: cancelling them is what left the FLAC to the
-            // much slower second look in [upgradeFor]. They carry on, and the
-            // first lossless answer completes [late] for the caller to swap in.
-            if (late != null && best?.second?.belowRequest == true && running.isNotEmpty()) {
-                handedOff = true
-                late.invokeOnCompletion { searches.cancel() }
-                // runCatching: [late] must complete whatever happens, or a caller
-                // awaiting it would wait forever.
-                scope.launch { late.complete(runCatching { firstLossless(running, accept) }.getOrNull()) }
+            // Sound starts immediately on the first usable answer without waiting:
+            // - If lossy won while lossless was asked for, remaining sources keep
+            //   searching for the first lossless stream.
+            // - If standard (non-Hi-Res) lossless won, remaining sources keep
+            //   searching silently for a strictly better Hi-Res stream.
+            val base = best
+            if (late != null && base != null && running.isNotEmpty()) {
+                val wantLossless = base.second.belowRequest
+                val wantHiRes = base.second.format.isLossless == true && !base.second.format.isHiRes
+                if (wantLossless || wantHiRes) {
+                    handedOff = true
+                    late.invokeOnCompletion { searches.cancel() }
+                    // runCatching: [late] must complete whatever happens, or a caller
+                    // awaiting it would wait forever.
+                    scope.launch {
+                        val better = runCatching {
+                            if (wantLossless) firstLossless(running, accept)
+                            else firstHiRes(running, base.second.format, accept)
+                        }.getOrNull()
+                        late.complete(better)
+                    }
+                }
             }
         } finally {
             if (!handedOff) {
@@ -1094,6 +1108,25 @@ object SourceResolver {
             if (stream == null || !accept(source, stream)) continue
             if (stream.format.isLossless == true) {
                 TrackLog.d(TAG, "late lossless: ${source.displayName} at ${stream.format.summary}")
+                return stream
+            }
+        }
+        return null
+    }
+
+    /** The first of [running] to beat [current] with a genuine Hi-Res lossless stream, or null. */
+    private suspend fun firstHiRes(
+        running: MutableList<Deferred<Pair<MusicSource, SourceStream?>>>,
+        current: StreamFormat,
+        accept: suspend (MusicSource, SourceStream) -> Boolean,
+    ): SourceStream? {
+        while (running.isNotEmpty()) {
+            val done = select { running.forEach { candidate -> candidate.onAwait { candidate } } }
+            running -= done
+            val (source, stream) = done.await()
+            if (stream == null || !accept(source, stream)) continue
+            if (stream.format.isHiRes && isBetter(stream.format, current)) {
+                TrackLog.d(TAG, "late hi-res: ${source.displayName} at ${stream.format.summary}")
                 return stream
             }
         }
@@ -1313,6 +1346,10 @@ object SourceResolver {
     fun isBetter(candidate: StreamFormat, current: StreamFormat?): Boolean {
         if (current == null) return true
         if (candidate.isLossless != current.isLossless) return candidate.isLossless == true
+        if (candidate.isLossless == true) {
+            val scoreDiff = candidate.losslessScore - current.losslessScore
+            if (scoreDiff != 0L) return scoreDiff > 0L
+        }
         return (candidate.kbps ?: 0) > (current.kbps ?: 0)
     }
 

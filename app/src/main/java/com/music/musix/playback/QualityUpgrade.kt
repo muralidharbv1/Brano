@@ -221,7 +221,11 @@ object QualityUpgrade {
             return false
         }
         pending[mediaId] = Pending(target, inFlight, playing, servedBy, lossless)
-        NerdStats.onLosslessRaceStart(mediaId)
+        if (playing?.isLossless == true) {
+            NerdStats.onLosslessRaceEnd(mediaId)
+        } else {
+            NerdStats.onLosslessRaceStart(mediaId)
+        }
         TrackLog.d(
             TAG,
             if (inFlight != null) {
@@ -504,6 +508,12 @@ object QualityUpgrade {
                     answered = true
                     return late
                 }
+            }
+            // Already playing lossless: only consume the already-running background
+            // Hi-Res check above instead of launching a redundant full search.
+            if (waiting.playing?.isLossless == true) {
+                answered = true
+                return null
             }
             // It finished with nothing better, so the question gets asked
             // again from scratch — this time waiting on every module, which is
