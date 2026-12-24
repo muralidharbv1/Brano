@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -54,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -72,6 +74,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import com.music.musix.R
 import com.music.musix.data.model.Account
+import com.music.musix.data.model.artworkAt
 import com.music.musix.data.settings.AppSettings
 import kotlin.math.roundToInt
 
@@ -326,9 +329,13 @@ private fun ArtworkPageActions(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val singleAction = remember { mutableStateOf(true) }
     Row(
         modifier = modifier
-            .then(artworkPageSurface(shape = CircleShape))
+            .then(
+                if (singleAction.value) Modifier.clip(CircleShape)
+                else artworkPageSurface(shape = CircleShape),
+            )
             // Keep the right edge fixed while a new action opens room to its
             // left. The surface itself therefore grows instead of jumping to
             // its new width in a single frame.
@@ -338,11 +345,13 @@ private fun ArtworkPageActions(
                     stiffness = Spring.StiffnessMediumLow,
                 ),
             )
-            // One 48dp profile target with no inset is a true 48x48 circle.
+            // One 44dp profile target with no inset is a true 44x44 circle.
             // Once another action exists, restore the navbar's PILL_INSET at
             // both edges. This is layout padding inside the surface, not an
             // outer margin, so BAR_GUTTER remains unchanged.
-            .artworkActionEdgePadding(),
+            .artworkActionEdgePadding { isSingle ->
+                if (singleAction.value != isSingle) singleAction.value = isSingle
+            },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         content()
@@ -357,9 +366,12 @@ private fun ArtworkPageActions(
  * source of truth. At exactly one icon target the pill stays circular; above
  * that it gains the same inset as the navbar while retaining fully round ends.
  */
-private fun Modifier.artworkActionEdgePadding(): Modifier = layout { measurable, constraints ->
+private fun Modifier.artworkActionEdgePadding(
+    onSingleChanged: (Boolean) -> Unit = {},
+): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minWidth = 0))
     val oneActionWidth = 48.dp.roundToPx()
+    onSingleChanged(placeable.width <= oneActionWidth)
     val extraActionFraction = ((placeable.width - oneActionWidth).toFloat() / oneActionWidth)
         .coerceIn(0f, 1f)
     val edgePadding = (PILL_INSET.roundToPx() * extraActionFraction).roundToInt()
@@ -416,9 +428,11 @@ fun TopBarAccountButton(
     val scope = rememberCoroutineScope()
     // Wrapped in an IconButton so it keeps the 48dp target, the ripple and the
     // spacing every other action in this bar has.
+    val photo = (account?.thumbnailUrl ?: fallbackPhoto)?.artworkAt(512)
     IconButton(
         onClick = onClick,
         modifier = modifier
+            .size(AVATAR_SIZE)
             .graphicsLayer { translationY = translation.value }
             .pointerInput(onSwipeProfile) {
                 if (onSwipeProfile == null) return@pointerInput
@@ -435,31 +449,29 @@ fun TopBarAccountButton(
                 )
             },
     ) {
-        val photo = account?.thumbnailUrl ?: fallbackPhoto
         if (photo != null) {
             AsyncImage(
                 model = photo,
                 contentDescription = stringResource(R.string.switch_account),
                 contentScale = ContentScale.Crop,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .thumbnailBorder(CircleShape),
+                    .clip(CircleShape),
             )
         } else {
             Box(
                 modifier = Modifier
                     .size(AVATAR_SIZE)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .thumbnailBorder(CircleShape),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.Rounded.Person,
                     contentDescription = stringResource(R.string.switch_account),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -553,4 +565,4 @@ private val PUCK_OVERSHOOT = 20.dp
  * Smaller than an icon's 24dp box: a filled circle carries more weight than a
  * glyph does, and at 24 it sat heavier in the bar than the wordmark opposite it.
  */
-private val AVATAR_SIZE = 28.dp
+private val AVATAR_SIZE = 44.dp
