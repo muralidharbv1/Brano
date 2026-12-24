@@ -1227,8 +1227,8 @@ fun SettingsScreen(
             }
         }
 
-        // Must stay last in the page on every screen: MusiX GitHub and its
-        // developer. GitHub opens the MusiX releases page where the APKs live.
+        // Must stay last in the page on every screen: Brano GitHub and its
+        // developer. GitHub opens the Brano releases page where the APKs live.
         host.openUrl?.let { openUrl ->
             SearchableSettingsGroup(search, category = null, header = "Brano") {
                 row("Brano GitHub") {
@@ -1236,7 +1236,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Code,
                         title = "Brano GitHub",
                         subtitle = "APK downloads and releases",
-                        onClick = { openUrl("https://github.com/muralidharbv1/MusiX/releases") },
+                        onClick = { openUrl("https://github.com/muralidharbv1/Brano/releases") },
                     )
                 }
                 row("Brano Developer", divided = true) {

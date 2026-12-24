@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MusiX"
+rootProject.name = "Brano"
 include(":shared")
 include(":sharedUi")
 

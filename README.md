@@ -28,10 +28,6 @@ Get the APK from [Releases](https://github.com/muralidharbv1/Brano/releases).
 
 Turn on "Install unknown apps" for the app you download with.
 
-## Build
-
-Copy `keystore.properties.example` to `keystore.properties` and fill it in to sign your build.
-
 ## License
 
 GPLv3. See [LICENSE](LICENSE).
