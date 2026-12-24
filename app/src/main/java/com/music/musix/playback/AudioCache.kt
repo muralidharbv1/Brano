@@ -1276,63 +1276,6 @@ object AudioCache {
     }
 
     /**
-     * Gets the whole of [videoId] onto disk, a range at a time.
-     *
-     * Progress is measured rather than assumed: a pass that caches nothing
-     * means the entry is held by another writer — the listener has skipped
-     * ahead and the player now owns this track — so there is no point hammering
-     * it. A few spaced retries cover the hand-over, and then it is left alone.
-     */
-    private suspend fun fetchWhole(videoId: String) {
-        repeat(MAX_ATTEMPTS) {
-            // The race this retry loop exists to cover is the *queue's own*:
-            // cancelling [job] tells a blocking network read to stop, but that
-            // takes until its next checkpoint, not instantly — so the walk
-            // that lost the entry to the player can still be a retry or two
-            // into asking for it again by the time [prefetchQueue] has moved
-            // this track's job on to a different one. Re-checking here is
-            // what makes that overlap cost one interrupted read instead of
-            // up to four full ones: once this videoId is no longer the track
-            // [pendingQueue] actually wants read ahead, every further attempt
-            // is spent on a track something else now owns, and asking again
-            // in five seconds would only be wrong for longer.
-            if (pendingQueue.firstOrNull() != videoId) {
-                TrackLog.d(TAG, "$videoId is no longer the read-ahead target; stopping", about = videoId)
-                return
-            }
-            if (cacheWholeOnce(videoId)) return
-            delay(RETRY_DELAY_MS)
-        }
-        TrackLog.d(TAG, "stopped short of caching $videoId in full", about = videoId)
-    }
-
-    /** @return true once every range of [videoId] is on disk. */
-    private suspend fun cacheWholeOnce(videoId: String): Boolean {
-        val total = runCatching { StreamResolver.contentLength(videoId) }.getOrNull()
-            ?: return false
-
-        var position = 0L
-        while (position < total) {
-            // Checked per chunk, not just once per pass: a track long enough
-            // to need several chunks can lose the race partway through one,
-            // and a queue change mid-pass is exactly the "the player has it
-            // now" case the guard in [fetchWhole] exists for.
-            if (pendingQueue.firstOrNull() != videoId) return false
-            val length = minOf(CHUNK_BYTES, total - position)
-            if (cache.getCachedBytes(videoId, position, length) < length) {
-                fetch(videoId, position, length)
-                // Written nowhere means the entry is held elsewhere; the rest
-                // of this pass would be just as wasted. See [fetch] for why
-                // this can be true even though the fetch just above returned
-                // without error.
-                if (cache.getCachedBytes(videoId, position, length) < length) return false
-            }
-            position += length
-        }
-        return true
-    }
-
-    /**
      * Pulls [length] bytes of whatever [uri] names into the cache, under [uri]'s
      * own key rather than the plain videoId.
      *
@@ -1884,36 +1827,6 @@ object AudioCache {
         }
     }
 
-    /**
-     * Pulls [length] bytes of [videoId] from [position] into the cache.
-     * [CacheWriter] fetches only the gaps, so a range already partly on disk —
-     * from a track played earlier, or skipped back to — costs only the rest.
-     */
-    private suspend fun fetch(videoId: String, position: Long, length: Long) =
-        fetch(videoId, Uri.parse("musix://watch?v=$videoId"), position, length)
-
-    /**
-     * [pinKey] forces the write to land under [cacheKey] instead of wherever
-     * [keyFactory] would put it.
-     *
-     * Worth spelling out because the two are not otherwise the same thing:
-     * [cacheKey] is only consulted for the "is this already here" check below,
-     * while the entry actually written is chosen by [keyFactory] from the spec —
-     * and [keyFactory] answers partly from the global substitution setting, not
-     * from what this request resolves to. A caller that knows exactly what it is
-     * fetching, as [requestAnalysisHead] does, is better off saying so than
-     * letting a global decide on its behalf.
-     */
-    private suspend fun fetch(
-        cacheKey: String,
-        uri: Uri,
-        position: Long,
-        length: Long,
-        pinKey: Boolean = false,
-    ) = Unit
-
-    /** The actual network pull behind [fetch], disabled since online audio is never cached. */
-    private suspend fun pull(cacheKey: String, uri: Uri, position: Long, length: Long, pinKey: Boolean) = Unit
 }
 
 /** How many leading bytes [cachedContainerOf] needs to tell the containers apart. */

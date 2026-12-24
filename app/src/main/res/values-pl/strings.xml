@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">Teraz gra</string>
     <string name="download_channel_name">Pobrane</string>
     <string name="download_channel_description">Utwory są zapisywane do folderu Muzyka</string>
@@ -94,10 +94,10 @@
     <string name="no_equalizer">Brak systemowego equalizera na tym urządzeniu</string>
     <string name="update_available">Dostępna aktualizacja: v%1$s</string>
     <string name="software_update">Aktualizacja oprogramowania</string>
-    <string name="update_available_body">MusiX %1$s jest dostępny do pobrania.</string>
-    <string name="update_downloading_body">Pobieranie MusiX %1$s…</string>
-    <string name="update_ready_body">MusiX %1$s jest gotowy do zainstalowania.</string>
-    <string name="update_failed_body">Nie udało się pobrać MusiX %1$s.</string>
+    <string name="update_available_body">Brano %1$s jest dostępny do pobrania.</string>
+    <string name="update_downloading_body">Pobieranie Brano %1$s…</string>
+    <string name="update_ready_body">Brano %1$s jest gotowy do zainstalowania.</string>
+    <string name="update_failed_body">Nie udało się pobrać Brano %1$s.</string>
     <string name="download_now">Pobierz teraz</string>
     <string name="install_now">Zainstaluj teraz</string>
     <string name="later">Później</string>
@@ -124,7 +124,7 @@
     <string name="widget_previous">Poprzedni</string>
     <string name="widget_artwork">Okładka albumu</string>
     <string name="widget_nothing_played">Nic nie zostało odtworzone</string>
-    <string name="widget_open_musix">Otwórz MusiX</string>
+    <string name="widget_open_musix">Otwórz Brano</string>
     <string name="widget_preview_title">Tytuł utworu</string>
     <string name="widget_preview_artist">Artysta</string>
     <string name="widget_pill_label">Teraz odtwarzane 4×1</string>
@@ -145,7 +145,7 @@
     <string name="cancel_all">Anuluj wszystkie</string>
     <string name="language">Język</string>
     <string name="app_language">Język aplikacji</string>
-    <string name="app_language_description">Wybierz język używany przez MusiX.</string>
+    <string name="app_language_description">Wybierz język używany przez Brano.</string>
     <string name="english">Angielski</string>
     <string name="spanish">Hiszpański</string>
     <string name="french">Francuski</string>
@@ -167,7 +167,8 @@
     <string name="audio_quality">Jakość audio</string>
     <string name="playback">Odtwarzanie</string>
     <string name="appearance">Wygląd</string>
-    <string name="storage">Pamięć masowa</string>    <string name="miscellaneous">Różne</string>
+    <string name="storage">Pamięć masowa</string>
+    <string name="miscellaneous">Różne</string>
     <string name="lossless_hq_audio">Lossless / dźwięk HQ</string>
     <string name="on_wifi">Na Wi-Fi</string>
     <string name="on_mobile_data">Na danych komórkowych</string>
@@ -226,10 +227,10 @@
     <string name="beta">Beta</string>
     <string name="refresh_rate">Częstotliwość odświeżania</string>
     <string name="high_performance_before_enabling">Przed włączeniem</string>
-    <string name="high_performance_battery_warning">Najpierw ustaw użycie baterii przez MusiX na Bez ograniczeń. Wyższe częstotliwości odświeżania zużywają więcej baterii, procesora i układu graficznego oraz mogą nagrzewać urządzenie.</string>
+    <string name="high_performance_battery_warning">Najpierw ustaw użycie baterii przez Brano na Bez ograniczeń. Wyższe częstotliwości odświeżania zużywają więcej baterii, procesora i układu graficznego oraz mogą nagrzewać urządzenie.</string>
     <string name="open_battery_settings">Otwórz ustawienia baterii</string>
     <string name="enable_high_performance_title">Włączyć tryb wysokiej wydajności?</string>
-    <string name="enable_high_performance_confirmation">Włącz tylko wtedy, gdy użycie baterii przez MusiX jest ustawione na Bez ograniczeń. Android nadal może ograniczyć częstotliwość odświeżania, gdy urządzenie jest gorące lub ma mało energii.</string>
+    <string name="enable_high_performance_confirmation">Włącz tylko wtedy, gdy użycie baterii przez Brano jest ustawione na Bez ograniczeń. Android nadal może ograniczyć częstotliwość odświeżania, gdy urządzenie jest gorące lub ma mało energii.</string>
     <string name="enable">Włącz</string>
     <string name="not_yet">Jeszcze nie</string>
     <string name="activity_listening">Słucha</string>
@@ -271,7 +272,7 @@
     <string name="downloads_finished">Pobieranie · zakończone</string>
     <string name="downloading_progress">Pobieranie · %1$d%%</string>
     <string name="starting">Rozpoczynanie</string>
-    <string name="saved_to_musix_folder">Zapisano w Music/MusiX</string>
+    <string name="saved_to_musix_folder">Zapisano w Music/Brano</string>
     <string name="nothing_downloading">Nic się nie pobiera</string>
     <string name="nothing_to_explore">Nie ma teraz nic do odkrycia</string>
     <string name="no_youtube_music_results">Brak wyników z YouTube Music</string>
@@ -334,7 +335,7 @@
     <string name="signing_in">Logowanie…</string>
     <string name="sleep_timer">Wyłącznik czasowy</string>
     <string name="sources_no_lossless">Żadne włączone źródło nie może dostarczyć bezstratnego dźwięku. Dodaj moduł niestandardowy, aby odtwarzać dostępne pliki bezstratne bez transkodowania.</string>
-    <string name="sources_order_footer">Jeśli źródło nie ma utworu lub jest niedostępne, MusiX próbuje następne. Źródła przed YouTube mogą je zastąpić, gdy znajdą lepszą wersję.</string>
+    <string name="sources_order_footer">Jeśli źródło nie ma utworu lub jest niedostępne, Brano próbuje następne. Źródła przed YouTube mogą je zastąpić, gdy znajdą lepszą wersję.</string>
     <string name="sources_order_header">Źródła, sprawdzane w tej kolejności</string>
     <string name="sources_quality_capped">To połączenie jest ustawione poniżej Wysokiej jakości, więc strumienie są transkodowane. Pobierania pozostają nienaruszone.</string>
     <string name="jiosaavn_mismatch_warning">Może dopasować złą wersję utworu. Włączasz na własne ryzyko.</string>
@@ -369,7 +370,7 @@
     <string name="lyrics_share_saving">Zapisywanie…</string>
     <string name="lyrics_share_gradient">Gradient</string>
     <string name="lyrics_share_canvas">Płótno</string>
-    <string name="lyrics_share_show_logo">Pokaż logo MusiX</string>
+    <string name="lyrics_share_show_logo">Pokaż logo Brano</string>
     <string name="lyrics_share_making_video">Tworzenie wideo…</string>
     <string name="member_since">Członek od</string>
     <string name="member_since_value">Członek od %1$s</string>
@@ -435,7 +436,7 @@
     <string name="export_failed">Eksport nie powiódł się: %1$s</string>
     <string name="unknown_error">nieznany błąd</string>
     <string name="no_local_albums">Nic stąd jeszcze nie należy do albumu ani playlisty. Pobierz cały album lub playlistę, a pojawi się tutaj.</string>
-    <string name="counted_on_device_with_musix">Obliczono na tym urządzeniu z MusiX</string>
+    <string name="counted_on_device_with_musix">Obliczono na tym urządzeniu z Brano</string>
     <string name="this_month">Ten miesiąc</string>
     <string name="this_year">Ten rok</string>
     <string name="all_time">Cały czas</string>
@@ -721,7 +722,7 @@
 
     <string name="source_skipped_by_quality">Nie używane na %1$s · jakość ustawiona na %2$s</string>
 
-    <string name="source_unrecognised">MusiX nie rozpoznał tego linku</string>
+    <string name="source_unrecognised">Brano nie rozpoznał tego linku</string>
 
     <string name="start_radio">Uruchom radio</string>
 
@@ -751,7 +752,7 @@
 
     <string name="auto_login_title">Zaloguj się do YouTube na telefonie</string>
 
-    <string name="auto_login_subtitle">Otwórz MusiX na telefonie, aby się zalogować</string>
+    <string name="auto_login_subtitle">Otwórz Brano na telefonie, aby się zalogować</string>
 
     <string name="auto_empty_recents_title">Brak ostatnich utworów</string>
 
@@ -789,7 +790,7 @@
 
     <string name="smart_version_alignment_subtitle">Analizuje ścieżkę dźwiękową, by idealnie zgrać moment utworu (np. omijając intro w wideo)</string>
 
-    <string name="equalizer_footer">Kształtuje dźwięk wewnątrz MusiX, zanim trafi do systemu.</string>
+    <string name="equalizer_footer">Kształtuje dźwięk wewnątrz Brano, zanim trafi do systemu.</string>
 
     <string name="equalizer_dynamic">Dynamiczny</string>
 
@@ -832,7 +833,7 @@
 
     <string name="system_equalizer_subtitle">Własny panel urządzenia</string>
 
-    <string name="system_equalizer_footer">Działa po korektorze MusiX, na całej sesji audio. Użycie obu stosuje oba.</string>
+    <string name="system_equalizer_footer">Działa po korektorze Brano, na całej sesji audio. Użycie obu stosuje oba.</string>
 
     <string name="eq_preset_flat">Płaski</string>
 
@@ -998,7 +999,7 @@
     <string name="show_queue_history">Pokaż historię kolejki</string>
     <string name="show_queue_history_subtitle">Pokazuje do 25 wcześniej odtworzonych utworów nad pozycją „Teraz odtwarzane” w kolejce</string>
     <string name="not_enough_this_week">Posłuchaj w tym tygodniu jeszcze kilku utworów, aby odblokować swój Replay.</string>
-    <string name="onboarding_title">Miliony utworów w streamingu w MusiX</string>
+    <string name="onboarding_title">Miliony utworów w streamingu w Brano</string>
     <string name="onboarding_name_prompt">Jak mamy się do ciebie zwracać?</string>
     <string name="onboarding_name_hint">Twoje imię</string>
     <string name="onboarding_name_footer">Znajomi zobaczą je podczas Wspólnego słuchania. Możesz je później zmienić w Ustawieniach.</string>
@@ -1040,7 +1041,7 @@
     <string name="lossless_verified">Zweryfikowano</string>
     <string name="lossless_verify_on_enable">Weryfikacja po włączeniu</string>
     <string name="lossless_verify_title">Zweryfikuj %1$s</string>
-    <string name="lossless_verify_browser_hint">Dokończ weryfikację Cloudflare w przeglądarce. MusiX dokończy resztę sama.</string>
+    <string name="lossless_verify_browser_hint">Dokończ weryfikację Cloudflare w przeglądarce. Brano dokończy resztę sama.</string>
     <string name="lossless_verified_toast">Zweryfikowano %1$s</string>
     <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
     <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>

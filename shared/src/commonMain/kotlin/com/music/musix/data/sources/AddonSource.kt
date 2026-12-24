@@ -307,7 +307,7 @@ class AddonSource(
         if (answer.isEncrypted) {
             TrackLog.w(
                 TAG,
-                "${config.displayName}: $trackId came back encrypted, which MusiX never asked for — passing",
+                "${config.displayName}: $trackId came back encrypted, which Brano never asked for — passing",
             )
             return null
         }

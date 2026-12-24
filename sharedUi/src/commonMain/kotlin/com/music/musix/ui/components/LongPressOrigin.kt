@@ -114,7 +114,13 @@ fun Modifier.longPressMenuClickable(
         {
             capture.coordinates?.takeIf { it.isAttached }?.let { coordinates ->
                 val itemBounds = coordinates.boundsInWindow()
-                val cover = coverBounds?.takeIf { it.width > 0 && it.height > 0 && itemBounds.contains(it.topLeft) && itemBounds.contains(it.bottomRight) }
+                val cover = coverBounds?.takeIf {
+                    it.width > 0f && it.height > 0f &&
+                        it.left >= itemBounds.left - 1f &&
+                        it.top >= itemBounds.top - 1f &&
+                        it.right <= itemBounds.right + 1f &&
+                        it.bottom <= itemBounds.bottom + 1f
+                }
                 val item = HeldItem(
                     bounds = itemBounds,
                     coverBounds = cover,

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">正在播放</string>
     <string name="download_channel_name">下載</string>
     <string name="download_channel_description">正在儲存到你的音樂資料夾的歌曲</string>
@@ -89,10 +89,10 @@
     <string name="no_equalizer">此裝置沒有系統均衡器</string>
     <string name="update_available">有可用更新：v%1$s</string>
     <string name="software_update">軟體更新</string>
-    <string name="update_available_body">MusiX %1$s 現已可供下載。</string>
-    <string name="update_downloading_body">正在下載 MusiX %1$s…</string>
-    <string name="update_ready_body">MusiX %1$s 已準備好安裝。</string>
-    <string name="update_failed_body">無法下載 MusiX %1$s。</string>
+    <string name="update_available_body">Brano %1$s 現已可供下載。</string>
+    <string name="update_downloading_body">正在下載 Brano %1$s…</string>
+    <string name="update_ready_body">Brano %1$s 已準備好安裝。</string>
+    <string name="update_failed_body">無法下載 Brano %1$s。</string>
     <string name="download_now">立即下載</string>
     <string name="install_now">立即安裝</string>
     <string name="later">以後再說</string>
@@ -119,7 +119,7 @@
     <string name="widget_previous">上一首</string>
     <string name="widget_artwork">專輯封面</string>
     <string name="widget_nothing_played">尚未播放任何內容</string>
-    <string name="widget_open_musix">開啟 MusiX</string>
+    <string name="widget_open_musix">開啟 Brano</string>
     <string name="widget_preview_title">歌曲標題</string>
     <string name="widget_preview_artist">藝人</string>
     <string name="widget_pill_label">正在播放 4×1</string>
@@ -140,7 +140,7 @@
     <string name="cancel_all">取消全部</string>
     <string name="language">語言</string>
     <string name="app_language">應用語言</string>
-    <string name="app_language_description">選擇 MusiX 使用的語言。</string>
+    <string name="app_language_description">選擇 Brano 使用的語言。</string>
     <string name="english">英語</string>
     <string name="spanish">西班牙語</string>
     <string name="french">法語</string>
@@ -167,7 +167,8 @@
     <string name="audio_quality">音訊質量</string>
     <string name="playback">播放</string>
     <string name="appearance">外觀</string>
-    <string name="storage">儲存空間</string>    <string name="miscellaneous">其他</string>
+    <string name="storage">儲存空間</string>
+    <string name="miscellaneous">其他</string>
     <string name="lossless_hq_audio">無損 / 高品質音訊</string>
     <string name="on_wifi">使用 Wi-Fi 時</string>
     <string name="on_mobile_data">使用移動資料時</string>
@@ -226,10 +227,10 @@
     <string name="beta">測試版</string>
     <string name="refresh_rate">重新整理率</string>
     <string name="high_performance_before_enabling">啟用前</string>
-    <string name="high_performance_battery_warning">請先將 MusiX 的電量使用設定為“不受限制”。更高的重新整理率會消耗更多電量、CPU 和 GPU 資源，並可能使裝置發熱。</string>
+    <string name="high_performance_battery_warning">請先將 Brano 的電量使用設定為“不受限制”。更高的重新整理率會消耗更多電量、CPU 和 GPU 資源，並可能使裝置發熱。</string>
     <string name="open_battery_settings">開啟電量設定</string>
     <string name="enable_high_performance_title">要啟用高效能模式嗎？</string>
-    <string name="enable_high_performance_confirmation">僅當 MusiX 的電量使用設定為“不受限制”時才啟用。裝置發熱或電量不足時，Android 仍可能限制重新整理率。</string>
+    <string name="enable_high_performance_confirmation">僅當 Brano 的電量使用設定為“不受限制”時才啟用。裝置發熱或電量不足時，Android 仍可能限制重新整理率。</string>
     <string name="enable">啟用</string>
     <string name="not_yet">暫不</string>
     <string name="activity_listening">收聽</string>
@@ -271,7 +272,7 @@
     <string name="downloads_finished">下載 · 已完成</string>
     <string name="downloading_progress">正在下載 · %1$d%%</string>
     <string name="starting">正在開始</string>
-    <string name="saved_to_musix_folder">已儲存到 Music/MusiX</string>
+    <string name="saved_to_musix_folder">已儲存到 Music/Brano</string>
     <string name="nothing_downloading">當前沒有下載任務</string>
     <string name="nothing_to_explore">目前沒有可探索的內容</string>
     <string name="no_youtube_music_results">YouTube Music 沒有搜尋結果</string>
@@ -361,7 +362,7 @@
     <string name="signing_in">正在登入…</string>
     <string name="sleep_timer">睡眠定時器</string>
     <string name="sources_no_lossless">已啟用的來源均無法提供無損音訊。新增自定義模組即可播放可用的無損檔案，而無需轉碼。</string>
-    <string name="sources_order_footer">如果某個來源沒有該曲目或無法訪問，MusiX 會嘗試下一個來源。排在 YouTube 之前的來源如果返回更好的版本，可以替換其錄音。</string>
+    <string name="sources_order_footer">如果某個來源沒有該曲目或無法訪問，Brano 會嘗試下一個來源。排在 YouTube 之前的來源如果返回更好的版本，可以替換其錄音。</string>
     <string name="sources_order_header">來源，按此順序嘗試</string>
     <string name="sources_quality_capped">此連線的設定低於高品質，因此串流會被轉碼以符合該限制，下載不受影響。</string>
     <string name="jiosaavn_mismatch_warning">可能匹配到歌曲的錯誤版本。啟用風險自負。</string>
@@ -399,7 +400,7 @@
     <string name="lyrics_share_saving">儲存中…</string>
     <string name="lyrics_share_gradient">漸層</string>
     <string name="lyrics_share_canvas">畫布</string>
-    <string name="lyrics_share_show_logo">顯示 MusiX 標誌</string>
+    <string name="lyrics_share_show_logo">顯示 Brano 標誌</string>
     <string name="lyrics_share_making_video">正在製作影片…</string>
     <string name="member_since">加入時間</string>
     <string name="member_since_value">加入時間：%1$s</string>
@@ -465,7 +466,7 @@
     <string name="export_failed">匯出失敗：%1$s</string>
     <string name="unknown_error">未知錯誤</string>
     <string name="no_local_albums">這裡還沒有任何屬於專輯或播放列表的內容。下載完整的專輯或播放列表後，它們會顯示在這裡。</string>
-    <string name="counted_on_device_with_musix">由 MusiX 在此裝置上統計</string>
+    <string name="counted_on_device_with_musix">由 Brano 在此裝置上統計</string>
     <string name="this_month">本月</string>
     <string name="this_year">今年</string>
     <string name="all_time">全部時間</string>
@@ -489,9 +490,9 @@
 
     <string name="add_addon">新增外掛</string>
 
-    <string name="add_addon_detail">將 MusiX 指向你自建或獲取連結的外掛伺服器</string>
+    <string name="add_addon_detail">將 Brano 指向你自建或獲取連結的外掛伺服器</string>
 
-    <string name="addon_url_description">貼上外掛網址 — 根目錄或 manifest.json 均可。MusiX 會讀取其搜尋和流式播放內容，並透過標準 HTTP 請求曲目。</string>
+    <string name="addon_url_description">貼上外掛網址 — 根目錄或 manifest.json 均可。Brano 會讀取其搜尋和流式播放內容，並透過標準 HTTP 請求曲目。</string>
 
     <string name="advanced_options">高階選項</string>
 
@@ -683,7 +684,7 @@
 
     <string name="source_skipped_by_quality">未在 %1$s 上使用 · 音質已設為 %2$s</string>
 
-    <string name="source_unrecognised">MusiX 無法識別該連結</string>
+    <string name="source_unrecognised">Brano 無法識別該連結</string>
 
     <string name="start_radio">開啟電臺</string>
 
@@ -713,7 +714,7 @@
 
     <string name="auto_login_title">在手機上登入 YouTube</string>
 
-    <string name="auto_login_subtitle">在手機上開啟 MusiX 以登入</string>
+    <string name="auto_login_subtitle">在手機上開啟 Brano 以登入</string>
 
     <string name="auto_empty_recents_title">沒有最近播放的歌曲</string>
 
@@ -749,7 +750,7 @@
     <string name="smart_version_alignment">智慧音訊對齊</string>
     <string name="smart_version_alignment_subtitle">分析音訊波形，精確匹配對應的播放時刻</string>
 
-    <string name="equalizer_footer">在聲音進入系統之前，先由 MusiX 進行調整。</string>
+    <string name="equalizer_footer">在聲音進入系統之前，先由 Brano 進行調整。</string>
 
     <string name="equalizer_dynamic">動態</string>
 
@@ -792,7 +793,7 @@
 
     <string name="system_equalizer_subtitle">你裝置內建的面板</string>
 
-    <string name="system_equalizer_footer">在 MusiX 之後執行，作用於整個音訊工作階段。同時使用兩者會同時生效。</string>
+    <string name="system_equalizer_footer">在 Brano 之後執行，作用於整個音訊工作階段。同時使用兩者會同時生效。</string>
 
     <string name="eq_preset_flat">平坦</string>
 
@@ -946,7 +947,7 @@
     <string name="show_queue_history">顯示佇列記錄</string>
     <string name="show_queue_history_subtitle">在佇列中「正在播放」上方顯示最多 25 首先前播放過的歌曲</string>
     <string name="not_enough_this_week">本週再多播放幾首歌曲即可解鎖你的 Replay。</string>
-    <string name="onboarding_title">海量歌曲，盡在 MusiX</string>
+    <string name="onboarding_title">海量歌曲，盡在 Brano</string>
     <string name="onboarding_name_prompt">我們該怎麼稱呼你？</string>
     <string name="onboarding_name_hint">你的名字</string>
     <string name="onboarding_name_footer">一起聽時好友會看到這個名字。你可以稍後在設定中更改。</string>
@@ -976,7 +977,7 @@
     <string name="lossless_verified">已驗證</string>
     <string name="lossless_verify_on_enable">開啟時驗證</string>
     <string name="lossless_verify_title">驗證 %1$s</string>
-    <string name="lossless_verify_browser_hint">請在瀏覽器中完成 Cloudflare 驗證，MusiX 會自動完成。</string>
+    <string name="lossless_verify_browser_hint">請在瀏覽器中完成 Cloudflare 驗證，Brano 會自動完成。</string>
     <string name="lossless_verified_toast">%1$s 已驗證</string>
     <string name="lossless_verify_failed">驗證失敗</string>
     <string name="lossless_verify_unreachable">無法連線驗證服務</string>

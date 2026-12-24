@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">กำลังเล่น</string>
     <string name="download_channel_name">การดาวน์โหลด</string>
     <string name="download_channel_description">เพลงที่กำลังบันทึกลงในโฟลเดอร์เพลงของคุณ</string>
@@ -93,10 +93,10 @@
     <string name="no_equalizer">อุปกรณ์นี้ไม่มีอีควอไลเซอร์ของระบบ</string>
     <string name="update_available">มีอัปเดต: v%1$s</string>
     <string name="software_update">การอัปเดตซอฟต์แวร์</string>
-    <string name="update_available_body">MusiX %1$s พร้อมให้ดาวน์โหลดแล้ว</string>
-    <string name="update_downloading_body">กำลังดาวน์โหลด MusiX %1$s…</string>
-    <string name="update_ready_body">MusiX %1$s พร้อมติดตั้งแล้ว</string>
-    <string name="update_failed_body">ดาวน์โหลด MusiX %1$s ไม่สำเร็จ</string>
+    <string name="update_available_body">Brano %1$s พร้อมให้ดาวน์โหลดแล้ว</string>
+    <string name="update_downloading_body">กำลังดาวน์โหลด Brano %1$s…</string>
+    <string name="update_ready_body">Brano %1$s พร้อมติดตั้งแล้ว</string>
+    <string name="update_failed_body">ดาวน์โหลด Brano %1$s ไม่สำเร็จ</string>
     <string name="download_now">ดาวน์โหลดตอนนี้</string>
     <string name="install_now">ติดตั้งตอนนี้</string>
     <string name="later">ภายหลัง</string>
@@ -127,7 +127,7 @@
     <string name="widget_previous">ก่อนหน้า</string>
     <string name="widget_artwork">ปกอัลบั้ม</string>
     <string name="widget_nothing_played">ยังไม่มีการเล่นเพลง</string>
-    <string name="widget_open_musix">เปิด MusiX</string>
+    <string name="widget_open_musix">เปิด Brano</string>
     <string name="widget_preview_title">ชื่อเพลง</string>
     <string name="widget_preview_artist">ศิลปิน</string>
     <string name="widget_pill_label">กำลังเล่น 4×1</string>
@@ -152,7 +152,7 @@
     <string name="cancel_all">ยกเลิกทั้งหมด</string>
     <string name="language">ภาษา</string>
     <string name="app_language">ภาษาแอป</string>
-    <string name="app_language_description">เลือกภาษาที่ใช้ใน MusiX</string>
+    <string name="app_language_description">เลือกภาษาที่ใช้ใน Brano</string>
     <string name="english">อังกฤษ</string>
     <string name="spanish">สเปน</string>
     <string name="french">ฝรั่งเศส</string>
@@ -179,7 +179,8 @@
     <string name="audio_quality">คุณภาพเสียง</string>
     <string name="playback">การเล่น</string>
     <string name="appearance">ลักษณะที่ปรากฏ</string>
-    <string name="storage">พื้นที่จัดเก็บ</string>    <string name="miscellaneous">เบ็ดเตล็ด</string>
+    <string name="storage">พื้นที่จัดเก็บ</string>
+    <string name="miscellaneous">เบ็ดเตล็ด</string>
     <string name="lossless_hq_audio">เสียงไม่สูญเสียคุณภาพ / คุณภาพสูง</string>
     <string name="on_wifi">เมื่อใช้ Wi-Fi</string>
     <string name="on_mobile_data">เมื่อใช้เน็ตมือถือ</string>
@@ -250,10 +251,10 @@
     <string name="beta">เบต้า</string>
     <string name="refresh_rate">อัตรารีเฟรช</string>
     <string name="high_performance_before_enabling">ก่อนเปิดใช้งาน</string>
-    <string name="high_performance_battery_warning">ตั้งค่าการใช้แบตเตอรี่ของ MusiX เป็นไม่จำกัดก่อน อัตรารีเฟรชที่สูงขึ้นใช้แบตเตอรี่ CPU และ GPU มากขึ้น และอาจทำให้อุปกรณ์ร้อนขึ้น</string>
+    <string name="high_performance_battery_warning">ตั้งค่าการใช้แบตเตอรี่ของ Brano เป็นไม่จำกัดก่อน อัตรารีเฟรชที่สูงขึ้นใช้แบตเตอรี่ CPU และ GPU มากขึ้น และอาจทำให้อุปกรณ์ร้อนขึ้น</string>
     <string name="open_battery_settings">เปิดการตั้งค่าแบตเตอรี่</string>
     <string name="enable_high_performance_title">เปิดใช้งานโหมดประสิทธิภาพสูงหรือไม่</string>
-    <string name="enable_high_performance_confirmation">เปิดใช้งานเฉพาะเมื่อการใช้แบตเตอรี่ของ MusiX ตั้งเป็นไม่จำกัด Android ยังสามารถจำกัดอัตรารีเฟรชเมื่ออุปกรณ์ร้อนหรือแบตเตอรี่ต่ำ</string>
+    <string name="enable_high_performance_confirmation">เปิดใช้งานเฉพาะเมื่อการใช้แบตเตอรี่ของ Brano ตั้งเป็นไม่จำกัด Android ยังสามารถจำกัดอัตรารีเฟรชเมื่ออุปกรณ์ร้อนหรือแบตเตอรี่ต่ำ</string>
     <string name="enable">เปิดใช้งาน</string>
     <string name="not_yet">ยังไม่ใช่ตอนนี้</string>
     <string name="activity_listening">กำลังฟัง</string>
@@ -297,7 +298,7 @@
     <string name="starting">กำลังเริ่ม</string>
     <string name="start_radio">เริ่มวิทยุ</string>
     <string name="radio_started">เริ่มวิทยุ %1$s แล้ว</string>
-    <string name="saved_to_musix_folder">บันทึกลง Music/MusiX แล้ว</string>
+    <string name="saved_to_musix_folder">บันทึกลง Music/Brano แล้ว</string>
     <string name="nothing_downloading">ไม่มีการดาวน์โหลด</string>
     <string name="nothing_to_explore">ยังไม่มีอะไรให้สำรวจตอนนี้</string>
     <string name="no_youtube_music_results">ไม่มีผลลัพธ์จาก YouTube Music</string>
@@ -387,7 +388,7 @@
     <string name="signing_in">กำลังลงชื่อเข้าใช้…</string>
     <string name="sleep_timer">ตัวจับเวลาปิดเพลง</string>
     <string name="sources_no_lossless">ไม่มีแหล่งข้อมูลที่เปิดใช้งานสามารถให้เสียงแบบไม่สูญเสียคุณภาพได้ เพิ่มแอดออนเพื่อเล่นไฟล์ไม่สูญเสียคุณภาพโดยไม่ต้องแปลงไฟล์</string>
-    <string name="sources_order_footer">หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ MusiX จะลองแหล่งถัดไป แหล่งข้อมูลที่อยู่เหนือ YouTube สามารถแทนที่การบันทึกของ YouTube ได้เมื่อให้เวอร์ชันที่ดีกว่า</string>
+    <string name="sources_order_footer">หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ Brano จะลองแหล่งถัดไป แหล่งข้อมูลที่อยู่เหนือ YouTube สามารถแทนที่การบันทึกของ YouTube ได้เมื่อให้เวอร์ชันที่ดีกว่า</string>
     <string name="sources_order_header">แหล่งข้อมูล เรียงตามลำดับที่ลอง</string>
     <string name="sources_quality_capped">การเชื่อมต่อนี้ตั้งไว้ต่ำกว่าคุณภาพสูง สตรีมจึงถูกแปลงให้พอดีกับขีดจำกัดนั้น การดาวน์โหลดไม่ได้รับผลกระทบ</string>
     <string name="jiosaavn_mismatch_warning">อาจจับคู่กับเพลงผิดเวอร์ชัน เปิดใช้โดยยอมรับความเสี่ยงเอง</string>
@@ -425,7 +426,7 @@
     <string name="lyrics_share_saving">กำลังบันทึก…</string>
     <string name="lyrics_share_gradient">ไล่ระดับสี</string>
     <string name="lyrics_share_canvas">แคนวาส</string>
-    <string name="lyrics_share_show_logo">แสดงโลโก้ MusiX</string>
+    <string name="lyrics_share_show_logo">แสดงโลโก้ Brano</string>
     <string name="lyrics_share_making_video">กำลังสร้างวิดีโอ…</string>
     <string name="member_since">สมาชิกตั้งแต่</string>
     <string name="member_since_value">เป็นสมาชิกตั้งแต่ %1$s</string>
@@ -492,7 +493,7 @@
     <string name="export_failed">ส่งออกไม่สำเร็จ: %1$s</string>
     <string name="unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
     <string name="no_local_albums">ยังไม่มีอะไรที่นี่เป็นของอัลบั้มหรือเพลย์ลิสต์ ดาวน์โหลดอัลบั้มหรือเพลย์ลิสต์ทั้งชุดแล้วจะปรากฏที่นี่</string>
-    <string name="counted_on_device_with_musix">นับบนอุปกรณ์นี้ด้วย MusiX</string>
+    <string name="counted_on_device_with_musix">นับบนอุปกรณ์นี้ด้วย Brano</string>
     <string name="this_month">เดือนนี้</string>
     <string name="this_year">ปีนี้</string>
     <string name="all_time">ตลอดเวลา</string>
@@ -527,7 +528,7 @@
 
     <string name="auto_login_title">ลงชื่อเข้าใช้ YouTube บนโทรศัพท์ของคุณ</string>
 
-    <string name="auto_login_subtitle">เปิด MusiX บนโทรศัพท์เพื่อลงชื่อเข้าใช้</string>
+    <string name="auto_login_subtitle">เปิด Brano บนโทรศัพท์เพื่อลงชื่อเข้าใช้</string>
 
     <string name="auto_empty_recents_title">ไม่มีเพลงล่าสุด</string>
 
@@ -561,7 +562,7 @@
 
     <string name="settings_search_empty">ไม่มีการตั้งค่าที่ตรงกับ “%1$s”</string>
 
-    <string name="source_unrecognised">MusiX ไม่รู้ว่าลิงก์นั้นคืออะไร</string>
+    <string name="source_unrecognised">Brano ไม่รู้ว่าลิงก์นั้นคืออะไร</string>
 
     <string name="source_already_added">เพิ่มแล้วในชื่อ %1$s</string>
 
@@ -578,7 +579,7 @@
     <string name="smart_version_alignment">จัดตำแหน่งเสียงอัจฉริยะ</string>
     <string name="smart_version_alignment_subtitle">วิเคราะห์รูปคลื่นเสียงเพื่อหาจุดเล่นที่ตรงกันพอดี</string>
 
-    <string name="equalizer_footer">ปรับแต่งเสียงภายใน MusiX ก่อนส่งไปยังระบบ</string>
+    <string name="equalizer_footer">ปรับแต่งเสียงภายใน Brano ก่อนส่งไปยังระบบ</string>
 
     <string name="equalizer_dynamic">ไดนามิก</string>
 
@@ -621,7 +622,7 @@
 
     <string name="system_equalizer_subtitle">แผงควบคุมของอุปกรณ์คุณเอง</string>
 
-    <string name="system_equalizer_footer">ทำงานหลังจากของ MusiX กับเซสชันเสียงทั้งหมด หากใช้ทั้งสองอย่าง จะมีผลทั้งคู่</string>
+    <string name="system_equalizer_footer">ทำงานหลังจากของ Brano กับเซสชันเสียงทั้งหมด หากใช้ทั้งสองอย่าง จะมีผลทั้งคู่</string>
 
     <string name="eq_preset_flat">แฟลต</string>
 
@@ -659,7 +660,7 @@
 
     <string name="add_addon">เพิ่มแอดออน</string>
 
-    <string name="add_addon_detail">ชี้ MusiX ไปยังเซิร์ฟเวอร์แอดออนที่คุณโฮสต์เองหรือได้รับลิงก์มา</string>
+    <string name="add_addon_detail">ชี้ Brano ไปยังเซิร์ฟเวอร์แอดออนที่คุณโฮสต์เองหรือได้รับลิงก์มา</string>
 
     <string name="translation_language">ภาษาที่ใช้แปล</string>
 
@@ -749,7 +750,7 @@
 
     <string name="paxsenix_api_key_missing">คีย์ API ของ PaxSenix — ไม่บังคับ ยังไม่ได้ตั้งค่า</string>
 
-    <string name="addon_url_description">วาง URL ของแอดออน ไม่ว่าจะเป็นรากหรือ manifest.json MusiX จะอ่านว่าค้นหาและสตรีมอะไรได้ แล้วขอแทร็กผ่าน HTTP ธรรมดา</string>
+    <string name="addon_url_description">วาง URL ของแอดออน ไม่ว่าจะเป็นรากหรือ manifest.json Brano จะอ่านว่าค้นหาและสตรีมอะไรได้ แล้วขอแทร็กผ่าน HTTP ธรรมดา</string>
 
     <string name="sort_date_added_oldest">วันที่เพิ่ม (เก่าที่สุดก่อน)</string>
 
@@ -915,7 +916,7 @@
     <string name="show_queue_history">แสดงประวัติคิว</string>
     <string name="show_queue_history_subtitle">แสดงเพลงที่เล่นไปแล้วสูงสุด 25 เพลงเหนือ “กำลังเล่น” ในคิว</string>
     <string name="not_enough_this_week">ฟังเพลงอีกสักหน่อยในสัปดาห์นี้เพื่อปลดล็อก Replay ของคุณ</string>
-    <string name="onboarding_title">เพลงนับล้าน สตรีมบน MusiX</string>
+    <string name="onboarding_title">เพลงนับล้าน สตรีมบน Brano</string>
     <string name="onboarding_name_prompt">ให้เราเรียกคุณว่าอะไรดี</string>
     <string name="onboarding_name_hint">ชื่อของคุณ</string>
     <string name="onboarding_name_footer">เพื่อน ๆ จะเห็นชื่อนี้เมื่อคุณฟังด้วยกัน คุณเปลี่ยนได้ภายหลังในการตั้งค่า</string>
@@ -957,7 +958,7 @@
     <string name="lossless_verified">ยืนยันแล้ว</string>
     <string name="lossless_verify_on_enable">ยืนยันเมื่อเปิดใช้</string>
     <string name="lossless_verify_title">ยืนยัน %1$s</string>
-    <string name="lossless_verify_browser_hint">ทำการตรวจสอบ Cloudflare ในเบราว์เซอร์ให้เสร็จ MusiX จะดำเนินการต่อเอง</string>
+    <string name="lossless_verify_browser_hint">ทำการตรวจสอบ Cloudflare ในเบราว์เซอร์ให้เสร็จ Brano จะดำเนินการต่อเอง</string>
     <string name="lossless_verified_toast">ยืนยัน %1$s แล้ว</string>
     <string name="lossless_verify_failed">การยืนยันล้มเหลว</string>
     <string name="lossless_verify_unreachable">ไม่สามารถเชื่อมต่อบริการยืนยันได้</string>

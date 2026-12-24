@@ -213,7 +213,7 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "MusiX/${BuildConfig.VERSION_NAME} (Android; +https://github.com/muralidharbv1/MusiX)",
+                            "Brano/${BuildConfig.VERSION_NAME} (Android; +https://github.com/muralidharbv1/MusiX)",
                         )
                         .build(),
                 )

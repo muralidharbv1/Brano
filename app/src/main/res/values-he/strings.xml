@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">מתנגן כעת</string>
     <string name="download_channel_name">הורדות</string>
     <string name="download_channel_description">שירים שנשמרים בתיקיית המוזיקה שלך</string>
@@ -94,10 +94,10 @@
     <string name="no_equalizer">אין אקולייזר מערכת במכשיר זה</string>
     <string name="update_available">עדכון זמין: גרסה %1$s</string>
     <string name="software_update">עדכון תוכנה</string>
-    <string name="update_available_body">MusiX %1$s זמין להורדה.</string>
-    <string name="update_downloading_body">מוריד את MusiX %1$s…</string>
-    <string name="update_ready_body">MusiX %1$s מוכן להתקנה.</string>
-    <string name="update_failed_body">לא ניתן היה להוריד את MusiX %1$s.</string>
+    <string name="update_available_body">Brano %1$s זמין להורדה.</string>
+    <string name="update_downloading_body">מוריד את Brano %1$s…</string>
+    <string name="update_ready_body">Brano %1$s מוכן להתקנה.</string>
+    <string name="update_failed_body">לא ניתן היה להוריד את Brano %1$s.</string>
     <string name="download_now">הורדה עכשיו</string>
     <string name="install_now">התקנה עכשיו</string>
     <string name="later">מאוחר יותר</string>
@@ -124,7 +124,7 @@
     <string name="widget_previous">הקודם</string>
     <string name="widget_artwork">עטיפת אלבום</string>
     <string name="widget_nothing_played">עדיין לא הושמע דבר</string>
-    <string name="widget_open_musix">פתיחת MusiX</string>
+    <string name="widget_open_musix">פתיחת Brano</string>
     <string name="widget_preview_title">שם השיר</string>
     <string name="widget_preview_artist">אמן</string>
     <string name="widget_pill_label">מתנגן כעת 4×1</string>
@@ -145,7 +145,7 @@
     <string name="cancel_all">ביטול הכול</string>
     <string name="language">שפה</string>
     <string name="app_language">שפת האפליקציה</string>
-    <string name="app_language_description">בחירת השפה שבה ישתמש MusiX.</string>
+    <string name="app_language_description">בחירת השפה שבה ישתמש Brano.</string>
     <string name="english">אנגלית</string>
     <string name="spanish">ספרדית</string>
     <string name="french">צרפתית</string>
@@ -171,7 +171,8 @@
     <string name="audio_quality">איכות אודיו</string>
     <string name="playback">השמעה</string>
     <string name="appearance">מראה</string>
-    <string name="storage">אחסון</string>    <string name="miscellaneous">שונות</string>
+    <string name="storage">אחסון</string>
+    <string name="miscellaneous">שונות</string>
     <string name="lossless_hq_audio">אודיו Lossless / HQ</string>
     <string name="on_wifi">ב-Wi-Fi</string>
     <string name="on_mobile_data">בנתונים סלולריים</string>
@@ -230,10 +231,10 @@
     <string name="beta">בטא</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="high_performance_before_enabling">לפני ההפעלה</string>
-    <string name="high_performance_battery_warning">תחילה הגדר את השימוש בסוללה של MusiX ללא הגבלה. קצבי רענון גבוהים צורכים יותר סוללה, מעבד ומאיץ גרפי, ועשויים לחמם את המכשיר.</string>
+    <string name="high_performance_battery_warning">תחילה הגדר את השימוש בסוללה של Brano ללא הגבלה. קצבי רענון גבוהים צורכים יותר סוללה, מעבד ומאיץ גרפי, ועשויים לחמם את המכשיר.</string>
     <string name="open_battery_settings">פתח הגדרות סוללה</string>
     <string name="enable_high_performance_title">להפעיל מצב ביצועים גבוהים?</string>
-    <string name="enable_high_performance_confirmation">הפעל רק אם השימוש בסוללה של MusiX מוגדר ללא הגבלה. אנדרואיד עדיין יכולה להגביל את קצב הרענון כשהמכשיר חם או כשהסוללה חלשה.</string>
+    <string name="enable_high_performance_confirmation">הפעל רק אם השימוש בסוללה של Brano מוגדר ללא הגבלה. אנדרואיד עדיין יכולה להגביל את קצב הרענון כשהמכשיר חם או כשהסוללה חלשה.</string>
     <string name="enable">הפעל</string>
     <string name="not_yet">עדיין לא</string>
     <string name="activity_listening">מאזין</string>
@@ -275,7 +276,7 @@
     <string name="downloads_finished">הורדות · הסתיימו</string>
     <string name="downloading_progress">מוריד · %1$d%%</string>
     <string name="starting">מתחיל</string>
-    <string name="saved_to_musix_folder">נשמר ב-Music/MusiX</string>
+    <string name="saved_to_musix_folder">נשמר ב-Music/Brano</string>
     <string name="nothing_downloading">שום דבר לא יורד</string>
     <string name="nothing_to_explore">אין מה לחקור כרגע</string>
     <string name="no_youtube_music_results">אין תוצאות מ-YouTube Music</string>
@@ -338,7 +339,7 @@
     <string name="signing_in">מתחבר…</string>
     <string name="sleep_timer">טיימר שינה</string>
     <string name="sources_no_lossless">שום מקור מופעל אינו יכול לספק שמע ללא אובדן נתונים. הוסף מודול מותאם אישית כדי להפעיל קבצים זמינים ללא אובדן נתונים ללא המרה.</string>
-    <string name="sources_order_footer">אם למקור אין רצועה, MusiX מנסה את הבא. מקורות מעל YouTube יכולים להחליפו כשהם מוצאים גרסה טובה יותר.</string>
+    <string name="sources_order_footer">אם למקור אין רצועה, Brano מנסה את הבא. מקורות מעל YouTube יכולים להחליפו כשהם מוצאים גרסה טובה יותר.</string>
     <string name="sources_order_header">מקורות, נוסו בסדר זה</string>
     <string name="sources_quality_capped">חיבור זה מוגדר מתחת לאיכות גבוהה, ולכן השידורים מומרים כדי להתאים למגבלה. הורדות אינן מושפעות.</string>
     <string name="jiosaavn_mismatch_warning">עלול להתאים גרסה שגויה של שיר. ההפעלה על אחריותכם.</string>
@@ -373,7 +374,7 @@
     <string name="lyrics_share_saving">שומר…</string>
     <string name="lyrics_share_gradient">מעבר צבעים</string>
     <string name="lyrics_share_canvas">קנבס</string>
-    <string name="lyrics_share_show_logo">הצג את הלוגו של MusiX</string>
+    <string name="lyrics_share_show_logo">הצג את הלוגו של Brano</string>
     <string name="lyrics_share_making_video">יוצר את הסרטון…</string>
     <string name="member_since">חבר מאז</string>
     <string name="member_since_value">חבר מאז %1$s</string>
@@ -439,7 +440,7 @@
     <string name="export_failed">הייצוא נכשל: %1$s</string>
     <string name="unknown_error">שגיאה לא ידועה</string>
     <string name="no_local_albums">שום דבר כאן לא שייך עדיין לאלבום או רשימת השמעה. הורד אלבום מלא או רשימת השמעה והם יופיעו כאן.</string>
-    <string name="counted_on_device_with_musix">נספר במכשיר זה עם MusiX</string>
+    <string name="counted_on_device_with_musix">נספר במכשיר זה עם Brano</string>
     <string name="this_month">החודש</string>
     <string name="this_year">השנה</string>
     <string name="all_time">כל הזמן</string>
@@ -505,7 +506,7 @@
 
     <string name="add_addon">הוסף תוסף</string>
 
-    <string name="add_addon_detail">חבר את MusiX לשרת תוספים</string>
+    <string name="add_addon_detail">חבר את Brano לשרת תוספים</string>
 
     <string name="addon_url_description">הדבק את כתובת ה-URL של התוסף — תיקיית שורש או manifest.json.</string>
 
@@ -699,7 +700,7 @@
 
     <string name="source_skipped_by_quality">לא בשימוש ב-%1$s · איכות הוגדרה ל-%2$s</string>
 
-    <string name="source_unrecognised">MusiX לא זיהה את הקישור הזה</string>
+    <string name="source_unrecognised">Brano לא זיהה את הקישור הזה</string>
 
     <string name="start_radio">הפעל רדיו</string>
 
@@ -729,7 +730,7 @@
 
     <string name="auto_login_title">התחברו ל-YouTube בטלפון</string>
 
-    <string name="auto_login_subtitle">פתחו את MusiX בטלפון כדי להתחבר</string>
+    <string name="auto_login_subtitle">פתחו את Brano בטלפון כדי להתחבר</string>
 
     <string name="auto_empty_recents_title">אין שירים אחרונים</string>
 
@@ -765,7 +766,7 @@
     <string name="smart_version_alignment">יישור אודיו חכם</string>
     <string name="smart_version_alignment_subtitle">ניתוח צורות הגל כדי למצוא בדיוק את רגע ההשמעה התואם</string>
 
-    <string name="equalizer_footer">מעצב את הצליל בתוך MusiX, לפני שהוא מגיע למערכת.</string>
+    <string name="equalizer_footer">מעצב את הצליל בתוך Brano, לפני שהוא מגיע למערכת.</string>
 
     <string name="equalizer_dynamic">דינמי</string>
 
@@ -808,7 +809,7 @@
 
     <string name="system_equalizer_subtitle">הלוח של המכשיר שלכם</string>
 
-    <string name="system_equalizer_footer">פועל אחרי זה של MusiX, על כל סשן השמע. שימוש בשניהם מפעיל את שניהם.</string>
+    <string name="system_equalizer_footer">פועל אחרי זה של Brano, על כל סשן השמע. שימוש בשניהם מפעיל את שניהם.</string>
 
     <string name="eq_preset_flat">שטוח</string>
 
@@ -974,7 +975,7 @@
     <string name="show_queue_history">הצגת היסטוריית התור</string>
     <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
     <string name="not_enough_this_week">השמיעו עוד כמה שירים השבוע כדי לפתוח את ה-Replay שלכם.</string>
-    <string name="onboarding_title">מיליוני שירים, בסטרימינג ב-MusiX</string>
+    <string name="onboarding_title">מיליוני שירים, בסטרימינג ב-Brano</string>
     <string name="onboarding_name_prompt">איך לקרוא לך?</string>
     <string name="onboarding_name_hint">השם שלך</string>
     <string name="onboarding_name_footer">חברים רואים את זה כשמאזינים יחד. אפשר לשנות זאת מאוחר יותר בהגדרות.</string>
@@ -1016,7 +1017,7 @@
     <string name="lossless_verified">אומת</string>
     <string name="lossless_verify_on_enable">יאומת בעת ההפעלה</string>
     <string name="lossless_verify_title">אימות %1$s</string>
-    <string name="lossless_verify_browser_hint">השלימו את בדיקת Cloudflare בדפדפן. MusiX תסיים לבד.</string>
+    <string name="lossless_verify_browser_hint">השלימו את בדיקת Cloudflare בדפדפן. Brano תסיים לבד.</string>
     <string name="lossless_verified_toast">%1$s אומת</string>
     <string name="lossless_verify_failed">האימות נכשל</string>
     <string name="lossless_verify_unreachable">שירות האימות אינו זמין</string>

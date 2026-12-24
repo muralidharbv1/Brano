@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">Сейчас играет</string>
     <string name="download_channel_name">Загрузки</string>
     <string name="download_channel_description">Песни сохраняются в папку «Музыка»</string>
@@ -101,10 +101,10 @@
     <string name="no_equalizer">На этом устройстве нет системного эквалайзера</string>
     <string name="update_available">Доступно обновление: v%1$s</string>
     <string name="software_update">Обновление ПО</string>
-    <string name="update_available_body">MusiX %1$s доступен для загрузки.</string>
-    <string name="update_downloading_body">Загрузка MusiX %1$s…</string>
-    <string name="update_ready_body">MusiX %1$s готов к установке.</string>
-    <string name="update_failed_body">Не удалось загрузить MusiX %1$s.</string>
+    <string name="update_available_body">Brano %1$s доступен для загрузки.</string>
+    <string name="update_downloading_body">Загрузка Brano %1$s…</string>
+    <string name="update_ready_body">Brano %1$s готов к установке.</string>
+    <string name="update_failed_body">Не удалось загрузить Brano %1$s.</string>
     <string name="download_now">Загрузить сейчас</string>
     <string name="install_now">Установить сейчас</string>
     <string name="later">Позже</string>
@@ -131,7 +131,7 @@
     <string name="widget_previous">Назад</string>
     <string name="widget_artwork">Обложка альбома</string>
     <string name="widget_nothing_played">Пока ничего не воспроизводилось</string>
-    <string name="widget_open_musix">Открыть MusiX</string>
+    <string name="widget_open_musix">Открыть Brano</string>
     <string name="widget_preview_title">Название песни</string>
     <string name="widget_preview_artist">Исполнитель</string>
     <string name="widget_pill_label">Сейчас играет 4×1</string>
@@ -152,7 +152,7 @@
     <string name="cancel_all">Отменить всё</string>
     <string name="language">Язык</string>
     <string name="app_language">Язык приложения</string>
-    <string name="app_language_description">Выберите язык, используемый в MusiX.</string>
+    <string name="app_language_description">Выберите язык, используемый в Brano.</string>
     <string name="english">Английский</string>
     <string name="spanish">Испанский</string>
     <string name="french">Французский</string>
@@ -179,7 +179,8 @@
     <string name="audio_quality">Качество звука</string>
     <string name="playback">Воспроизведение</string>
     <string name="appearance">Внешний вид</string>
-    <string name="storage">Хранилище</string>    <string name="miscellaneous">Разное</string>
+    <string name="storage">Хранилище</string>
+    <string name="miscellaneous">Разное</string>
     <string name="lossless_hq_audio">Без потерь / HQ-аудио</string>
     <string name="on_wifi">По Wi-Fi</string>
     <string name="on_mobile_data">По мобильным данным</string>
@@ -238,10 +239,10 @@
     <string name="beta">Бета</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="high_performance_before_enabling">Перед включением</string>
-    <string name="high_performance_battery_warning">Сначала установите для использования батареи MusiX значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
+    <string name="high_performance_battery_warning">Сначала установите для использования батареи Brano значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
     <string name="open_battery_settings">Открыть настройки батареи</string>
     <string name="enable_high_performance_title">Включить режим высокой производительности?</string>
-    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи MusiX установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
+    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи Brano установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
     <string name="enable">Включить</string>
     <string name="not_yet">Не сейчас</string>
     <string name="activity_listening">Слушает</string>
@@ -283,7 +284,7 @@
     <string name="downloads_finished">Загрузки · завершено</string>
     <string name="downloading_progress">Загрузка · %1$d%%</string>
     <string name="starting">Начало</string>
-    <string name="saved_to_musix_folder">Сохранено в Музыка/MusiX</string>
+    <string name="saved_to_musix_folder">Сохранено в Музыка/Brano</string>
     <string name="nothing_downloading">Ничего не загружается</string>
     <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
     <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
@@ -391,7 +392,7 @@
     <string name="signing_in">Выполняется вход…</string>
     <string name="sleep_timer">Таймер сна</string>
     <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
-    <string name="sources_order_footer">Если у источника нет трека или он недоступен, MusiX пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
+    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Brano пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
     <string name="sources_order_header">Источники, пробуются в этом порядке</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
     <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
@@ -431,7 +432,7 @@
     <string name="lyrics_share_saving">Сохранение…</string>
     <string name="lyrics_share_gradient">Градиент</string>
     <string name="lyrics_share_canvas">Холст</string>
-    <string name="lyrics_share_show_logo">Показать логотип MusiX</string>
+    <string name="lyrics_share_show_logo">Показать логотип Brano</string>
     <string name="lyrics_share_making_video">Создаём видео…</string>
     <string name="member_since">Участник с</string>
     <string name="member_since_value">Участник с %1$s</string>
@@ -497,7 +498,7 @@
     <string name="export_failed">Ошибка экспорта: %1$s</string>
     <string name="unknown_error">неизвестная ошибка</string>
     <string name="no_local_albums">Здесь пока ничего нет из альбома или плейлиста. Загрузите полный альбом или плейлист, и он появится здесь.</string>
-    <string name="counted_on_device_with_musix">Подсчитано на этом устройстве с помощью MusiX</string>
+    <string name="counted_on_device_with_musix">Подсчитано на этом устройстве с помощью Brano</string>
     <string name="this_month">Этот месяц</string>
     <string name="this_year">Этот год</string>
     <string name="all_time">За всё время</string>
@@ -524,9 +525,9 @@
 
     <string name="add_addon">Добавить плагин</string>
 
-    <string name="add_addon_detail">Подключите MusiX к серверу плагина</string>
+    <string name="add_addon_detail">Подключите Brano к серверу плагина</string>
 
-    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. MusiX считает доступные треки.</string>
+    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. Brano считает доступные треки.</string>
 
     <string name="advanced_options">Расширенные настройки</string>
 
@@ -718,7 +719,7 @@
 
     <string name="source_skipped_by_quality">Не используется на %1$s · качество установлено на %2$s</string>
 
-    <string name="source_unrecognised">MusiX не удалось распознать ссылку</string>
+    <string name="source_unrecognised">Brano не удалось распознать ссылку</string>
 
     <string name="start_radio">Запустить радио</string>
 
@@ -748,7 +749,7 @@
 
     <string name="auto_login_title">Войдите в YouTube на телефоне</string>
 
-    <string name="auto_login_subtitle">Откройте MusiX на телефоне, чтобы войти</string>
+    <string name="auto_login_subtitle">Откройте Brano на телефоне, чтобы войти</string>
 
     <string name="auto_empty_recents_title">Нет недавних песен</string>
 
@@ -784,7 +785,7 @@
     <string name="smart_version_alignment">Умное выравнивание аудио</string>
     <string name="smart_version_alignment_subtitle">Анализирует звуковые волны, чтобы найти точно соответствующий момент воспроизведения</string>
 
-    <string name="equalizer_footer">Формирует звук внутри MusiX, прежде чем он попадёт в систему.</string>
+    <string name="equalizer_footer">Формирует звук внутри Brano, прежде чем он попадёт в систему.</string>
 
     <string name="equalizer_dynamic">Динамический</string>
 
@@ -827,7 +828,7 @@
 
     <string name="system_equalizer_subtitle">Встроенная панель вашего устройства</string>
 
-    <string name="system_equalizer_footer">Работает после эквалайзера MusiX, на всю аудиосессию. Если включить оба, применяются оба.</string>
+    <string name="system_equalizer_footer">Работает после эквалайзера Brano, на всю аудиосессию. Если включить оба, применяются оба.</string>
 
     <string name="eq_preset_flat">Плоский</string>
 
@@ -997,7 +998,7 @@
     <string name="show_queue_history">Показывать историю очереди</string>
     <string name="show_queue_history_subtitle">Показывать в очереди до 25 ранее прослушанных треков над текущим</string>
     <string name="not_enough_this_week">Послушайте на этой неделе ещё несколько треков, чтобы открыть свой Replay.</string>
-    <string name="onboarding_title">Миллионы треков в MusiX</string>
+    <string name="onboarding_title">Миллионы треков в Brano</string>
     <string name="onboarding_name_prompt">Как к вам обращаться?</string>
     <string name="onboarding_name_hint">Ваше имя</string>
     <string name="onboarding_name_footer">Друзья увидят его в режиме «Слушать вместе». Позже вы сможете изменить его в Настройках.</string>
@@ -1039,7 +1040,7 @@
     <string name="lossless_verified">Подтверждено</string>
     <string name="lossless_verify_on_enable">Подтверждается при включении</string>
     <string name="lossless_verify_title">Подтвердить %1$s</string>
-    <string name="lossless_verify_browser_hint">Пройдите проверку Cloudflare в браузере. MusiX завершит всё сама.</string>
+    <string name="lossless_verify_browser_hint">Пройдите проверку Cloudflare в браузере. Brano завершит всё сама.</string>
     <string name="lossless_verified_toast">%1$s подтверждён</string>
     <string name="lossless_verify_failed">Не удалось подтвердить</string>
     <string name="lossless_verify_unreachable">Сервис подтверждения недоступен</string>

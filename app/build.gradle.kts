@@ -90,13 +90,13 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.dev.musix"
-            resValue("string", "app_name", "MusiX Dev")
+            resValue("string", "app_name", "Brano Dev")
         }
         create("prod") {
             dimension = "env"
             // The mod build's own package, so it installs beside the original app.
             applicationId = "com.music.musix.app"
-            resValue("string", "app_name", "MusiX")
+            resValue("string", "app_name", "Brano")
         }
     }
 

@@ -99,7 +99,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
             }
             if (!manifest.isPlayable) {
                 val declared = manifest.resources.joinToString(", ")
-                throw AddonException("This addon declares $declared — MusiX needs search")
+                throw AddonException("This addon declares $declared — Brano needs search")
             }
             manifest
         }.recoverCatching { failure ->
@@ -328,7 +328,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
                     // sends people to re-paste a URL that was always correct.
                     response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
                     response.code != 429 -> throw AddonException("HTTP ${response.code}")
-                    attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting MusiX")
+                    attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting Brano")
                     else -> retryAfterMs(response.header("Retry-After"), attempt)
                 }
             }
@@ -381,7 +381,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
     private fun keyOf(vararg parts: String) = parts.joinToString("|") { "${it.length}:$it" }
 
     companion object {
-        private const val TAG = "MusiX"
+        private const val TAG = "Brano"
 
         /** The tiers [AddonSource][com.music.musix.data.sources.AddonSource] asks in. */
         const val TIER_LOSSLESS = "LOSSLESS"
@@ -471,7 +471,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
         private const val BACKOFF_CAP_MS = 8_000L
 
         /** What an addon is asked with when its config names no agent of its own. */
-        val DEFAULT_USER_AGENT: String get() = "MusiX/v${SourceRegistry.host.appVersion}"
+        val DEFAULT_USER_AGENT: String get() = "Brano/v${SourceRegistry.host.appVersion}"
 
         /**
          * What [probeSearch] asks for. Deliberately an ordinary word rather

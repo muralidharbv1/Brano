@@ -1,4 +1,4 @@
-# MusiX
+# Brano
 
 A music player for Android phones. No ads.
 

@@ -300,8 +300,8 @@ internal fun DrawScope.backdrop(lead: ImageBitmap?, hue: Float, width: Float, he
 /** The device-wide mark most cards carry: [pen]'s "MusiX" with the logo to its left. */
 internal fun DrawScope.brandMark(pen: Pen, painter: Painter?, right: Float, baseline: Float) {
     val brand = pen.heading(46f, argb(0xE6FFFFFF)).toRight()
-    text(pen, "MusiX", right, baseline, brand)
-    logo(painter, right - pen.width("MusiX", brand) - 20f, baseline)
+    text(pen, "Brano", right, baseline, brand)
+    logo(painter, right - pen.width("Brano", brand) - 20f, baseline)
 }
 
 /** A [Pen] measuring at one pixel per sp: the cards are laid out in 1080-wide pixels, not screen density. */

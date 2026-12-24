@@ -408,7 +408,7 @@ internal fun AndroidLyricsShareSheet(
  */
 private const val TAG = "LyricsShareSheet"
 private const val LYRICS_FILE_NAME = "lyrics.png"
-private const val LYRICS_FILE_PREFIX = "MusiX-lyrics"
+private const val LYRICS_FILE_PREFIX = "Brano-lyrics"
 
 /** Over the preview while the video is being made. */
 @Composable

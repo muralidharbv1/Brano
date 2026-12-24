@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MusiX</string>
+    <string name="app_name">Brano</string>
     <string name="playback_channel_name">In riproduzione</string>
     <string name="download_channel_name">Download</string>
     <string name="download_channel_description">Brani salvati nella tua cartella Musica</string>
@@ -38,7 +38,7 @@
     <string name="auto_recents">Recenti</string>
     <string name="auto_liked">Brani che ti piacciono</string>
     <string name="auto_login_title">Accedi a YouTube sullo smartphone</string>
-    <string name="auto_login_subtitle">Apri MusiX sul telefono per accedere</string>
+    <string name="auto_login_subtitle">Apri Brano sul telefono per accedere</string>
     <string name="auto_empty_recents_title">Nessun brano recente</string>
     <string name="auto_empty_recents_subtitle">I brani ascoltati appariranno qui</string>
     <string name="auto_empty_quick_picks_title">Nessun suggerimento</string>
@@ -115,10 +115,10 @@
     <string name="no_equalizer">Nessun equalizzatore di sistema su questo dispositivo</string>
     <string name="update_available">Aggiornamento disponibile: v%1$s</string>
     <string name="software_update">Aggiornamento software</string>
-    <string name="update_available_body">MusiX %1$s è disponibile per il download.</string>
-    <string name="update_downloading_body">Download di MusiX %1$s in corso…</string>
-    <string name="update_ready_body">MusiX %1$s è pronto da installare.</string>
-    <string name="update_failed_body">Impossibile scaricare MusiX %1$s.</string>
+    <string name="update_available_body">Brano %1$s è disponibile per il download.</string>
+    <string name="update_downloading_body">Download di Brano %1$s in corso…</string>
+    <string name="update_ready_body">Brano %1$s è pronto da installare.</string>
+    <string name="update_failed_body">Impossibile scaricare Brano %1$s.</string>
     <string name="download_now">Scarica ora</string>
     <string name="install_now">Installa ora</string>
     <string name="later">Più tardi</string>
@@ -149,7 +149,7 @@
     <string name="widget_previous">Precedente</string>
     <string name="widget_artwork">Copertina album</string>
     <string name="widget_nothing_played">Nulla ancora riprodotto</string>
-    <string name="widget_open_musix">Apri MusiX</string>
+    <string name="widget_open_musix">Apri Brano</string>
     <string name="widget_preview_title">Titolo brano</string>
     <string name="widget_preview_artist">Artista</string>
     <string name="widget_pill_label">In riproduzione 4×1</string>
@@ -174,7 +174,7 @@
     <string name="cancel_all">Annulla tutto</string>
     <string name="language">Lingua</string>
     <string name="app_language">Lingua dell\'app</string>
-    <string name="app_language_description">Scegli la lingua usata da MusiX.</string>
+    <string name="app_language_description">Scegli la lingua usata da Brano.</string>
     <string name="english">Inglese</string>
     <string name="spanish">Spagnolo</string>
     <string name="french">Francese</string>
@@ -201,7 +201,8 @@
     <string name="audio_quality">Qualità audio</string>
     <string name="playback">Riproduzione</string>
     <string name="appearance">Aspetto</string>
-    <string name="storage">Archiviazione</string>    <string name="miscellaneous">Varie</string>
+    <string name="storage">Archiviazione</string>
+    <string name="miscellaneous">Varie</string>
     <string name="lossless_hq_audio">Audio lossless / HQ</string>
     <string name="on_wifi">Via Wi-Fi</string>
     <string name="on_mobile_data">Con dati mobili</string>
@@ -272,10 +273,10 @@
     <string name="beta">Beta</string>
     <string name="refresh_rate">Frequenza di aggiornamento</string>
     <string name="high_performance_before_enabling">Prima di attivare</string>
-    <string name="high_performance_battery_warning">Imposta prima l\'uso della batteria di MusiX su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo.</string>
+    <string name="high_performance_battery_warning">Imposta prima l\'uso della batteria di Brano su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo.</string>
     <string name="open_battery_settings">Apri impostazioni batteria</string>
     <string name="enable_high_performance_title">Attivare la modalità alte prestazioni?</string>
-    <string name="enable_high_performance_confirmation">Attivala solo se l\'uso della batteria di MusiX è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria.</string>
+    <string name="enable_high_performance_confirmation">Attivala solo se l\'uso della batteria di Brano è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria.</string>
     <string name="enable">Attiva</string>
     <string name="not_yet">Non ancora</string>
     <string name="activity_listening">In ascolto</string>
@@ -319,7 +320,7 @@
     <string name="starting">Avvio</string>
     <string name="start_radio">Avvia radio</string>
     <string name="radio_started">Radio %1$s avviata</string>
-    <string name="saved_to_musix_folder">Salvato in Musica/MusiX</string>
+    <string name="saved_to_musix_folder">Salvato in Musica/Brano</string>
     <string name="nothing_downloading">Nessun download in corso</string>
     <string name="nothing_to_explore">Niente da esplorare al momento</string>
     <string name="no_youtube_music_results">Nessun risultato da YouTube Music</string>
@@ -418,7 +419,7 @@
     <string name="signing_in">Accesso in corso…</string>
     <string name="sleep_timer">Timer di spegnimento</string>
     <string name="sources_no_lossless">Nessuna sorgente attiva può fornire audio lossless. Aggiungi un modulo personalizzato per riprodurre i file lossless disponibili senza transcodifica.</string>
-    <string name="sources_order_footer">Se una sorgente non ha un brano o non è raggiungibile, MusiX prova la successiva. Le sorgenti sopra YouTube possono sostituire la sua registrazione quando restituiscono una versione migliore.</string>
+    <string name="sources_order_footer">Se una sorgente non ha un brano o non è raggiungibile, Brano prova la successiva. Le sorgenti sopra YouTube possono sostituire la sua registrazione quando restituiscono una versione migliore.</string>
     <string name="sources_order_header">Sorgenti, provate in quest\'ordine</string>
     <string name="sources_quality_capped">Questa connessione è impostata sotto Alta qualità, quindi gli stream vengono transcodificati per rispettare questo limite. I download non ne risentono.</string>
     <string name="jiosaavn_mismatch_warning">Potrebbe trovare la versione sbagliata di un brano. Attivalo a tuo rischio.</string>
@@ -457,7 +458,7 @@
     <string name="lyrics_share_saving">Salvataggio…</string>
     <string name="lyrics_share_gradient">Sfumatura</string>
     <string name="lyrics_share_canvas">Tela</string>
-    <string name="lyrics_share_show_logo">Mostra il logo di MusiX</string>
+    <string name="lyrics_share_show_logo">Mostra il logo di Brano</string>
     <string name="lyrics_share_making_video">Creazione del video…</string>
     <string name="member_since">Membro da</string>
     <string name="member_since_value">Membro da %1$s</string>
@@ -524,7 +525,7 @@
     <string name="export_failed">Esportazione non riuscita: %1$s</string>
     <string name="unknown_error">errore sconosciuto</string>
     <string name="no_local_albums">Niente qui appartiene ancora a un album o playlist. Scarica un album o una playlist completa e apparirà qui.</string>
-    <string name="counted_on_device_with_musix">Conteggiato su questo dispositivo con MusiX</string>
+    <string name="counted_on_device_with_musix">Conteggiato su questo dispositivo con Brano</string>
     <string name="this_month">Questo mese</string>
     <string name="this_year">Quest\'anno</string>
     <string name="all_time">Sempre</string>
@@ -555,9 +556,9 @@
 
     <string name="add_addon">Aggiungi un componente aggiuntivo</string>
 
-    <string name="add_addon_detail">Collega MusiX a un server di componenti aggiuntivi che gestisci o di cui hai un link</string>
+    <string name="add_addon_detail">Collega Brano a un server di componenti aggiuntivi che gestisci o di cui hai un link</string>
 
-    <string name="addon_url_description">Incolla l\'URL del componente aggiuntivo — radice o manifest.json. MusiX leggerà i contenuti disponibili.</string>
+    <string name="addon_url_description">Incolla l\'URL del componente aggiuntivo — radice o manifest.json. Brano leggerà i contenuti disponibili.</string>
 
     <string name="advanced_options">Opzioni avanzate</string>
 
@@ -676,7 +677,7 @@
 
     <string name="sort_library">Ordina</string>
 
-    <string name="source_unrecognised">MusiX non riconosce questo link</string>
+    <string name="source_unrecognised">Brano non riconosce questo link</string>
 
     <string name="source_skipped_by_quality">Non usato su %1$s · qualità impostata su %2$s</string>
 
@@ -706,7 +707,7 @@
     <string name="smart_version_alignment">Allineamento audio intelligente</string>
     <string name="smart_version_alignment_subtitle">Analizza le forme d\'onda per trovare l\'esatto punto di riproduzione corrispondente</string>
 
-    <string name="equalizer_footer">Modella il suono dentro MusiX, prima che arrivi al sistema.</string>
+    <string name="equalizer_footer">Modella il suono dentro Brano, prima che arrivi al sistema.</string>
 
     <string name="equalizer_dynamic">Dinamico</string>
 
@@ -749,7 +750,7 @@
 
     <string name="system_equalizer_subtitle">Il pannello del tuo dispositivo</string>
 
-    <string name="system_equalizer_footer">Viene eseguito dopo quello di MusiX, sull’intera sessione audio. Usandoli entrambi si applicano entrambi.</string>
+    <string name="system_equalizer_footer">Viene eseguito dopo quello di Brano, sull’intera sessione audio. Usandoli entrambi si applicano entrambi.</string>
 
     <string name="eq_preset_flat">Piatto</string>
 
@@ -915,7 +916,7 @@
     <string name="show_queue_history">Mostra cronologia della coda</string>
     <string name="show_queue_history_subtitle">Mostra fino a 25 brani riprodotti sopra «In riproduzione» nella coda</string>
     <string name="not_enough_this_week">Ascolta ancora qualche brano questa settimana per sbloccare il tuo Replay.</string>
-    <string name="onboarding_title">Milioni di brani, in streaming su MusiX</string>
+    <string name="onboarding_title">Milioni di brani, in streaming su Brano</string>
     <string name="onboarding_name_prompt">Come vuoi che ti chiamiamo?</string>
     <string name="onboarding_name_hint">Il tuo nome</string>
     <string name="onboarding_name_footer">Gli amici lo vedono quando usi Ascolto condiviso. Potrai cambiarlo più tardi in Impostazioni.</string>
@@ -957,7 +958,7 @@
     <string name="lossless_verified">Verificato</string>
     <string name="lossless_verify_on_enable">Verifica all\'attivazione</string>
     <string name="lossless_verify_title">Verifica %1$s</string>
-    <string name="lossless_verify_browser_hint">Completa il controllo Cloudflare nel browser. MusiX finisce da sola.</string>
+    <string name="lossless_verify_browser_hint">Completa il controllo Cloudflare nel browser. Brano finisce da sola.</string>
     <string name="lossless_verified_toast">%1$s verificato</string>
     <string name="lossless_verify_failed">Verifica non riuscita</string>
     <string name="lossless_verify_unreachable">Servizio di verifica non raggiungibile</string>

@@ -425,7 +425,7 @@ private fun CardPreview(frames: LyricsCardFrames?, card: ImageBitmap, timeline: 
 
 /** Different from the Replay's, so a lyrics share and a replay share cannot overwrite each other. */
 private const val LYRICS_FILE_NAME = "lyrics.png"
-private const val LYRICS_FILE_PREFIX = "MusiX-lyrics"
+private const val LYRICS_FILE_PREFIX = "Brano-lyrics"
 
 /** The share video's frame rate: smooth enough for the sweep, half the work of 60. */
 private const val VIDEO_FPS = 30

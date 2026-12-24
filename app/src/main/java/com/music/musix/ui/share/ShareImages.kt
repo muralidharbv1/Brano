@@ -265,7 +265,7 @@ internal fun sendIntent(uri: Uri) = Intent(Intent.ACTION_SEND)
 internal suspend fun cacheForSharing(
     context: Context,
     bitmap: Bitmap,
-    fileName: String = "MusiX.png",
+    fileName: String = "Brano.png",
 ): Uri? = withContext(Dispatchers.IO) {
     runCatching {
         val folder = File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }
@@ -290,7 +290,7 @@ internal suspend fun saveToGallery(
     context: Context,
     bitmap: Bitmap,
     label: String,
-    prefix: String = "MusiX",
+    prefix: String = "Brano",
 ): Boolean = withContext(Dispatchers.IO) {
     val name = "$prefix-${label.replace(' ', '-').lowercase(Locale.ROOT)}.png"
     runCatching {
@@ -300,7 +300,7 @@ internal suspend fun saveToGallery(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
-                    "${Environment.DIRECTORY_PICTURES}/MusiX",
+                    "${Environment.DIRECTORY_PICTURES}/Brano",
                 )
             }
         }
