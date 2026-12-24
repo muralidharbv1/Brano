@@ -69,7 +69,7 @@ object AppUpdateChecker {
         // The mod build has its own package (see app/build.gradle.kts), and the
         // releases on GitHub carry the original package. Installing one would
         // add a second app rather than update this one, so it does not check.
-        if (BuildConfig.APPLICATION_ID != "com.music.musix.app") return@withContext
+        if (BuildConfig.APPLICATION_ID != "com.music.brano.app") return@withContext
         runCatching {
             val request = Request.Builder().url(LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->

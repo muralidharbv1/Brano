@@ -94,5 +94,5 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: MusiX-v2
+          name: Brano-v1
           path: app/build/outputs/apk/prod/release/*.apk
