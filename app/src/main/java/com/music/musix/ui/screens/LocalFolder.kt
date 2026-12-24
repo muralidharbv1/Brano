@@ -761,7 +761,6 @@ internal fun LocalFolderSelectionBar(
         )
     }
     val shape = RoundedCornerShape(14.dp)
-    val dark = isSystemInDarkTheme()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -775,14 +774,14 @@ internal fun LocalFolderSelectionBar(
             Icon(
                 Icons.Rounded.Check,
                 contentDescription = stringResource(R.string.select_all),
-                tint = if (dark) Color.White else MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
             )
         }
         Text(
             text = "$count ${stringResource(R.string.selected)}",
             style = MaterialTheme.typography.titleSmall,
-            color = if (dark) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         folder.onDownload?.let { download ->

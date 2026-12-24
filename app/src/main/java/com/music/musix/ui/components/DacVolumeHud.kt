@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeMute
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import android.view.KeyEvent
 import android.view.Window
 import androidx.compose.runtime.Composable
@@ -248,16 +249,10 @@ fun DacVolumeHud() {
                     .fillMaxHeight()
                     .shadow(10.dp, RoundedCornerShape(percent = 50), clip = false)
                     .clip(RoundedCornerShape(percent = 50))
-                    .then(
-                        if (reduceBlur) {
-                            Modifier.background(Color(0xFF0A0A0A).copy(alpha = 0.82f))
-                        } else {
-                            // A light frost, as iOS draws it: the page shows
-                            // through, blurred and only slightly darkened.
-                            Modifier.background(Color(0xFF0A0A0A))
-                        },
+                    .background(
+                        MaterialTheme.colorScheme.surface.copy(alpha = if (reduceBlur) 0.90f else 0.95f),
                     )
-                    .border(0.5.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(percent = 50))
+                    .border(0.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(percent = 50))
                     .pointerInput(Unit) {
                         var start = 0f
                         var travelled = 0f
@@ -300,7 +295,7 @@ fun DacVolumeHud() {
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .fillMaxHeight(fill.coerceIn(0f, 1f))
-                        .background(Color.White),
+                        .background(MaterialTheme.colorScheme.primary),
                 )
                 if (width > COMPACT_WIDTH + 18.dp) {
                     Icon(
@@ -310,8 +305,7 @@ fun DacVolumeHud() {
                             else -> Icons.AutoMirrored.Rounded.VolumeUp
                         },
                         contentDescription = null,
-                        // Dark where the white fill is behind it, as on iOS.
-                        tint = if (fill > 0.12f) Color(0xFF3A3A3C) else Color.White,
+                        tint = if (fill > 0.12f) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 12.dp)

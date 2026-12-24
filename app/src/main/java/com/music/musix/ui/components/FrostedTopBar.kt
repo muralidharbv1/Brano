@@ -384,14 +384,13 @@ private fun artworkPageSurface(
         .then(
             when {
                 useLiquidGlass -> Modifier.liquidGlass(shape)
-                true -> Modifier.background(container)
-                else -> Modifier.background(Color(0xFF0A0A0A))
+                else -> Modifier.background(container)
             },
         )
         // Keep the same explicit hairline as FloatingBottomBar. Liquid glass
         // also has its refractive highlight, but the navbar retains this edge
         // so these surfaces do as well.
-        .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+        .border(GLASS_EDGE_WIDTH, glassEdgeColor(), shape)
 }
 
 /**

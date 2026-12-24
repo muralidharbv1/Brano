@@ -79,13 +79,7 @@ fun AccountProfileSelector(
                 .padding(top = 56.dp, start = 20.dp, end = 20.dp)
                 .fillMaxWidth()
                 .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.background(Color(0xFF0A0A0A))
-                    },
-                )
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = {}),
         ) {
             LazyColumn {

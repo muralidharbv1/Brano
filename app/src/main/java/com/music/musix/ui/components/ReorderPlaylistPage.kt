@@ -127,9 +127,9 @@ fun ReorderPlaylistPage(
                 onClick = { onSave(order.toList()) },
                 enabled = changed && !saving,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                    disabledContainerColor = Color.White.copy(alpha = 0.16f),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                     disabledContentColor = palette.onBackgroundVariant,
                 ),
             ) {

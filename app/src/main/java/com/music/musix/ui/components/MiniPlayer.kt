@@ -194,20 +194,14 @@ fun MiniPlayer(
             .shadow(10.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(shape)
             .background(
-                // A shallow vertical gradient instead of a flat fill: the top
-                // catches a little more light, which rounds the pill off.
-                if (reduceDynamicBlur) {
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            MaterialTheme.colorScheme.surface,
-                        ),
-                    )
-                } else {
-                    Brush.verticalGradient(listOf(Color(0xFF17171D), Color(0xFF07070A)))
-                },
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        MaterialTheme.colorScheme.surface,
+                    ),
+                ),
             )
-            .border(0.6.dp, Color.White.copy(alpha = 0.12f), shape)
+            .border(0.6.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.

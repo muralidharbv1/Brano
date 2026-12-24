@@ -227,41 +227,14 @@ object AudioCache {
         val databaseProvider = StandaloneDatabaseProvider(context)
         migrateFromCacheDir(File(context.cacheDir, LEGACY_CACHE_DIR_NAME), dir, databaseProvider)
         cache = SimpleCache(dir, evictor, databaseProvider)
-        // Builds before album/explicit/video-aware and credit-aware matching
-        // may have cached a completely different recording under a YouTube
-        // track's `#alt` key.
-        // Those bytes otherwise outlive the matcher fix: playback serves them
-        // without resolving, then refuses the correct 320kbps replacement as
-        // no quality gain. Drop only the substitution-capable entries once;
-        // ordinary YouTube cache entries remain warm.
-        val state = context.getSharedPreferences(CACHE_STATE_PREFS, Context.MODE_PRIVATE)
-        // Replaces wiping the whole cache on every app update, which emptied
-        // the Cached songs folder each time a new build was installed. Only a
-        // build that actually changes what a key means, or how its bytes are
-        // laid out, bumps [CACHE_FORMAT]. An install that has never recorded a
-        // format is taken to be current rather than wiped.
-        val format = state.getInt(KEY_CACHE_FORMAT, -1)
-        if (format in 0 until CACHE_FORMAT) {
-            cache.keys.toList().forEach { runCatching { cache.removeResource(it) } }
-            TrackLog.d(TAG, "cleared the song cache for cache format $CACHE_FORMAT")
-        }
-        if (format != CACHE_FORMAT) state.edit().putInt(KEY_CACHE_FORMAT, CACHE_FORMAT).apply()
-        if (state.getInt(KEY_MATCHING_SCHEMA, 0) < MATCHING_SCHEMA) {
-            val stale = cache.keys.filter { it.endsWith(ALT_SUFFIX) }
-            stale.forEach { runCatching { cache.removeResource(it) } }
-            state.edit().putInt(KEY_MATCHING_SCHEMA, MATCHING_SCHEMA).apply()
-            TrackLog.d(TAG, "invalidated ${stale.size} source cache entries after matcher upgrade")
-        }
-        // Nothing is playing yet, so nothing an addon served is worth keeping —
-        // see [dropForeignEntries].
-        dropForeignEntries(keep = emptySet())
-        // A SimpleCache can only be opened once per process, so the ceiling
-        // moves by mutating this evictor rather than reopening the cache —
-        // see [DynamicLruCacheEvictor].
+        // Online songs and podcasts stream directly and are never cached on disk;
+        // purge any leftover entries from older versions off the main thread.
         scope.launch {
-            AppSettings.audioCacheLimitBytes.collect { maxBytes ->
-                evictor.maxBytes = maxBytes
-                evictor.applyNow(cache)
+            val stale = cache.keys.toList()
+            stale.forEach { runCatching { cache.removeResource(it) } }
+            if (stale.isNotEmpty()) {
+                TrackLog.d(TAG, "cleared ${stale.size} legacy online audio cache entries")
+                _contentsChanged.value++
             }
         }
     }
@@ -623,34 +596,7 @@ object AudioCache {
      * Remembers [songs]' metadata for the cache entries they are about to
      * fill, and backfills it into any entry already tagged without it.
      */
-    fun noteSongs(songs: List<Song>) {
-        val playable = songs.filter { it.localUri == null && it.videoId.isNotBlank() }
-        if (playable.isEmpty()) return
-        if (notedSongs.size > MAX_NOTED_SONGS) notedSongs.clear()
-        playable.forEach { notedSongs[it.videoId] = it }
-        if (!::cache.isInitialized) return
-        scope.launch {
-            val keys = cache.keys
-            playable.forEach { song ->
-                val base = cacheKeyBaseOf(song.videoId)
-                keys.filter { it == base || it.startsWith("$base#") }.forEach { key ->
-                    runCatching {
-                        val meta = cache.getContentMetadata(key)
-                        if (meta.get(META_ORIGIN, null as String?) == null) return@runCatching
-                        if (meta.get(META_TITLE, null as String?) != null &&
-                            meta.get(META_ART, null as String?) != null
-                        ) {
-                            return@runCatching
-                        }
-                        cache.applyContentMetadataMutations(
-                            key,
-                            ContentMetadataMutations().also { describe(it, song, null) },
-                        )
-                    }
-                }
-            }
-        }
-    }
+    fun noteSongs(songs: List<Song>) = Unit
 
     /**
      * The track [song] just became current, playing from [uri]: marks the
@@ -663,25 +609,7 @@ object AudioCache {
      * counted. If the entry doesn't exist yet, [recordServed] marks it as its
      * first bytes arrive.
      */
-    fun notePlayed(song: Song, uri: Uri?) {
-        if (song.localUri != null || song.videoId.isBlank()) return
-        if (playedIds.size > MAX_NOTED_SONGS) playedIds.clear()
-        playedIds += song.videoId
-        noteSongs(listOf(song))
-        if (!::cache.isInitialized || uri?.scheme != "MusiX") return
-        scope.launch {
-            val key = keyFactory.buildCacheKey(DataSpec(uri))
-            runCatching {
-                val meta = cache.getContentMetadata(key)
-                if (meta.get(META_ORIGIN, null as String?) == null) return@runCatching
-                if (meta.get(META_PLAYED, null as String?) != null) return@runCatching
-                cache.applyContentMetadataMutations(
-                    key,
-                    ContentMetadataMutations().set(META_PLAYED, "1"),
-                )
-            }
-        }
-    }
+    fun notePlayed(song: Song, uri: Uri?) = Unit
 
     /**
      * Tags the cache entry [spec] is filling with who is serving it.
@@ -696,45 +624,7 @@ object AudioCache {
      * it is evicted, discarded and cleared together with the bytes it
      * describes, and there is nothing to keep in step.
      */
-    fun recordServed(spec: DataSpec, servedUrl: String) {
-        if (!::cache.isInitialized) return
-        if (spec.uri.scheme != "MusiX") return
-        val mediaId = mediaIdIn(spec.uri) ?: return
-        val key = spec.key ?: keyFactory.buildCacheKey(spec)
-        val origin = originOf(spec.uri, mediaId, servedUrl)
-        val song = notedSongs[mediaId]
-        // Automix's analysis-only read: its own YouTube Opus download, made
-        // whatever the track is actually playing from. Never playback.
-        val analysis = AutomixAnalysisSource.requestsYouTubeOpus(
-            spec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
-        )
-        runCatching {
-            val meta = cache.getContentMetadata(key)
-            fun has(name: String) = meta.get(name, null as String?) != null
-            val usedByPlayback = has(META_PLAYBACK) || !analysis
-            val played = has(META_PLAYED) || (!analysis && mediaId in playedIds)
-            val tagged = meta.get(META_ORIGIN, null as String?) == origin.name &&
-                meta.get(META_MEDIA_ID, null as String?) == mediaId &&
-                has(META_PLAYBACK) == usedByPlayback &&
-                (usedByPlayback || has(META_ANALYSIS)) &&
-                has(META_PLAYED) == played
-            // Every re-open — a seek, a continuation fetch — passes through
-            // here. Only write when something would actually change.
-            if (tagged && (song == null || has(META_TITLE))) return
-            cache.applyContentMetadataMutations(
-                key,
-                ContentMetadataMutations().also { mutations ->
-                    mutations.set(META_ORIGIN, origin.name)
-                    mutations.set(META_MEDIA_ID, mediaId)
-                    if (usedByPlayback) mutations.set(META_PLAYBACK, "1") else mutations.set(META_ANALYSIS, "1")
-                    if (played) mutations.set(META_PLAYED, "1")
-                    describe(mutations, song, spec.uri)
-                },
-            )
-        }.onFailure {
-            TrackLog.d(TAG, "could not tag cache entry $key: ${it.message}", about = mediaId)
-        }
-    }
+    fun recordServed(spec: DataSpec, servedUrl: String) = Unit
 
     /**
      * Whose file [servedUrl] is.
@@ -1119,45 +1009,7 @@ object AudioCache {
      * through, and anything already there is served without a request.
      * Local file and content URIs bypass disk caching to prevent redundant writes.
      */
-    fun playbackFactory(upstream: DataSource.Factory): DataSource.Factory = DataSource.Factory {
-        val cacheDs = cacheFactory(upstream).createDataSource()
-        val upstreamDs = upstream.createDataSource()
-        object : DataSource {
-            private var activeDs: DataSource = cacheDs
-
-            override fun addTransferListener(transferListener: androidx.media3.datasource.TransferListener) {
-                cacheDs.addTransferListener(transferListener)
-                upstreamDs.addTransferListener(transferListener)
-            }
-
-            override fun open(dataSpec: DataSpec): Long {
-                val scheme = dataSpec.uri.scheme
-                // A manifest-typed item reads its manifest uncached too: its key is
-                // the track's own, and that falls back to a complete sibling — the
-                // Opus copy Automix analysis cached — so the DASH parser was handed
-                // audio bytes ("unterminated entity ref") and the track died.
-                // Its segments are plain https URLs and still cache under their own keys.
-                val manifestOpen = dataSpec.uri.getQueryParameter("manifest_reopen") != null
-                activeDs = if (scheme == "file" || scheme == "content" || manifestOpen) {
-                    upstreamDs
-                } else if (skipsCacheForDirect(dataSpec.uri)) {
-                    upstreamDs
-                } else {
-                    cacheDs
-                }
-                return activeDs.open(dataSpec)
-            }
-
-            override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-                activeDs.read(buffer, offset, length)
-
-            override fun getUri(): Uri? = activeDs.uri
-
-            override fun close() {
-                activeDs.close()
-            }
-        }
-    }
+    fun playbackFactory(upstream: DataSource.Factory): DataSource.Factory = upstream
 
     private fun cacheFactory(upstream: DataSource.Factory) = CacheDataSource.Factory()
         .setCache(cache)
@@ -1200,27 +1052,13 @@ object AudioCache {
     /**
      * A reader over [videoId]'s YouTube Opus, for the lyrics share video to
      * cut the song's audio from — and the URI to open it with.
+     * Streams directly without saving online audio to disk cache.
      *
-     * Always the Opus, whatever playback is using: Direct Source Stream, a
-     * source ranked above YouTube, JioSaavn or a lossless upgrade. The key is
-     * pinned to the plain `videoId` entry — the one reserved for YouTube's
-     * Opus, filled by Automix's analysis and by any play that wasn't
-     * substituted — rather than derived by [keyFactory], which would name the
-     * `#alt` entry an addon's file lives in whenever a source is ranked first.
-     * The URI carries [AutomixAnalysisSource]'s marker, so a gap the cache
-     * doesn't hold is resolved straight to YouTube.
-     *
-     * Null until the cache and the player's upstream exist.
+     * Null until the player's upstream exists.
      */
     fun opusShareSource(videoId: String): Pair<DataSource.Factory, Uri>? {
-        if (!::cache.isInitialized) return null
         val upstream = upstreamFactory ?: return null
-        val factory = CacheDataSource.Factory()
-            .setCache(cache)
-            .setUpstreamDataSourceFactory(upstream)
-            .setCacheKeyFactory { videoId }
-            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-        return factory to Uri.parse(AutomixAnalysisSource.opusUri(videoId))
+        return upstream to Uri.parse(AutomixAnalysisSource.opusUri(videoId))
     }
 
     private var job: Job? = null
@@ -1368,19 +1206,8 @@ object AudioCache {
                 // source has been pinned and every writer now resolves to it.
                 // Never a manifest's bytes: a progressive fetch would cache the
                 // XML as if it were audio, and DASH caches its own segments.
-                val cacheBytes = (!substitutable || warmed != null) && !pinnedToYouTube &&
-                    warmed?.let { StreamContainer.isManifest(it.url) } != true &&
-                    // Direct Source Stream plays a YouTube-filled entry past the
-                    // cache (see [skipsCacheForDirect]); a source's bytes written
-                    // after that head would mix two files.
-                    !(DirectSourceGate.isActive() && heldByYouTube(cacheKeyOf(Uri.parse("musix://watch?v=$next"))))
-                if (cacheBytes) {
-                    launch(TrackLog.about(next)) {
-                        delay(PREFETCH_DELAY_MS)
-                        fetch(next, 0, PRELOAD_BYTES)
-                        fetchWhole(next)
-                    }
-                }
+                // Only warm stream URLs in memory — never save online audio bytes to disk cache.
+                val cacheBytes = false
                 launch {
                     delay(PREFETCH_DELAY_MS)
                     for (id in videoIds.take(QUEUE_LOOKAHEAD + 1).let { if (cacheBytes) it.drop(1) else it }) {
@@ -1542,10 +1369,7 @@ object AudioCache {
         return "$key holds ${total / 1024}kB in ${spans.size} spans: $ranges"
     }
 
-    suspend fun warmRange(uri: Uri, position: Long, length: Long) {
-        val key = keyFactory.buildCacheKey(DataSpec(uri))
-        fetch(key, uri, position, length)
-    }
+    suspend fun warmRange(uri: Uri, position: Long, length: Long) = Unit
 
     /**
      * Video ids whose analysis copy has already been asked for this session.
@@ -1647,63 +1471,9 @@ object AudioCache {
     /**
      * Pulls the analysis head for [uri] if needed and waits until enough of
      * the opening is on disk to align two versions of a track.
-     *
-     * "Enough" is the whole opening a round asked for, or
-     * [MIN_ALIGNMENT_PREFIX_BYTES] for a head that was grown elsewhere. What it
-     * deliberately does *not* accept is part of a round that gave up halfway —
-     * a head that decodes for a handful of seconds caps how far the two cuts
-     * may be slid against each other, so a thirty-second difference comes back
-     * as an eight-second search reporting whatever noise it found. Handing
-     * that over as a measurement is how a swap ends up landing near the wrong
-     * second while looking like it worked, so the wait pulls again instead.
-     *
-     * @return whether the opening is fully on disk, `false` once no further
-     *   round can improve on it — the deadline passed, or
-     *   [MAX_ALIGNMENT_HEAD_ROUNDS] rounds all came up short.
+     * Disabled: online audio is never saved to disk cache.
      */
-    suspend fun awaitAnalysisHead(uri: Uri, timeoutMs: Long = 20_000L): Boolean {
-        if (!::cache.isInitialized) return false
-        val videoId = uri.getQueryParameter("v") ?: return false
-        if (alignmentHeadComplete(videoId)) return true
-        val opus = Uri.parse(AutomixAnalysisSource.opusUri(videoId))
-        // A previous round that wrote nothing would otherwise block retries
-        // for the rest of the session.
-        if (videoId !in analysisHeadsInFlight) {
-            analysisHeads.remove(videoId)
-        }
-        requestAnalysisHead(opus)
-        var rounds = 1
-        var askedAt = SystemClock.elapsedRealtime()
-        val deadline = askedAt + timeoutMs
-        while (SystemClock.elapsedRealtime() < deadline) {
-            if (alignmentHeadComplete(videoId)) return true
-            if (videoId !in analysisHeadsInFlight) {
-                if (rounds >= MAX_ALIGNMENT_HEAD_ROUNDS) return alignmentHeadComplete(videoId)
-                val now = SystemClock.elapsedRealtime()
-                if (now - askedAt >= HEAD_ROUND_SETTLE_MS) {
-                    // A round that got as far as its lock probe — the few
-                    // dozen kilobytes written before the stream underneath
-                    // them was refused — used to count as bytes on disk and
-                    // block every later attempt, so the wait sat out the
-                    // whole deadline against a head that was never going to
-                    // grow and the switch went ahead unaligned. Below
-                    // [MIN_ALIGNMENT_PREFIX_BYTES] there is nothing here a
-                    // measurement can act on, so the round may try again, and
-                    // each retry runs [clearPartialHead] first — which is what
-                    // keeps a part-written entry from splicing two encodings.
-                    // [MAX_ALIGNMENT_HEAD_ROUNDS] still bounds how often.
-                    if (alignmentPrefixBytes(videoId) < MIN_ALIGNMENT_PREFIX_BYTES) {
-                        analysisHeads.remove(videoId)
-                        requestAnalysisHead(opus)
-                        rounds++
-                    }
-                    askedAt = now
-                }
-            }
-            delay(40)
-        }
-        return alignmentHeadComplete(videoId)
-    }
+    suspend fun awaitAnalysisHead(uri: Uri, timeoutMs: Long = 20_000L): Boolean = false
 
     /**
      * Whether [videoId]'s opening is as complete as it is ever going to be:
@@ -1745,95 +1515,7 @@ object AudioCache {
         )
     }
 
-    fun requestAnalysisHead(uri: Uri) {
-        // Each of these gates used to stop a head dead with nothing in the
-        // log to show for it: an unwired cache or upstream looked from the
-        // outside exactly like a network that refuses everything.
-        if (!::cache.isInitialized) {
-            TrackLog.w(TAG, "analysis head for $uri not started: cache is not initialised")
-            return
-        }
-        if (upstreamFactory == null) {
-            TrackLog.w(TAG, "analysis head for $uri not started: no upstream yet")
-            return
-        }
-        val videoId = uri.getQueryParameter("v") ?: return
-        // One round per track per session, and it is sized correctly up front
-        // rather than grown into. See [analysisHeadSize] for why growing it was
-        // the wrong shape.
-        if (analysisHeads.putIfAbsent(videoId, true) != null) return
-        // Checked before the round is claimed, so the playback thread pays a set
-        // lookup per tick rather than queueing coroutines four times a second on
-        // top of a fetch that is still running.
-        if (!analysisHeadsInFlight.add(videoId)) return
-        scope.launch {
-            try {
-                val total = runCatching { StreamResolver.contentLength(videoId) }
-                    .onFailure {
-                        TrackLog.w(TAG, "contentLength failed for $videoId: ${it.message}", videoId)
-                    }
-                    .getOrNull() ?: 0L
-                val want = analysisHeadSize(total)
-                analysisHeadWant[videoId] = want
-                TrackLog.w(
-                    TAG,
-                    "analysis head round for $videoId: total=$total want=$want " +
-                        "held=${alignmentPrefixBytes(videoId)}",
-                    videoId,
-                )
-                if (!clearPartialHead(videoId, want)) {
-                    TrackLog.w(TAG, "analysis head round for $videoId skipped: partial is held elsewhere", videoId)
-                    return@launch
-                }
-                fetch(
-                    cacheKey = videoId,
-                    // Do not inherit a JioSaavn/lossless StreamChoice from
-                    // playback. The base key is reserved for the lightweight
-                    // YouTube Opus copy used by Automix analysis.
-                    uri = Uri.parse(AutomixAnalysisSource.opusUri(videoId)),
-                    position = 0,
-                    length = want,
-                    pinKey = true,
-                )
-                if (alignmentPrefixBytes(videoId) < MIN_ALIGNMENT_PREFIX_BYTES) {
-                    // The plain Opus copy would not come: on the networks where
-                    // its googlevideo resolve fails it never does, while
-                    // playback of the very same track is unbothered because it
-                    // reads whichever source the substitution chose — which is
-                    // also exactly what the direction that *works* measures
-                    // against. So when the pinned copy comes up short, pull
-                    // that copy instead: alignment opens the fullest copy on
-                    // disk anyway, and a failed head here otherwise costs the
-                    // whole switch its smart align while the swap goes ahead
-                    // regardless.
-                    pull(
-                        videoId,
-                        Uri.parse("musix://watch?v=$videoId"),
-                        0,
-                        want,
-                        /* pinKey = */ false,
-                    )
-                }
-                if (total > 0) recordContentLength(videoId, total)
-                val held = alignmentPrefixBytes(videoId)
-                if (held < MIN_ALIGNMENT_PREFIX_BYTES) {
-                    // The one line that says *this* fetch failed, as opposed to
-                    // the read-ahead chatter around it: every cause below
-                    // already logs its own message at debug, but nothing said
-                    // where a round ended or what it had to work with.
-                    TrackLog.w(
-                        TAG,
-                        "analysis head for $videoId came up short: " +
-                            "held=$held want=$want total=$total " +
-                            "(cause in the read-ahead lines around this one)",
-                        videoId,
-                    )
-                }
-            } finally {
-                analysisHeadsInFlight.remove(videoId)
-            }
-        }
-    }
+    fun requestAnalysisHead(uri: Uri) = Unit
 
     /**
      * How much of a track to pull for the analyzer, decided once from its real
@@ -2228,83 +1910,10 @@ object AudioCache {
         position: Long,
         length: Long,
         pinKey: Boolean = false,
-    ) {
-        if (upstreamFactory == null) return
-        if (cache.getCachedBytes(cacheKey, position, length) >= length) return
+    ) = Unit
 
-        // A cheap first knock rather than the whole range on the door.
-        // Losing this entry to another writer isn't something
-        // [CacheDataSource] surfaces as a failure — it quietly falls through
-        // to the network and hands the bytes to nobody, which looks exactly
-        // like a real fetch until the write is checked afterwards, because
-        // that check has always been the only way to tell "nobody's home"
-        // from "got it". Measured without this: a read-ahead fetch that had
-        // lost that race read a full [CHUNK_BYTES] from the network, found
-        // nothing had landed, and paid that again on every one of
-        // [MAX_ATTEMPTS] retries — nine megabytes for a track that was never
-        // going to cache, because whoever held the entry held it the whole
-        // time. A small probe reaches the same verdict for a fraction of
-        // the cost, and only a probe that actually lands is worth following
-        // with the rest of the range.
-        if (length > LOCK_PROBE_BYTES) {
-            pull(cacheKey, uri, position, LOCK_PROBE_BYTES, pinKey)
-            if (cache.getCachedBytes(cacheKey, position, LOCK_PROBE_BYTES) < LOCK_PROBE_BYTES) return
-        }
-        pull(cacheKey, uri, position, length, pinKey)
-    }
-
-    /** The actual network pull behind [fetch], unconditional and unchecked. */
-    private suspend fun pull(cacheKey: String, uri: Uri, position: Long, length: Long, pinKey: Boolean) {
-        val upstream = upstreamFactory ?: return
-
-        // Whose track this is, taken off the URI rather than off [cacheKey]:
-        // the key splits a track's renditions apart on purpose, and reading
-        // ahead is the clearest case there is of work logged nowhere near the
-        // track it is for. See [TrackLog.about].
-        val about = mediaIdIn(uri)
-        // Read-ahead is the app's largest consumer of bandwidth and, until this
-        // line existed, its most invisible: whole tracks were pulled down while
-        // a listener waited on a resolve for the track in front of them, and
-        // nothing in the log said so. Bracketing it is what makes the overlap
-        // between "reading ahead" and "waiting for sound" readable at all.
-        val fetchStart = SystemClock.elapsedRealtime()
-        TrackLog.d(TAG, "read-ahead fetching $cacheKey [$position, ${position + length})", about = about)
-
-        val source = readAheadCacheFactory(upstream)
-            .apply { if (pinKey) setCacheKeyFactory { cacheKey } }
-            .createDataSource()
-        val spec = DataSpec.Builder()
-            .setUri(uri)
-            .setPosition(position)
-            .setLength(length)
-            .build()
-        val writer = CacheWriter(source, spec, /* temporaryBuffer = */ null, /* listener = */ null)
-
-        runCatching {
-            withContext(Dispatchers.IO) {
-                // CacheWriter blocks in a read loop and checks this flag between
-                // reads; cancelling the coroutine alone would leave it running.
-                val handle = coroutineContext.job.invokeOnCompletion { writer.cancel() }
-                try {
-                    writer.cache()
-                } finally {
-                    handle.dispose()
-                }
-            }
-        }.onFailure {
-            // Expected on a skip, and never worth failing playback over — see
-            // [readAheadCacheFactory] for why this is now also the ordinary
-            // shape of losing the race to the player.
-            TrackLog.d(TAG, "read-ahead stopped for $cacheKey: ${it.message}", about = about)
-        }.onSuccess {
-            TrackLog.d(
-                TAG,
-                "read-ahead fetched $cacheKey [$position, ${position + length}) in " +
-                    "${SystemClock.elapsedRealtime() - fetchStart}ms",
-                about = about,
-            )
-        }
-    }
+    /** The actual network pull behind [fetch], disabled since online audio is never cached. */
+    private suspend fun pull(cacheKey: String, uri: Uri, position: Long, length: Long, pinKey: Boolean) = Unit
 }
 
 /** How many leading bytes [cachedContainerOf] needs to tell the containers apart. */

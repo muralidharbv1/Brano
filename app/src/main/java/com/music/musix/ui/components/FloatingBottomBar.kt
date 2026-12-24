@@ -160,10 +160,10 @@ fun FloatingBottomBar(
                 } else if (useGlass) {
                     Modifier.liquidGlass(shape = pillShape, surfaceTint = glassBarTint())
                 } else {
-                    Modifier.background(Color(0xFF0A0A0A))
+                    Modifier.background(container)
                 },
             )
-            .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, pillShape)
+            .border(GLASS_EDGE_WIDTH, glassEdgeColor(), pillShape)
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
         if (tabWidthPx > 0f) {

@@ -4,10 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.data.settings.AppSettings
 
@@ -35,6 +35,6 @@ fun TopBarBlur(
         modifier = modifier
             .fillMaxWidth()
             .height(topBarHeight())
-            .background(Color(0xFF0A0A0A)),
+            .background(MaterialTheme.colorScheme.background),
     )
 }

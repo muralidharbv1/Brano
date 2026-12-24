@@ -546,14 +546,8 @@ internal fun AlertScaffold(
             modifier = Modifier
                 .width(ALERT_WIDTH)
                 .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.background(Color(0xFF0A0A0A))
-                    },
-                )
-                .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(0.5.dp, MaterialTheme.colorScheme.outline, shape)
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },

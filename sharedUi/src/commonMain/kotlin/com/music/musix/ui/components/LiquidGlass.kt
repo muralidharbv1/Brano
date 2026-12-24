@@ -92,6 +92,14 @@ private const val GLASS_RESOLUTION_SCALE = 0.33f
 val GLASS_EDGE_WIDTH = 0.5.dp
 val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
 
+@Composable
+fun glassEdgeColor(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
+        Color.Black.copy(alpha = 0.10f)
+    } else {
+        GLASS_EDGE_COLOR
+    }
+
 /**
  * Icon and label colour for content sitting on a glass surface.
  *
@@ -174,7 +182,7 @@ fun Modifier.lightweightLiquidGlass(
                 Modifier
             },
         )
-        .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+        .border(GLASS_EDGE_WIDTH, glassEdgeColor(), shape)
 }
 
 /**
@@ -224,7 +232,7 @@ fun Modifier.liquidGlass(
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     if (reduceDynamicBlur) {
         return background(MaterialTheme.colorScheme.surface, shape)
-            .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+            .border(GLASS_EDGE_WIDTH, glassEdgeColor(), shape)
     }
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
