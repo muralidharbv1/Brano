@@ -8,16 +8,23 @@ import com.dokar.quickjs.binding.FunctionBinding
 import com.dokar.quickjs.binding.define
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Sandboxed QuickJS engine pool for executing module JS.
@@ -389,13 +396,14 @@ internal object QuickJsExecutor {
                     val url = resolveUrl(rawUrl, fetchBase)
 
                     TrackLog.d(TAG, "  → fetch $method ${redactModuleUrl(url)}")
-                    val (statusCode, responseBody) = fetchUrlSync(url, method, headersJson, body)
+                    val (statusCode, responseBody, responseHeaders) = fetchUrlAsync(url, method, headersJson, body)
                     TrackLog.d(TAG, "    HTTP $statusCode (${responseBody.length} bytes)")
 
                     val respObj = JSONObject().apply {
                         put("status", statusCode)
                         put("ok", statusCode in 200..299)
                         put("body", responseBody)
+                        put("headers", responseHeaders)
                     }
                     return respObj.toString()
                 }
@@ -437,6 +445,7 @@ internal object QuickJsExecutor {
                 }
                 var raw = JSON.parse(await __spine.fetch(url, method, headers, body));
                 var respBody = raw.body;
+                var respHeaders = raw.headers || {};
                 return {
                     ok: raw.ok,
                     status: raw.status,
@@ -445,7 +454,7 @@ internal object QuickJsExecutor {
                     text: function() { return respBody; },
                     arrayBuffer: function() { throw new Error('Not implemented'); },
                     clone: function() { return this; },
-                    headers: { get: function(k) { return null; } }
+                    headers: { get: function(k) { var v = respHeaders[String(k).toLowerCase()]; return v === undefined ? null : v; } }
                 };
             };
 
@@ -473,12 +482,18 @@ internal object QuickJsExecutor {
         }
     }
 
-    private fun fetchUrlSync(
+    private data class ModuleHttpResponse(
+        val code: Int,
+        val body: String,
+        val headers: JSONObject,
+    )
+
+    private suspend fun fetchUrlAsync(
         url: String,
         method: String,
         headersJson: String,
         body: String?,
-    ): Pair<Int, String> {
+    ): ModuleHttpResponse {
         val builder = Request.Builder().url(url)
 
         var hasUserAgent = false
@@ -508,9 +523,34 @@ internal object QuickJsExecutor {
             else -> builder.get()
         }
 
-        syncHttpClient.newCall(builder.build()).execute().use { response ->
-            val responseBody = response.body.string()
-            return response.code to responseBody
+        val call = syncHttpClient.newCall(builder.build())
+        return suspendCancellableCoroutine { cont ->
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    try {
+                        response.use { resp ->
+                            val respHeaders = JSONObject()
+                            for (i in 0 until resp.headers.size) {
+                                val name = resp.headers.name(i).lowercase(Locale.ROOT)
+                                val value = resp.headers.value(i)
+                                val prev = respHeaders.optString(name, "")
+                                respHeaders.put(name, if (prev.isEmpty()) value else "$prev, $value")
+                            }
+                            val responseBody = resp.body.string()
+                            if (cont.isActive) {
+                                cont.resume(ModuleHttpResponse(resp.code, responseBody, respHeaders))
+                            }
+                        }
+                    } catch (e: Throwable) {
+                        if (cont.isActive) cont.resumeWithException(e)
+                    }
+                }
+            })
         }
     }
 

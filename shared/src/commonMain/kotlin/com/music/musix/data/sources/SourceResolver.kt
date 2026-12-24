@@ -307,14 +307,14 @@ object SourceResolver {
         val failures = SourceFailures()
         val request = requestForNow()
         var everyoneAnswered = false
-        // In the listener's rank order, not the order they answer in: a quick JioSaavn 320 must
-        // not end the search while a Tidal or Qobuz ranked above it is still looking — taking the
-        // first answer did exactly that, and the lossless copy was cancelled mid-search. Each is
-        // waited on in turn for up to [DIRECT_BUDGET_MS]; past that the best-ranked answer already
-        // in hand plays rather than YouTube.
+        val wantsLossless = request is StreamRequest.Lossless
+        // Ask every higher-ranked source in parallel and take the first genuine
+        // lossless stream that arrives (first-come, first-served), instead of
+        // blocking behind a hung #1 source. A fast lossy answer is held rather
+        // than ending the search while any lossless-capable source is still running.
         val found = coroutineScope {
             val running = sources.map { source ->
-                async(failures) {
+                source to async(failures) {
                     matchAndStream(
                         source,
                         target,
@@ -323,13 +323,29 @@ object SourceResolver {
                         requireSharedArtist = target.artist.isNotBlank(),
                     )?.takeUnless { rejects(it) }?.let { source to it }
                 }
-            }
+            }.toMutableList()
+            var best: Pair<MusicSource, SourceStream>? = null
             try {
                 withTimeoutOrNull(DIRECT_BUDGET_MS) {
-                    running.firstNotNullOfOrNull { it.await() }.also { everyoneAnswered = it == null }
-                } ?: running.firstNotNullOfOrNull { if (it.isCompleted && !it.isCancelled) it.await() else null }
+                    while (running.isNotEmpty()) {
+                        val first = select {
+                            running.forEach { (_, job) -> job.onAwait { job } }
+                        }
+                        val ready = running.filter { (_, job) -> job === first || job.isCompleted }
+                        running -= ready.toSet()
+                        for ((_, job) in ready) {
+                            val hit = job.await() ?: continue
+                            if (isBetter(hit.second.format, best?.second?.format)) best = hit
+                        }
+                        val current = best
+                        if (current != null && (current.second.format.isLossless == true || !wantsLossless)) break
+                        if (current != null && running.none { (source, _) -> source.kind.canServeLossless }) break
+                    }
+                    everyoneAnswered = running.isEmpty() && best == null
+                }
+                best
             } finally {
-                running.forEach { it.cancel() }
+                running.forEach { (_, job) -> job.cancel() }
             }
         }
         // A source still searching when the budget ran out may have it: not a clean miss.
@@ -772,32 +788,59 @@ object SourceResolver {
         // so the log line at the end can say where the file came from, which is
         // the only record of it there will be once it is on disk.
         var best: Pair<MusicSource, SourceStream>? = null
-        for (source in bitExact) {
-            val stream = matchAndStream(
-                source,
-                target,
-                // The request the guard above already narrowed, rather than a
-                // second statement of it that could drift from the first.
-                request,
-                waitForAll = true,
-                strictLength = strictLength,
-            ) ?: continue
-            if (stream.format.isLossless == true) {
-                TrackLog.d(
-                    TAG,
-                    "download: '${target.title}' from ${source.displayName} at ${stream.format.summary}",
-                )
-                // Nothing is waiting on it any more, and leaving it running
-                // would hold this whole call open on a source whose answer has
-                // just been beaten by the requested premium rendition.
-                elsewhereBest.cancel()
-                return@coroutineScope stream
+        if (bitExact.isNotEmpty()) {
+            val running = bitExact.map { source ->
+                async {
+                    source to matchAndStream(
+                        source,
+                        target,
+                        // The request the guard above already narrowed, rather than a
+                        // second statement of it that could drift from the first.
+                        request,
+                        waitForAll = true,
+                        strictLength = strictLength,
+                    )
+                }
+            }.toMutableList()
+            try {
+                while (running.isNotEmpty()) {
+                    val first = select {
+                        running.forEach { candidate -> candidate.onAwait { candidate } }
+                    }
+                    val ready = listOf(first) + running.filter { it !== first && it.isCompleted }
+                    running -= ready.toSet()
+                    var losslessWinner: Pair<MusicSource, SourceStream>? = null
+                    for (done in ready) {
+                        val (source, stream) = done.await()
+                        if (stream == null) continue
+                        if (stream.format.isLossless == true) {
+                            if (losslessWinner == null || isBetter(stream.format, losslessWinner.second.format)) {
+                                losslessWinner = source to stream
+                            }
+                            continue
+                        }
+                        TrackLog.d(
+                            TAG,
+                            "${source.displayName} offered ${stream.format.summary} to download; not lossless",
+                        )
+                        if (isBetter(stream.format, best?.second?.format)) best = source to stream
+                    }
+                    if (losslessWinner != null) {
+                        val (source, stream) = losslessWinner
+                        TrackLog.d(
+                            TAG,
+                            "download: '${target.title}' from ${source.displayName} at ${stream.format.summary}",
+                        )
+                        // Nothing is waiting on it any more, and leaving it running
+                        // would hold this whole call open on a source whose answer has
+                        // just been beaten by the requested premium rendition.
+                        elsewhereBest.cancel()
+                        return@coroutineScope stream
+                    }
+                }
+            } finally {
+                running.forEach { it.cancel() }
             }
-            TrackLog.d(
-                TAG,
-                "${source.displayName} offered ${stream.format.summary} to download; not lossless",
-            )
-            if (isBetter(stream.format, best?.second?.format)) best = source to stream
         }
 
         // Nothing bit-exact anywhere — or nothing was being looked for.
@@ -1009,10 +1052,10 @@ object SourceResolver {
                 }
                 // Playback needs the first usable answer so sound can start.
                 // An upgrade is different: it runs while audio is already
-                // playing, and its caller explicitly requested every source's
-                // patient result. Let every source finish so a fast lower tier
-                // cannot cancel a later, better rendition.
-                if (best != null && !waitForAll) break
+                // playing, so a fast lossy answer must not cancel a slower
+                // lossless source. Once a genuine lossless stream has arrived,
+                // stop waiting on stragglers (first-come, first-served).
+                if (best != null && (!waitForAll || best.second.format.isLossless == true)) break
             }
             // Sound starts on the settle-for (JioSaavn's 320 while lossless was
             // asked for) without waiting, but the sources still searching are
