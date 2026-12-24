@@ -254,6 +254,7 @@ fun SettingsScreen(
     var pickingAutomixPerformance by remember { mutableStateOf(false) }
 
     val localMusicFolder = host.rememberLocalFolder(localMusicFolderUri)
+    val exportDownloadsFolder = host.rememberExportDownloadsFolder(exportDownloadsFolderUri)
     var confirmClearSongCache by remember { mutableStateOf(false) }
     var confirmClearAllCache by remember { mutableStateOf(false) }
     val version = host.versionName()
@@ -432,20 +433,23 @@ fun SettingsScreen(
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
                     onCheckedChange = AppSettings::setExportDownloads,
-                    subtitle = "Music/MusiX".takeIf { exportDownloads && exportDownloadsFolderUri.isBlank() },
+                    subtitle = "Music/Brano".takeIf { exportDownloads && exportDownloadsFolderUri.isBlank() },
                 )
             }
-            if (exportDownloads) {
-                val exportFolder = host.rememberExportDownloadsFolder(exportDownloadsFolderUri)
-                val exportFolderTitle = "Choose folder"
-                row(exportFolderTitle, "folder", "export", available = exportFolder != null) {
-                    SettingsRow(
-                        icon = Icons.Rounded.Folder,
-                        title = exportFolderTitle,
-                        subtitle = exportFolder?.label ?: "Not chosen",
-                        onClick = { exportFolder?.pick() },
-                    )
-                }
+            val exportFolderTitle = "Choose folder"
+            row(
+                exportFolderTitle,
+                "folder",
+                "export",
+                divided = false,
+                available = host.hasExportDownloads && exportDownloads && exportDownloadsFolder != null,
+            ) {
+                SettingsRow(
+                    icon = Icons.Rounded.Folder,
+                    title = exportFolderTitle,
+                    subtitle = exportDownloadsFolder?.label ?: "Not chosen",
+                    onClick = { exportDownloadsFolder?.pick() },
+                )
             }
         }
 

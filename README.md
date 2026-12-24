@@ -22,8 +22,8 @@ Get the APK from [Releases](https://github.com/muralidharbv1/MusiX/releases).
 
 | Phone | File |
 |---|---|
-| Most phones | `MusiX-v1-arm64-v8a.apk` |
-| Other phones | `MusiX-v1-universal.apk` |
+| Most phones | `Brano-v1-arm64-v8a.apk` |
+| Other phones | `Brano-v1-universal.apk` |
 
 Turn on "Install unknown apps" for the app you download with.
 
