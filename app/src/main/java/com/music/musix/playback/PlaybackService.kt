@@ -8744,7 +8744,7 @@ class PlaybackService : MediaLibraryService() {
          * download, engine init, search, then the stream URL — and short
          * enough that a dead server costs a pause rather than a stall.
          */
-        const val SUBSTITUTE_TIMEOUT_MS = 20_000L
+        const val SUBSTITUTE_TIMEOUT_MS = 60_000L
 
         /**
          * How much of a track has to be left for a mid-track quality swap to

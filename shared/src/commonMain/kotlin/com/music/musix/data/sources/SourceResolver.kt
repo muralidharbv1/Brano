@@ -747,106 +747,66 @@ object SourceResolver {
         val bitExact = if (wantsLossless) ranked.filter { it.kind.canServeLossless } else emptyList()
         val elsewhere = ranked - bitExact.toSet()
 
-        // Asked now, read at the end — and raced rather than walked, because
-        // these differ in speed by two orders of magnitude and the whole lookup
-        // is on a clock. See [bestAcross], which takes the first answer that
-        // clears the bar rather than the best of all of them: JioSaavn's four
-        // tenths of a second is what that rule is tuned for, and a module that
-        // beats it to the line with something thin is a case the floor below
-        // catches by sending the download to YouTube.
-        val elsewhereBest = async {
-            bestAcross(
-                elsewhere,
-                target,
-                // Their best lossy rendition, whichever rung is being served.
-                // Putting the lossless request to a source that cannot meet it
-                // would only come back marked [SourceStream.belowRequest] to
-                // say so.
-                StreamRequest.Best,
-                waitForAll = true,
-                strictLength = strictLength,
-            ) { source, stream ->
-                // Bit-exact audio is *over* budget on the High rung, not a
-                // bonus on it. Someone who picked High over Lossless picked the
-                // ~8MB file, and a FLAC filed under this setting would also be
-                // missed by the already-on-disk check in `Downloads.prepare`,
-                // which only looks for lossless extensions when the setting
-                // keeps lossless — so it would be re-downloaded every time.
-                val ok = wantsLossless || stream.format.isLossless != true
-                if (!ok) {
-                    TrackLog.d(
-                        TAG,
-                        "${source.displayName} offered ${stream.format.summary}; " +
-                            "more than this download asked for",
-                    )
-                }
-                ok
-            }
-        }
-
-        // The best lossy copy seen so far and who offered it — carried together
-        // so the log line at the end can say where the file came from, which is
-        // the only record of it there will be once it is on disk.
-        var best: Pair<MusicSource, SourceStream>? = null
-        if (bitExact.isNotEmpty()) {
-            val running = bitExact.map { source ->
+        if (wantsLossless) {
+            if (bitExact.isEmpty()) return@coroutineScope null
+            val losslessHits = bitExact.map { source ->
                 async {
                     source to matchAndStream(
                         source,
                         target,
-                        // The request the guard above already narrowed, rather than a
-                        // second statement of it that could drift from the first.
                         request,
                         waitForAll = true,
                         strictLength = strictLength,
                     )
                 }
-            }.toMutableList()
-            try {
-                while (running.isNotEmpty()) {
-                    val first = select {
-                        running.forEach { candidate -> candidate.onAwait { candidate } }
-                    }
-                    val ready = listOf(first) + running.filter { it !== first && it.isCompleted }
-                    running -= ready.toSet()
-                    var losslessWinner: Pair<MusicSource, SourceStream>? = null
-                    for (done in ready) {
-                        val (source, stream) = done.await()
-                        if (stream == null) continue
-                        if (stream.format.isLossless == true) {
-                            if (losslessWinner == null || isBetter(stream.format, losslessWinner.second.format)) {
-                                losslessWinner = source to stream
-                            }
-                            continue
-                        }
-                        TrackLog.d(
-                            TAG,
-                            "${source.displayName} offered ${stream.format.summary} to download; not lossless",
-                        )
-                        if (isBetter(stream.format, best?.second?.format)) best = source to stream
-                    }
-                    if (losslessWinner != null) {
-                        val (source, stream) = losslessWinner
-                        TrackLog.d(
-                            TAG,
-                            "download: '${target.title}' from ${source.displayName} at ${stream.format.summary}",
-                        )
-                        // Nothing is waiting on it any more, and leaving it running
-                        // would hold this whole call open on a source whose answer has
-                        // just been beaten by the requested premium rendition.
-                        elsewhereBest.cancel()
-                        return@coroutineScope stream
-                    }
+            }.mapNotNull { job ->
+                val (source, stream) = job.await()
+                if (stream == null) return@mapNotNull null
+                if (stream.format.isLossless == true) {
+                    source to stream
+                } else {
+                    TrackLog.d(
+                        TAG,
+                        "${source.displayName} offered ${stream.format.summary} to download; not lossless",
+                    )
+                    null
                 }
-            } finally {
-                running.forEach { it.cancel() }
+            }.sortedWith(
+                compareByDescending<Pair<MusicSource, SourceStream>> { it.second.format.losslessScore }
+                    .thenByDescending { it.second.format.kbps ?: 0 },
+            )
+            val (winner, chosen) = losslessHits.firstOrNull() ?: run {
+                TrackLog.d(
+                    TAG,
+                    "download: no lossless stream found for '${target.title}'; downloading from YouTube",
+                )
+                return@coroutineScope null
             }
+            TrackLog.d(
+                TAG,
+                "download: '${target.title}' from ${winner.displayName} at ${chosen.format.summary} " +
+                    "(best of ${losslessHits.size} lossless)",
+            )
+            return@coroutineScope chosen
         }
 
-        // Nothing bit-exact anywhere — or nothing was being looked for.
-        // Whatever is left competes on rendition alone, wherever it came from.
-        elsewhereBest.await()?.let { (source, stream) ->
-            if (isBetter(stream.format, best?.second?.format)) best = source to stream
+        // Non-lossless download (High/Medium/Low): pick the best lossy source over YouTube's AAC.
+        val best = bestAcross(
+            elsewhere,
+            target,
+            StreamRequest.Best,
+            waitForAll = true,
+            strictLength = strictLength,
+        ) { source, stream ->
+            val ok = stream.format.isLossless != true
+            if (!ok) {
+                TrackLog.d(
+                    TAG,
+                    "${source.displayName} offered ${stream.format.summary}; " +
+                        "more than this download asked for",
+                )
+            }
+            ok
         }
         val (winner, chosen) = best ?: return@coroutineScope null
         if (!beatsYouTubeAac(chosen.format)) {
@@ -1435,7 +1395,7 @@ object SourceResolver {
     private const val UPGRADE_DRIFT_SEC = 2
 
     /** How long a direct lookup waits on higher-ranked sources; inside the phone's 15s wait. */
-    private const val DIRECT_BUDGET_MS = 12_000L
+    private const val DIRECT_BUDGET_MS = 60_000L
 
     /**
      * How close two runtimes have to be to be the same cut of a song.
