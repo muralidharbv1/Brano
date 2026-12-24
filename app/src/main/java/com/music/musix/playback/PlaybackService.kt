@@ -1274,7 +1274,7 @@ class PlaybackService : MediaLibraryService() {
                 .setChannelId(CHANNEL_ID)
                 .setChannelName(R.string.playback_channel_name)
                 .build()
-                .apply { setSmallIcon(R.drawable.ic_notification_logo) },
+                .apply { setSmallIcon(R.drawable.ic_notification_empty) },
         )
 
         // Both the player screen and notification route their Shuffle command
@@ -3855,10 +3855,12 @@ class PlaybackService : MediaLibraryService() {
             withContext(Dispatchers.Main) {
                 val live = this@PlaybackService.player ?: return@withContext
                 if (live.currentMediaItem?.mediaId != mediaId) return@withContext
+                val shouldPlay = live.playWhenReady || live.playbackState == Player.STATE_IDLE
                 swappingMediaId = mediaId
                 live.replaceMediaItem(live.currentMediaItemIndex, fallback)
-                live.seekTo(live.currentMediaItemIndex, position)
+                live.seekTo(live.currentMediaItemIndex, position.coerceAtLeast(0L))
                 live.prepare()
+                if (shouldPlay) live.play()
             }
         }
         return true
@@ -4002,9 +4004,11 @@ class PlaybackService : MediaLibraryService() {
                 // current item then would rewrite whatever the listener skipped
                 // to instead.
                 if (live.currentMediaItem?.mediaId != mediaId) return@withContext
+                val shouldPlay = live.playWhenReady || live.playbackState == Player.STATE_IDLE
                 live.replaceMediaItem(live.currentMediaItemIndex, declared)
-                live.seekTo(live.currentMediaItemIndex, position)
+                live.seekTo(live.currentMediaItemIndex, position.coerceAtLeast(0L))
                 live.prepare()
+                if (shouldPlay) live.play()
             }
         }
         return true
@@ -4614,6 +4618,7 @@ class PlaybackService : MediaLibraryService() {
                     putBoolean(EXTRA_QUALITY_UPGRADED, true)
                 })
                 .build()
+            val shouldPlay = player.playWhenReady || player.playbackState == Player.STATE_IDLE
             player.replaceMediaItem(
                 player.currentMediaItemIndex,
                 now.item.buildUpon()
@@ -4626,8 +4631,9 @@ class PlaybackService : MediaLibraryService() {
                 ?: "Upgrade"
             NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
             NerdStats.recordSource(mediaId, upgradedSourceName)
-            player.seekTo(player.currentMediaItemIndex, now.position)
+            player.seekTo(player.currentMediaItemIndex, now.position.coerceAtLeast(0L))
             player.prepare()
+            if (shouldPlay) player.play()
             QualityUpgrade.unshelve(mediaId)
             TrackLog.d("MusiX", "upgraded to ${stream.format.summary} at ${now.position}ms ($upgradedSourceName)")
             watchUpgrade(mediaId, now.uri, now.position, now.duration, previousFormat)
@@ -5064,6 +5070,7 @@ class PlaybackService : MediaLibraryService() {
             }
             swappingMediaId = mediaId
             val abandoned = item.localConfiguration?.uri
+            val shouldPlay = player.playWhenReady || player.playbackState == Player.STATE_IDLE
             player.replaceMediaItem(
                 player.currentMediaItemIndex,
                 item.buildUpon()
@@ -5073,8 +5080,9 @@ class PlaybackService : MediaLibraryService() {
                     .setMimeType(null)
                     .build(),
             )
-            player.seekTo(player.currentMediaItemIndex, position)
+            player.seekTo(player.currentMediaItemIndex, position.coerceAtLeast(0L))
             player.prepare()
+            if (shouldPlay) player.play()
             // Whatever the replacement wrote is a prefix of a file nothing will
             // ever finish, under a key the *next* upgrade of this track would
             // key to as well — see [AudioCache.discardRendition]. Off the main
