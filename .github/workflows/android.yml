@@ -14,20 +14,85 @@ jobs:
           distribution: 'temurin'
           cache: gradle
       - name: Signing key
+        env:
+          MUSIX_MOD_RELEASE_JKS: ${{ secrets.MUSIX_MOD_RELEASE_JKS }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > MusiX-release.jks
-          {
-            echo "storeFile=MusiX-release.jks"
-            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
-            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
-            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
-          } > keystore.properties
+          set -euo pipefail
+          if [ -z "${MUSIX_MOD_RELEASE_JKS}" ] || [ -z "${KEYSTORE_PROPERTIES}" ]; then
+            echo "::error::Missing MUSIX_MOD_RELEASE_JKS or KEYSTORE_PROPERTIES secret."
+            exit 1
+          fi
+
+          # Strip whitespace/newlines so wrapped base64 still decodes cleanly.
+          if ! printf '%s' "${MUSIX_MOD_RELEASE_JKS}" | tr -d ' \t\r\n' | base64 -d > MusiX-mod-release.jks; then
+            echo "::error::MUSIX_MOD_RELEASE_JKS is not valid base64. Encode the raw .jks file with: [Convert]::ToBase64String([IO.File]::ReadAllBytes('MusiX-mod-release.jks')) | Set-Clipboard"
+            exit 1
+          fi
+
+          # Normalize line endings and point storeFile at the decoded keystore in the repo root.
+          python3 - <<'PY'
+          import os, pathlib
+
+          raw = os.environ["KEYSTORE_PROPERTIES"].replace("\r\n", "\n").replace("\r", "\n")
+          lines = []
+          found_store_file = False
+          for line in raw.splitlines():
+              stripped = line.strip()
+              if stripped.startswith("storeFile="):
+                  lines.append("storeFile=MusiX-mod-release.jks")
+                  found_store_file = True
+              else:
+                  lines.append(line)
+          if not found_store_file:
+              lines.insert(0, "storeFile=MusiX-mod-release.jks")
+          pathlib.Path("keystore.properties").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+          # Verify the keystore and properties before running the full Gradle build (without printing secrets).
+          python3 - <<'PY'
+          import os, pathlib, subprocess, sys
+
+          props = {}
+          for line in pathlib.Path("keystore.properties").read_text(encoding="utf-8").splitlines():
+              s = line.strip()
+              if not s or s.startswith("#") or "=" not in s:
+                  continue
+              k, v = s.split("=", 1)
+              props[k.strip()] = v.strip()
+
+          for req in ("storeFile", "storePassword", "keyAlias", "keyPassword"):
+              if not props.get(req):
+                  print(f"::error::KEYSTORE_PROPERTIES is missing or empty for '{req}'.")
+                  sys.exit(1)
+
+          env = os.environ.copy()
+          env["KS_PASS"] = props["storePassword"]
+          res = subprocess.run(
+              ["keytool", "-list", "-keystore", props["storeFile"], "-alias", props["keyAlias"], "-storepass:env", "KS_PASS"],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.PIPE,
+              text=True,
+              env=env,
+          )
+          if res.returncode != 0:
+              print("::error::Failed to open keystore with the provided alias/password.")
+              print(res.stdout + res.stderr)
+              sys.exit(1)
+          print("Keystore verified successfully.")
+          PY
+
           echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: Build
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleProdRelease
+          ls -la app/build/outputs/apk/prod/release/
+          if compgen -G "app/build/outputs/apk/prod/release/*unsigned*.apk" > /dev/null; then
+            echo "::error::Build produced unsigned APK(s)."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: MusiX-v1
+          name: MusiX-v2
           path: app/build/outputs/apk/prod/release/*.apk

@@ -41,8 +41,8 @@ buildscript {
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["musixVersionCode"] = 1
-extra["musixVersionName"] = "v1"
+extra["musixVersionCode"] = 2
+extra["musixVersionName"] = "v2"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",
