@@ -71,6 +71,9 @@ interface SettingsHost {
     /** false hides the Liquid Glass switch: it gates Android's own nav bar, which iOS replaces with the always-glass GlassNavBar. */
     val hasLiquidGlassOption: Boolean get() = true
 
+    /** Optional launcher icon picker row shown in Advanced & experimental options (Android). */
+    val appIconRow: (@Composable () -> Unit)? get() = null
+
     /** Open a web link in the browser. Null hides the GitHub / Developer rows. */
     val openUrl: ((String) -> Unit)? get() = null
 

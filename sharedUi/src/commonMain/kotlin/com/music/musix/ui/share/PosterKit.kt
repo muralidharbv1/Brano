@@ -222,8 +222,8 @@ internal fun DrawScope.logo(painter: Painter?, right: Float, baseline: Float) {
     }
 }
 
-internal const val LOGO_W = 34f
-internal const val LOGO_H = 44f
+internal const val LOGO_W = 38f
+internal const val LOGO_H = 38f
 
 // ── Backdrop ───────────────────────────────────────────────────────────────
 

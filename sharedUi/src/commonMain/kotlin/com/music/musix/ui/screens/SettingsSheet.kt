@@ -1218,6 +1218,9 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
             }
+            host.appIconRow?.let { appIconRow ->
+                row("App icon", "icon", "launcher", "logo", "red") { appIconRow() }
+            }
         }
 
         // Must stay last in the page on every screen: MusiX GitHub and its

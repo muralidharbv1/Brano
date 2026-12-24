@@ -322,5 +322,5 @@ private const val POSTER_W = 1080
 private const val POSTER_H = 1920
 
 /** The mark's drawn size. 219.55×281.52 in the vector, so this keeps its proportions. */
-private const val LOGO_W = 34f
-private const val LOGO_H = 44f
+private const val LOGO_W = 38f
+private const val LOGO_H = 38f

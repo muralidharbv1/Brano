@@ -10,11 +10,42 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
+import com.music.musix.AppIcon
 import com.music.musix.R
 import com.music.musix.data.LocalMediaRepository
 import com.music.musix.data.settings.AppSettings
@@ -27,7 +58,9 @@ import com.music.musix.ui.screens.AudioOutputInfo
 import com.music.musix.ui.screens.BitPerfectUi
 import com.music.musix.ui.screens.DacVolumeUi
 import com.music.musix.ui.screens.LocalMusicFolder
+import com.music.musix.ui.screens.ROW_INSET
 import com.music.musix.ui.screens.SettingsHost
+import com.music.musix.ui.screens.SettingsRow
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +148,7 @@ object AndroidSettingsHost : SettingsHost {
     override val hasSongCache get() = true
     override val hasCacheFolder get() = true
     override val hasBackgroundService get() = true
+    override val appIconRow: (@Composable () -> Unit) = { AppIconPicker() }
 
     override val openUrl: (String) -> Unit = { url ->
         val context = appContext
@@ -209,6 +243,69 @@ object AndroidSettingsHost : SettingsHost {
                 listOf("remote_art", "shared").forEach { java.io.File(context.cacheDir, it).deleteRecursively() }
             }.start()
             Toast.makeText(context, context.getString(R.string.all_cache_cleared), Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+@Composable
+private fun AppIconPicker() {
+    val context = LocalContext.current
+    var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
+    SettingsRow(icon = Icons.Rounded.Apps, title = stringResource(R.string.app_icon))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AppIcon.entries.forEach { option ->
+            val selected = option == selectedIcon
+            val tile = RoundedCornerShape(18.dp)
+            Column(
+                modifier = Modifier
+                    .width(76.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable {
+                        if (selectedIcon != option) {
+                            selectedIcon = option
+                            AppIcon.apply(context, option)
+                        }
+                    }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(tile)
+                        .then(
+                            if (selected) {
+                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, tile)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(option.previewRes),
+                        contentDescription = stringResource(option.labelRes),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                Text(
+                    text = stringResource(option.labelRes),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
     }
 }
