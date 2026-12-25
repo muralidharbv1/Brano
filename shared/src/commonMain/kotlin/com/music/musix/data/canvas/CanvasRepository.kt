@@ -1,0 +1,207 @@
+package com.music.musix.data.canvas
+
+import com.music.musix.data.DebugLog as Log
+import com.music.musix.data.model.Song
+import com.music.musix.data.settings.AppSettings
+import com.music.musix.platform.ioDispatcher
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Finds the looping video that belongs behind a track's or a release's cover
+ * art — Apple's motion artwork.
+ *
+ * Three sources, asked in turn until one answers. They cover genuinely
+ * different ground rather than being three routes to the same catalogue:
+ * Apple has the most, Tidal has square covers on a lot of what Apple misses,
+ * and the community index is the only one that reaches back catalogue.
+ *
+ * Every one of them is a public endpoint belonging to someone else, reached
+ * without an account, and all of them will confidently answer a search with
+ * the wrong record. So the shape of this is: ask, then re-check the answer
+ * against what was asked for ([CanvasArtwork.matches]), and treat any failure
+ * — network, parse, mismatch — as simply no canvas. The still art is always
+ * underneath, so nothing here can break the player or the album page.
+ *
+ * Results are cached, misses included: nothing having a canvas is the common
+ * case, and without negative caching every revisit would pay for three
+ * lookups again to learn the same thing.
+ */
+object CanvasRepository {
+
+    private const val TAG = "CanvasRepository"
+    private const val CACHE_SIZE = 64
+
+    /**
+     * A settled answer for one track or release.
+     *
+     * [withAlbum] records whether the album name was known when this was
+     * worked out. It is the one thing that can turn a miss into a hit later:
+     * the album is what makes the catalogue searches land, and on the player
+     * it resolves a beat after the track starts. A miss reached without it is
+     * therefore provisional; everything else is final.
+     */
+    private class Entry(val artwork: CanvasArtwork?, val withAlbum: Boolean)
+
+    // Insertion-ordered; [lookup] and [store] keep it least-recently-used.
+    private val cache = LinkedHashMap<String, Entry>()
+    private val guard = SynchronizedObject()
+
+    private fun lookup(key: String): Entry? = synchronized(guard) { cache.remove(key)?.also { cache[key] = it } }
+
+    private fun store(key: String, entry: Entry) = synchronized(guard) {
+        cache.remove(key)
+        cache[key] = entry
+        if (cache.size > CACHE_SIZE) cache.remove(cache.keys.first())
+    }
+
+    // Skipping through a queue fires a lookup per track. Serialising them
+    // keeps three providers' worth of requests off the wire at once, and means
+    // a track that was already resolved by the time its turn comes up is
+    // answered from the cache instead of fetched again.
+    private val lock = Mutex()
+
+    /**
+     * The canvas for [song], or null when there isn't one. Never throws.
+     *
+     * A local file with no catalogue identity (no [Song.videoId]) is answered
+     * as a miss without a request — there is nothing to search on.  Downloaded
+     * tracks carry a videoId and full metadata, so they get the same canvas
+     * lookup as streaming ones; network guards live in the caller
+     * ([NowPlayingScreen], which checks [AppSettings.canvasOverCellular]).
+     */
+    suspend fun canvasFor(song: Song): CanvasArtwork? {
+        // Only skip when there is no catalogue identity to search on.
+        if (song.videoId.isBlank() && (song.localUri != null || song.localPath != null)) return null
+
+        val title = song.title.cleaned()
+        val artist = song.artist.cleaned()
+        if (title.isBlank() || artist.isBlank()) return null
+
+        // Keyed on the track alone. The album is deliberately not part of
+        // this: it arrives after the player opens, and keying on it made the
+        // late arrival look like a different question and run the whole chain
+        // a second time. [reusable] decides when the earlier answer still
+        // stands instead.
+        val album = song.albumName
+        val key = cacheKey("song|${song.videoId}")
+
+        Log.d(TAG, "lookup '$title' by '$artist' (album '$album')")
+        return resolve(key, album != null) {
+            firstHit(
+                { AppleMusicCanvas.search(title, artist, album) },
+                { TidalCanvas.search(title, artist, album) },
+                { CommunityCanvas.search(title, artist, album) },
+            ) { it.matches(title, artist, album) }
+        }
+    }
+
+    /**
+     * A canvas already worked out for [song], without going near the network.
+     *
+     * Lets a caller paint what it knows before it starts waiting on anything —
+     * reopening the player on a track resolved a minute ago should not go
+     * through the settling delay again to arrive back at the same clip.
+     */
+    fun cached(song: Song): CanvasArtwork? {
+        return lookup(cacheKey("song|${song.videoId}"))?.artwork
+    }
+
+    /**
+     * The canvas for a release, for the album page's header artwork.
+     *
+     * A separate lookup rather than the first track's: the services hang
+     * motion artwork off the album, so asking for it directly is both fewer
+     * requests and a better match than picking a song and hoping it sits on
+     * the right edition.
+     */
+    suspend fun canvasForAlbum(album: String, artist: String): CanvasArtwork? {
+        val name = album.cleaned()
+        val credit = artist.cleaned()
+        if (name.isBlank() || credit.isBlank()) return null
+
+        return resolve(cacheKey("album|$name|$credit"), withAlbum = true) {
+            firstHit(
+                { AppleMusicCanvas.searchAlbum(name, credit) },
+                { TidalCanvas.searchAlbum(name, credit) },
+                { CommunityCanvas.searchAlbum(name, credit) },
+            ) { it.matches(name, credit, name) }
+        }
+    }
+
+    private fun cacheKey(base: String): String = base
+
+    private suspend fun resolve(
+        key: String,
+        withAlbum: Boolean,
+        lookUp: suspend () -> CanvasArtwork?,
+    ): CanvasArtwork? = lock.withLock {
+        lookup(key)?.let { if (it.reusable(withAlbum)) return@withLock it.artwork }
+        val found = withContext(ioDispatcher) { lookUp() }
+        store(key, Entry(found, withAlbum))
+        Log.d(TAG, "lookup settled: ${found?.let { "canvas found" } ?: "no canvas"} (withAlbum=$withAlbum)")
+        found
+    }
+
+    /**
+     * Whether this answer can stand in for a lookup that now knows [withAlbum].
+     *
+     * A hit is a hit — the album could only have confirmed it. A miss stands
+     * too, unless it was reached blind and there is now an album name to try,
+     * which is the one case worth spending a second round of requests on.
+     */
+    private fun Entry.reusable(withAlbum: Boolean): Boolean =
+        artwork != null || this.withAlbum || !withAlbum
+
+    /**
+     * The first source that answers with something that survives [accept].
+     *
+     * Sources are passed unevaluated so each is only reached — and only paid
+     * for — if the ones before it came up empty. One that throws is treated as
+     * one that found nothing: none of these hosts are ours, and a missing
+     * canvas is not worth surfacing as an error.
+     */
+    private suspend fun firstHit(
+        vararg sources: suspend () -> CanvasArtwork?,
+        accept: (CanvasArtwork) -> Boolean,
+    ): CanvasArtwork? {
+        for ((index, source) in sources.withIndex()) {
+            Log.d(TAG, "trying source #$index")
+            val found = runCatching { source() }
+                .onFailure { Log.d(TAG, "source failed: ${it.message}") }
+                .getOrNull()
+            if (found == null) {
+                Log.d(TAG, "source #$index: no canvas")
+                continue
+            }
+            if (!accept(found)) {
+                Log.d(TAG, "rejected '${found.title}' by '${found.artist}' (album '${found.album}')")
+                continue
+            }
+            Log.d(TAG, "source #$index: canvas url found")
+            return found
+        }
+        return null
+    }
+
+    /**
+     * YouTube Music titles carry packaging the catalogue services never see —
+     * "| Official Video", bracketed tags, "(Lyrical)". Searching with it finds
+     * nothing and matching against it rejects everything, so it comes off
+     * before either. Same treatment as the lyrics lookup gives it.
+     */
+    private fun String.cleaned(): String = replace(NOISE, " ")
+        .substringBefore(" | ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .ifBlank { this }
+
+    private val NOISE = Regex(
+        """\((?:from|official|lyrical|video|audio)[^)]*\)|\[[^]]*]|""" +
+            """\b(?:official (?:video|audio|music video)|lyrical|full song|4k video)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+}
