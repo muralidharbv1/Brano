@@ -1236,7 +1236,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Code,
                         title = "Brano GitHub",
                         subtitle = "APK downloads and releases",
-                        onClick = { openUrl("https://github.com/muralidharbv1/Brano/releases") },
+                        onClick = { openUrl("https://github.com/muralidharbv1/Brano/releases/tag/brano-v1") },
                     )
                 }
                 row("Brano Developer", divided = true) {

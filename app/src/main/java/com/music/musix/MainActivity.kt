@@ -126,6 +126,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.music.musix.auth.WebSessionMode
@@ -133,7 +136,9 @@ import com.music.musix.auth.YtMusicLoginScreen
 import com.music.musix.data.AppUpdateChecker
 import com.music.musix.data.LocalMediaRepository
 import com.music.musix.data.NerdStats
+import com.music.musix.data.RemoteAccessLock
 import com.music.musix.data.TrackLog
+import com.music.musix.ui.components.AccessLockScreen
 import com.music.musix.data.innertube.InnertubeParser
 import com.music.musix.data.model.BrowseType
 import com.music.musix.data.model.HomeShelf
@@ -345,6 +350,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        RemoteAccessLock.init(this)
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time MusiXApp first reads it.
         PlayerDeepLink.consume(intent)
@@ -852,6 +858,38 @@ private fun MusiXApp(
     }
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
+    val accessState by RemoteAccessLock.state.collectAsStateWithLifecycle()
+    val accessChecking by RemoteAccessLock.checking.collectAsStateWithLifecycle()
+    val accessLifecycleOwner = LocalLifecycleOwner.current
+    val accessScope = rememberCoroutineScope()
+    LaunchedEffect(account?.email, account?.name) {
+        RemoteAccessLock.check(
+            context = context,
+            accountName = account?.name,
+            accountEmail = account?.email,
+            force = true,
+        )
+    }
+    DisposableEffect(accessLifecycleOwner, account?.email, account?.name) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                accessScope.launch {
+                    RemoteAccessLock.check(
+                        context = context,
+                        accountName = account?.name,
+                        accountEmail = account?.email,
+                    )
+                }
+            }
+        }
+        accessLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { accessLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(accessState, controller, player.isPlaying) {
+        if (accessState !is RemoteAccessLock.State.Unlocked && player.isPlaying) {
+            controller?.pause()
+        }
+    }
     // A resume in a party is performed on the instant the server schedules, not
     // when it was pressed, and nothing about the player moves in between — so
     // the transport spends that round trip drawn as though the tap never landed.
@@ -4361,7 +4399,17 @@ private fun MusiXApp(
             OnboardingScreen(
                 signedIn = signedIn,
                 initialName = account?.name.orEmpty(),
-                onNameChosen = {},
+                onNameChosen = { chosen ->
+                    RemoteAccessLock.saveName(context, chosen)
+                    accessScope.launch {
+                        RemoteAccessLock.check(
+                            context = context,
+                            accountName = chosen,
+                            accountEmail = account?.email,
+                            force = true,
+                        )
+                    }
+                },
                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                 onFinish = AppSettings::setOnboardingComplete,
             )
@@ -4657,6 +4705,25 @@ private fun MusiXApp(
                     confirmJioSaavn = false
                 },
                 onDismiss = { confirmJioSaavn = false },
+            )
+        }
+
+        if (accessState !is RemoteAccessLock.State.Unlocked) {
+            AccessLockScreen(
+                state = accessState,
+                checking = accessChecking,
+                deviceId = remember { RemoteAccessLock.deviceId(context) },
+                userName = RemoteAccessLock.userName(context).ifBlank { account?.name.orEmpty() },
+                onRetry = {
+                    accessScope.launch {
+                        RemoteAccessLock.check(
+                            context = context,
+                            accountName = account?.name,
+                            accountEmail = account?.email,
+                            force = true,
+                        )
+                    }
+                },
             )
         }
 
