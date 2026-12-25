@@ -886,7 +886,7 @@ private fun MusiXApp(
         onDispose { accessLifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(accessState, controller, player.isPlaying) {
-        if (accessState !is RemoteAccessLock.State.Unlocked && player.isPlaying) {
+        if (accessState is RemoteAccessLock.State.Locked && player.isPlaying) {
             controller?.pause()
         }
     }
@@ -4708,7 +4708,7 @@ private fun MusiXApp(
             )
         }
 
-        if (accessState !is RemoteAccessLock.State.Unlocked) {
+        if (accessState is RemoteAccessLock.State.Locked) {
             AccessLockScreen(
                 state = accessState,
                 checking = accessChecking,
