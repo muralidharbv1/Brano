@@ -1,11 +1,19 @@
+<div align="center">
+
 # Brano
 
-[![Latest Release](https://shields.io)](https://github.com/muralidharbv1/Brano/releases)
-[![License: GPL v3](https://shields.io)](LICENSE)
-[![Platform](https://shields.io)](https://github.com/muralidharbv1/Brano/releases)
+<img src="brano-logo.png" alt="Brano Logo" width="144" />
+
+<br />
+
+[![Latest Release](https://img.shields.io/github/v/release/muralidharbv1/Brano?label=release&color=e53935)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
 
 **An open-source, ad-free music player for Android.**  
 Stream from YouTube Music, play lossless FLAC from custom sources, and enjoy your local audio library—all in one sleek, AMOLED-dark interface.
+
+</div>
 
 ---
 
@@ -31,7 +39,7 @@ Stream from YouTube Music, play lossless FLAC from custom sources, and enjoy you
 
 ## 📲 Download & Installation
 
-Grab the latest APK from the [**GitHub Releases**](https://github.com/muralidharbv1/Brano/releases) page:
+Grab the latest APK from the [**GitHub Releases**](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1) page:
 
 | Device Architecture | Recommended File | Size |
 | :--- | :--- | :--- |
