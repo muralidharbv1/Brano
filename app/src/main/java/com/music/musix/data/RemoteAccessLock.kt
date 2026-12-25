@@ -95,6 +95,8 @@ object RemoteAccessLock {
                     ?: DEFAULT_CONTACT,
                 offline = false,
             )
+        } else if (prefs.contains(KEY_LOCKED)) {
+            _state.value = State.Unlocked
         }
     }
 
@@ -189,15 +191,20 @@ object RemoteAccessLock {
                     State.Unlocked
                 }
             } catch (_: Throwable) {
+                val hasVerified = prefs.contains(KEY_LOCKED)
                 val wasLocked = prefs.getBoolean(KEY_LOCKED, false)
-                val savedMsg = prefs.getString(KEY_LOCK_MESSAGE, null).takeUnless { it.isNullOrBlank() }
-                val savedContact = prefs.getString(KEY_CONTACT, null).takeUnless { it.isNullOrBlank() }
-                    ?: DEFAULT_CONTACT
-                _state.value = State.Locked(
-                    message = if (wasLocked) (savedMsg ?: DEFAULT_LOCK_MESSAGE) else DEFAULT_OFFLINE_MESSAGE,
-                    contact = savedContact,
-                    offline = !wasLocked,
-                )
+                if (hasVerified && !wasLocked) {
+                    _state.value = State.Unlocked
+                } else {
+                    val savedMsg = prefs.getString(KEY_LOCK_MESSAGE, null).takeUnless { it.isNullOrBlank() }
+                    val savedContact = prefs.getString(KEY_CONTACT, null).takeUnless { it.isNullOrBlank() }
+                        ?: DEFAULT_CONTACT
+                    _state.value = State.Locked(
+                        message = if (wasLocked) (savedMsg ?: DEFAULT_LOCK_MESSAGE) else DEFAULT_OFFLINE_MESSAGE,
+                        contact = savedContact,
+                        offline = !wasLocked,
+                    )
+                }
             } finally {
                 _checking.value = false
             }
