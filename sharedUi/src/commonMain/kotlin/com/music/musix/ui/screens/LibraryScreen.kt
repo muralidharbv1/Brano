@@ -210,8 +210,22 @@ fun LibraryScreen(
                     }
                     librarySkeleton()
                 }
-                is UiState.Error -> item {
-                    MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+                is UiState.Error -> {
+                    item(key = "shelf:$PLAYLISTS") {
+                        val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList()).pinnedFirst(pinnedPlaylists)
+                        PlaylistShelf(
+                            shelf = emptyPlaylists,
+                            pinnedPlaylists = pinnedPlaylists,
+                            onItemClick = onShelfItemClick,
+                            onItemLongPress = onShelfItemLongPress,
+                            onNewPlaylist = onNewPlaylist,
+                            onShowAll = { onShowAll(emptyPlaylists) },
+                            localMusic = localMusic,
+                        )
+                    }
+                    item {
+                        MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+                    }
                 }
                 is UiState.Success -> {
                     // A fresh account has no Playlists shelf at all, and that
