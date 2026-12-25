@@ -1,6 +1,6 @@
 <!--
-  Silhouette variant of the BRANO vinyl disc mark for download/reminder notifications and widgets.
-  The media player notification uses ic_notification_empty.xml so no logo appears there.
+  Silhouette variant of the BRANO vinyl disc mark (matching Home's top-right mark)
+  for media playback, download, and reminder notifications.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
