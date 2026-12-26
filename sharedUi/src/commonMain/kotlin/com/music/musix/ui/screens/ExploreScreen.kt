@@ -137,20 +137,29 @@ fun ExploreScreen(
 @Composable
 private fun MoodSectionHeader(title: String) {
     Column(Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 14.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(width = 3.5.dp, height = 18.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+            Spacer(Modifier.size(10.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = .1f)),
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
         )
     }
 }
@@ -298,17 +307,17 @@ private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() an
 }
 
 /** The dark ground the tint is washed over. */
-private val MOOD_TILE = Color(0xFF121214)
+private val MOOD_TILE = Color(0xFF121622)
 
 /** Gap between mood cards, in both directions. */
-private val MOOD_SPACING = 10.dp
+private val MOOD_SPACING = 12.dp
 
 /** Space after a section's last row, before the next header. */
-private val MOOD_SECTION_GAP = 22.dp
+private val MOOD_SECTION_GAP = 24.dp
 
-private val MOOD_CARD_SHAPE = RoundedCornerShape(14.dp)
+private val MOOD_CARD_SHAPE = RoundedCornerShape(16.dp)
 
-private val MOOD_COVER_SHAPE = RoundedCornerShape(8.dp)
+private val MOOD_COVER_SHAPE = RoundedCornerShape(10.dp)
 
 private val MOOD_TITLE_PADDING = 14.dp
 

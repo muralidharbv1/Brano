@@ -14,51 +14,58 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Apple Music's signature red. No longer the primary accent, but kept for the
-// spots (Replay's rank badge) that want that specific red regardless of theme.
-val AccentRed = Color(0xFFFA2D48)
+// Warm coral highlight for Replay ranks and destructive accents.
+val AccentRed = Color(0xFFFF6B57)
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color(0xFF0A0A0A),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF0A0A0A),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
+    primary = Color(0xFFF5C46B),
+    onPrimary = Color(0xFF141008),
+    secondary = Color(0xFF7CC4FA),
+    onSecondary = Color(0xFF07131E),
+    background = Color(0xFF07080C),
+    onBackground = Color(0xFFF4F6FB),
+    surface = Color(0xFF10131C),
+    onSurface = Color(0xFFF4F6FB),
+    surfaceVariant = Color(0xFF181C29),
+    onSurfaceVariant = Color(0xFF959EB3),
+    outline = Color(0xFF272D3F),
+    outlineVariant = Color(0xFF1D2231),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFF9E6B12),
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    secondary = Color(0xFF1E6FA8),
+    onSecondary = Color.White,
+    background = Color(0xFFF6F7FA),
+    onBackground = Color(0xFF11131A),
+    surface = Color.White,
+    onSurface = Color(0xFF11131A),
+    surfaceVariant = Color(0xFFECEFF5),
+    onSurfaceVariant = Color(0xFF5D667B),
+    outline = Color(0xFFD8DEEA),
+    outlineVariant = Color(0xFFE6EBF3),
 )
 
 /**
- * SF Pro Display, the face Apple Music itself is set in. Android installs the
- * bundled files in MusiXApplication; iOS's default font already is SF.
+ * Bundled display typeface installed by MusiXApplication; kept intact so no
+ * app font asset is replaced or removed.
  */
 var SFProDisplay: FontFamily = FontFamily.Default
 
-// Heavy, tight typography — the backbone of the Apple Music look.
+// Refined editorial hierarchy: sharper headlines, crisp metadata tracking.
 private val MusiXScale = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 34.sp, letterSpacing = (-0.8).sp),
-    headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 30.sp, letterSpacing = (-0.7).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 22.sp, letterSpacing = (-0.4).sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 20.sp, letterSpacing = (-0.3).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp, letterSpacing = (-0.2).sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
+    displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-0.9).sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.7).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 21.sp, lineHeight = 26.sp, letterSpacing = (-0.45).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 19.sp, lineHeight = 24.sp, letterSpacing = (-0.3).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 15.5.sp, lineHeight = 20.sp, letterSpacing = (-0.15).sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 13.5.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 15.5.sp, lineHeight = 21.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 13.5.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.W600, fontSize = 13.sp, letterSpacing = 0.1.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.5.sp, letterSpacing = 0.25.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 10.5.sp, letterSpacing = 0.45.sp),
 )
 // FontFamily.Default resolves to the platform's default typeface, which is the
 // one OEM font pickers (Samsung's FlipFont, etc.) replace.

@@ -4,6 +4,7 @@ import com.music.musix.ui.keyboard.keyboardField
 import com.music.musix.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -65,26 +66,27 @@ fun SearchField(
         onSubmit()
         focusManager.clearFocus()
     }
+    val fieldShape = remember { RoundedCornerShape(16.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Fixed height prevents the row from growing when text is entered
-            .height(46.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
-            // Asymmetric: the magnifier is a button now and wants a real touch
-            // target, so it's given the room by pulling the field's own start
-            // padding in rather than by pushing the glyph and the text along.
+            .height(48.dp)
+            .clip(fieldShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(
+                width = 1.dp,
+                color = if (query.isNotEmpty()) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.75f),
+                shape = fieldShape,
+            )
             .padding(start = 8.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The search button. It reads as one — a magnifier at the head of a
-        // text field is the search affordance on every platform — and now that
-        // pressing it is the only thing that runs a search, leaving it
-        // decorative would mean the keyboard's own key was the single way in.
         Icon(
             Icons.Rounded.Search,
             contentDescription = stringResource(Res.string.search),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (query.isNotBlank()) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)

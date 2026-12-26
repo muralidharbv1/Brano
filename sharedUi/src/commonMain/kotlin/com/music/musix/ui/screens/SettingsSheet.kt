@@ -17,6 +17,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1968,14 +1969,14 @@ private fun DownloadQualitySheet(
 
 // ---- Building blocks --------------------------------------------------------
 
-val GroupShape = RoundedCornerShape(14.dp)
+val GroupShape = RoundedCornerShape(20.dp)
 val GROUP_INSET = 16.dp
 val ROW_INSET = 16.dp
 val ICON_SIZE = 22.dp
 val ICON_GAP = 14.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
-val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
+val TEXT_INSET = ROW_INSET + 32.dp + ICON_GAP
 
 /**
  * What is typed into the field under the Settings title, and whether anything
@@ -2092,19 +2093,18 @@ private fun SearchableSettingsGroup(
 fun SettingsGroup(
     header: String? = null,
     footer: String? = null,
-    /** Room above the card, where there is no [header] to provide it. */
-    topSpacing: Dp = 26.dp,
+    topSpacing: Dp = 24.dp,
     content: @Composable () -> Unit,
 ) {
     if (header != null) {
         Text(
             text = header.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
+                start = GROUP_INSET + 6.dp,
                 end = GROUP_INSET,
-                top = 26.dp,
+                top = 24.dp,
                 bottom = 8.dp,
             ),
         )
@@ -2116,7 +2116,8 @@ fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f), GroupShape),
     ) {
         content()
     }
@@ -2126,8 +2127,8 @@ fun SettingsGroup(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET + 4.dp,
+                start = GROUP_INSET + 6.dp,
+                end = GROUP_INSET + 6.dp,
                 top = 8.dp,
             ),
         )
@@ -2139,19 +2140,10 @@ fun RowDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(start = TEXT_INSET),
         thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
     )
 }
 
-/**
- * The standard row: glyph, title, optional subtitle, and on the right either
- * [trailing] (a switch, say) or the current [value] followed by a chevron.
- *
- * [iconPainter] is for the handful of rows whose glyph is a drawable rather
- * than a Material icon — the Dolby double-D, which is a mark and not something
- * to approximate with the nearest speaker outline. Exactly one of it and [icon]
- * is expected; the painter wins where both are given.
- */
 @Composable
 fun SettingsRow(
     icon: ImageVector? = null,
@@ -2164,15 +2156,15 @@ fun SettingsRow(
     iconPainter: Painter? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    /** A round picture (an account's photo) in place of the icon; the icon stays when it's null. */
     imageUrl: String? = null,
 ) {
+    val iconWellShape = remember { RoundedCornerShape(10.dp) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 56.dp)
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2181,22 +2173,38 @@ fun SettingsRow(
                 model = imageUrl,
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.size(ICON_SIZE).clip(androidx.compose.foundation.shape.CircleShape),
+                modifier = Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape),
             )
         } else if (iconPainter != null) {
-            Icon(
-                painter = iconPainter,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(iconWellShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = iconPainter,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(iconWellShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {

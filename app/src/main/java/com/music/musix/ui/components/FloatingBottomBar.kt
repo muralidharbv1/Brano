@@ -93,14 +93,12 @@ fun FloatingBottomBar(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pillShape = RoundedCornerShape(percent = 50)
-    val container = MaterialTheme.colorScheme.surface
+    val dockShape = remember { RoundedCornerShape(24.dp) }
+    val indicatorShape = remember { RoundedCornerShape(18.dp) }
+    val container = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    // The glass settle is exactly the motion "reduce animation" promises to
-    // drop — snapping both the indicator's travel and the glyph's pop to
-    // their target leaves the tap itself instant rather than eased.
     val glassSpec: AnimationSpec<Float> = if (reduceAnimation) snap() else GlassSpring
 
     var dragOffset by remember { mutableFloatStateOf(0f) }
@@ -112,9 +110,6 @@ fun FloatingBottomBar(
     val gapPx = with(density) { 6.dp.toPx() }
     val n = tabs.size
 
-    // With weight(1f) + spacedBy(gap):
-    //   tabWidth = (rowWidth - gap*(n-1)) / n
-    //   tab i left edge = i * (tabWidth + gap) = i * (rowWidth + gap) / n
     val tabWidthPx = if (rowSize.width > 0 && n > 0) {
         (rowSize.width - gapPx * (n - 1)) / n
     } else 0f
@@ -132,11 +127,6 @@ fun FloatingBottomBar(
         label = "pillOffset",
     )
 
-    // How much of a tab's stride is still ahead of the indicator: 0 at rest,
-    // toward 1 in the middle of a move or under a drag that has run away from
-    // it. The stretch below is a function of this and nothing else, which is
-    // what keeps it honest — the shape can only be deformed while it is
-    // actually behind where it is going.
     val lag = if (tabStepPx > 0f) {
         (abs(pillTargetPx - animatedPillOffset) / tabStepPx).coerceIn(0f, 1f)
     } else {
@@ -151,19 +141,19 @@ fun FloatingBottomBar(
         modifier = modifier
             .windowInsetsPadding(floatingBarInsets)
             .padding(horizontal = BAR_GUTTER)
-            .padding(bottom = 2.dp)
+            .padding(bottom = 4.dp)
             .fillMaxWidth()
-            .clip(pillShape)
+            .clip(dockShape)
             .then(
                 if (reduceDynamicBlur) {
                     Modifier.background(container)
                 } else if (useGlass) {
-                    Modifier.liquidGlass(shape = pillShape, surfaceTint = glassBarTint())
+                    Modifier.liquidGlass(shape = dockShape, surfaceTint = glassBarTint())
                 } else {
                     Modifier.background(container)
                 },
             )
-            .border(GLASS_EDGE_WIDTH, glassEdgeColor(), pillShape)
+            .border(1.dp, glassEdgeColor(), dockShape)
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
         if (tabWidthPx > 0f) {
@@ -173,16 +163,16 @@ fun FloatingBottomBar(
                     .height(with(density) { rowSize.height.toDp() })
                     .graphicsLayer {
                         translationX = animatedPillOffset
-                        // Around its own centre, so the indicator draws out
-                        // both ways rather than growing a tail off one edge —
-                        // a leading edge that ran ahead of the glyph it is
-                        // meant to be behind would read as two things moving,
-                        // not one thing stretching.
                         scaleX = 1f + lag * STRETCH
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
-                    .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .clip(indicatorShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                    .border(
+                        width = 0.75.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                        shape = indicatorShape,
+                    ),
             )
         }
 
@@ -281,7 +271,7 @@ private fun BottomBarItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -296,7 +286,7 @@ private fun BottomBarItem(
             contentDescription = tab.label,
             tint = tint,
             modifier = Modifier
-                .size(25.dp)
+                .size(23.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -309,6 +299,14 @@ private fun BottomBarItem(
             color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(3.dp))
+        Box(
+            modifier = Modifier
+                .width(if (selected) 14.dp else 0.dp)
+                .height(2.5.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
         )
     }
 }

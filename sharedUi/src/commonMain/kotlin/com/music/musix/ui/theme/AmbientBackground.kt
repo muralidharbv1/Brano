@@ -61,15 +61,14 @@ fun AmbientBackgroundLayer(draw: (DrawScope.() -> Unit)?, modifier: Modifier) {
     Spacer(modifier.graphicsLayer { }.drawBehind(draw))
 }
 
-/** The colours behind every page with nothing playing: the app icon's, in the look picked in Settings. */
+/** Idle backdrop tones tuned for Obsidian Studio when nothing is playing. */
 fun ambientIdleColors(clearIcon: Boolean): List<Color> =
-    if (clearIcon) listOf(Color(0xFF7D8594), Color(0xFF5F6675)) else listOf(Color(0xFF5D44E5), Color(0xFFCC68E5))
+    if (clearIcon) listOf(Color(0xFF3E4C6B), Color(0xFF232C40)) else listOf(Color(0xFF2B3A67), Color(0xFF6E5327))
 
 /**
- * Melo's colour background: three soft blobs of colour taken from the playing song's artwork,
- * drifting slowly over the whole window behind every page. A new song's colours fade in over
- * [COLOR_FADE_MS] once its artwork is read (the last song's hold until then); with nothing
- * playing it takes [idle]. Returns what to draw behind the pages, or null with the setting off.
+ * Lightweight studio aura drawn behind every page: two subtle radial washes
+ * tinted from the playing track's artwork that crossfade only when the track
+ * changes, resting at zero idle CPU/GPU cost between tracks.
  */
 @Composable
 fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
@@ -84,7 +83,7 @@ fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
         val url = artwork ?: run { songColors = null; return@LaunchedEffect }
         val request = ImageRequest.Builder(context).data(url).size(128).forPixelAccess().build()
         val bitmap = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toImageBitmap()
-            ?: return@LaunchedEffect // the last song's colours stay
+            ?: return@LaunchedEffect
         songColors = withContext(Dispatchers.Default) { artworkMeshColors(bitmap) }
     }
     val spec = if (reduced) snap<Color>() else tween(COLOR_FADE_MS)
@@ -95,56 +94,55 @@ fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
         label = "ambientSecond",
     )
 
-    // The drift: one slow loop, stepped rather than drawn every frame, and still while the app is
-    // in the background or Reduce animation is on.
-    val phase = remember { mutableFloatStateOf(START_PHASE) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val resumed by lifecycle.currentStateFlow.collectAsStateWithLifecycle()
-    LaunchedEffect(reduced, enabled, resumed.isAtLeast(Lifecycle.State.RESUMED)) {
-        if (reduced || !enabled || !resumed.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
-        while (true) {
-            delay(STEP_MS)
-            phase.floatValue = (phase.floatValue + STEP_MS.toFloat() / CYCLE_MS) % 1f
-        }
-    }
     if (!enabled) return null
-    return remember {
+    return remember(main, second) {
         {
             val w = size.width
             val h = size.height
-            val t = phase.floatValue * 2f * PI.toFloat()
-            val radius = max(w, h) * 0.48f
-            fun blob(color: Color, alpha: Float, x: Float, y: Float) {
-                val center = Offset(w * x, h * y)
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(color.copy(alpha = alpha), color.copy(alpha = alpha * 0.45f), Color.Transparent),
-                        center = center,
-                        radius = radius,
+            val primaryCenter = Offset(w * 0.16f, h * 0.08f)
+            val primaryRadius = max(w, h) * 0.56f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        main.copy(alpha = ALPHA),
+                        main.copy(alpha = ALPHA * 0.36f),
+                        Color.Transparent,
                     ),
-                    radius = radius,
-                    center = center,
-                )
-            }
-            val a = ALPHA
-            blob(main, a, 0.5f + 0.38f * sin(t), 0.3f + 0.24f * sin(2 * t + 0.6f))
-            blob(Color(main.red * 0.7f, main.green * 0.7f, main.blue * 0.7f), a * 0.9f,
-                0.5f + 0.38f * cos(2 * t + 1.3f), 0.6f + 0.3f * sin(t + 2.2f))
-            blob(second, a * 0.95f, 0.5f + 0.4f * sin(3 * t + 2.4f), 0.5f + 0.34f * cos(t + 0.9f))
+                    center = primaryCenter,
+                    radius = primaryRadius,
+                ),
+                radius = primaryRadius,
+                center = primaryCenter,
+            )
+            val secondaryCenter = Offset(w * 0.90f, h * 0.24f)
+            val secondaryRadius = max(w, h) * 0.44f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        second.copy(alpha = ALPHA * 0.72f),
+                        second.copy(alpha = ALPHA * 0.22f),
+                        Color.Transparent,
+                    ),
+                    center = secondaryCenter,
+                    radius = secondaryRadius,
+                ),
+                radius = secondaryRadius,
+                center = secondaryCenter,
+            )
         }
     }
 }
 
-/** The colour at a brightness that reads as a soft glow in either theme: HSV value held to 0.6–0.85. */
+/** Keeps the wash restrained so obsidian contrast stays crisp. */
 private fun ambientTone(color: Color): Color {
     val (h, s, v) = color.toHsv()
-    return Color.hsv(h, s, v.coerceIn(0.6f, 0.85f), color.alpha)
+    return Color.hsv(h, (s * 0.85f).coerceIn(0f, 1f), v.coerceIn(0.45f, 0.78f), color.alpha)
 }
 
 /** A second colour beside [color]: 28° on round the wheel, a little darker. */
 private fun companion(color: Color): Color {
     val (h, s, v) = color.toHsv()
-    return Color.hsv((h + 28f) % 360f, s, v * 0.8f)
+    return Color.hsv((h + 28f) % 360f, s, v * 0.78f)
 }
 
 private fun Color.toHsv(): Triple<Float, Float, Float> {
@@ -160,8 +158,5 @@ private fun Color.toHsv(): Triple<Float, Float, Float> {
     return Triple(h, if (max == 0f) 0f else d / max, max)
 }
 
-private const val ALPHA = 0.30f
-private const val COLOR_FADE_MS = 900
-private const val CYCLE_MS = 36_000
-private const val STEP_MS = 80L
-private const val START_PHASE = 0.15f
+private const val ALPHA = 0.26f
+private const val COLOR_FADE_MS = 800

@@ -759,10 +759,18 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
         modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .padding(horizontal = PAGE_GUTTER, vertical = 12.dp)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(
+            modifier = Modifier
+                .width(3.5.dp)
+                .height(if (displaySubtitle.isNotBlank()) 32.dp else 20.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(MaterialTheme.colorScheme.primary),
+        )
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = displayTitle,
@@ -774,7 +782,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
             if (displaySubtitle.isNotBlank()) {
                 Text(
                     text = displaySubtitle,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -784,11 +792,14 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
         if (onShowAll != null) {
             Text(
                 text = stringResource(Res.string.show_all),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
+                    .padding(start = 12.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                     .clickable(onClick = onShowAll)
-                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
     }
@@ -1143,13 +1154,12 @@ internal fun NewShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .thumbnailBorder(RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (logo != null) {
-                // The mark is a disc with the bars cut out, so tinting it
-                // leaves the bars clear: white on dark, black on light.
                 Icon(
                     painter = painterResource(logo),
                     contentDescription = null,
@@ -1184,26 +1194,22 @@ internal fun NewShelfCard(
 }
 
 /**
- * A device-folder card: mesh gradient in the folder's colours with its glyph
- * on top. One composable for local music and the song cache rather than two
- * copies of the same box.
+ * Static linear-gradient folder tile: avoids running continuous blurred
+ * shader passes inside scrolling shelves while staying crisp at 120fps.
  */
 @Composable
 private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector) {
-    val palette = remember { MeshPalette(colors) }
+    val brush = remember(colors) { Brush.linearGradient(colors) }
+    val shape = remember { RoundedCornerShape(16.dp) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(shape)
+            .background(brush)
+            .thumbnailBorder(shape),
         contentAlignment = Alignment.Center,
     ) {
-        MeshGradientBackground(
-            palette = palette,
-            trackKey = trackKey,
-            continuous = true,
-            blurRadius = 24.dp,
-        )
         Icon(
             imageVector = icon,
             contentDescription = null,
@@ -1220,18 +1226,14 @@ internal fun ShelfCard(
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier.width(SHELF_CARD_WIDTH),
-    /** Set on a Library playlist card that's in [AppSettings.pinnedPlaylists][com.music.musix.data.settings.AppSettings.pinnedPlaylists]. */
     isPinned: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
-    /** The service a Library playlist lives on — see [com.music.musix.ui.components.playlistSourceLogo]. */
     source: org.jetbrains.compose.resources.DrawableResource? = null,
 ) {
-    // The cover square: its laid-out bounds are only the pop start point.
-    // The pop loads the cover image directly, so its size never depends on
-    // how much of the card is visible on screen.
     var coverRect by remember(item) { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var coverSizePx by remember(item) { mutableStateOf(0) }
+    val cardShape = remember { RoundedCornerShape(16.dp) }
     Column(
         modifier = modifier
             .longPressMenuClickable(
@@ -1245,36 +1247,18 @@ internal fun ShelfCard(
             .contextClick(onLongPress),
     ) {
         when (item.browseId) {
-            "local:downloads" -> {
-                val palette = remember { MeshPalette(listOf(Color(0xFF1E3C72), Color(0xFF2A5298))) }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    MeshGradientBackground(
-                        palette = palette,
-                        trackKey = "local:downloads",
-                        continuous = true,
-                        blurRadius = 24.dp,
-                    )
-                    Icon(
-                        imageVector = MusiXIcons.Download,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-            }
+            "local:downloads" -> ServiceCard(
+                colors = listOf(Color(0xFF1D3557), Color(0xFF2E5077)),
+                trackKey = "local:downloads",
+                icon = MusiXIcons.Download,
+            )
             "local:all" -> ServiceCard(
-                colors = listOf(Color(0xFF134E5E), Color(0xFF71B280)),
+                colors = listOf(Color(0xFF15434E), Color(0xFF3E7866)),
                 trackKey = "local:all",
                 icon = Icons.Rounded.LibraryMusic,
             )
             "local:cache" -> ServiceCard(
-                colors = listOf(Color(0xFF42275A), Color(0xFF734B6D)),
+                colors = listOf(Color(0xFF3B2654), Color(0xFF6B486B)),
                 trackKey = "local:cache",
                 icon = Icons.Rounded.Cached,
             )
@@ -1292,8 +1276,8 @@ internal fun ShelfCard(
                             )
                             coverSizePx = maxOf(placed.size.width, 0)
                         }
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
+                        .clip(cardShape)
+                        .thumbnailBorder(cardShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(

@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -167,15 +166,16 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
-    val shape = RoundedCornerShape(percent = 50)
-    // What a track swipe moves: the cover and the two lines beside it. The bar
-    // and its transport stay where they are — a bar that slid about under the
-    // thumb read as the whole player moving, and it carried the buttons with it.
+    val shape = remember { RoundedCornerShape(20.dp) }
     val swipe = rememberMiniPlayerSwipeState()
+    val deckTop = MaterialTheme.colorScheme.surfaceVariant
+    val deckBottom = MaterialTheme.colorScheme.surface
+    val deckBrush = remember(deckTop, deckBottom) {
+        Brush.verticalGradient(listOf(deckTop, deckBottom))
+    }
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
-            // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
                 swipe = swipe,
@@ -188,22 +188,9 @@ fun MiniPlayer(
                     onPrevious()
                 },
             )
-            // A soft lift off the page, so the pill reads as floating above the
-            // tab bar rather than painted onto it. One layer, no blur work.
-            .shadow(10.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                        MaterialTheme.colorScheme.surface,
-                    ),
-                ),
-            )
-            .border(0.6.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), shape)
-            // Deliberately silent: the whole bar is the target, so it catches
-            // stray taps meant for the page behind it, and the sheet rising is
-            // its own confirmation. The glyphs on it still buzz.
+            .background(deckBrush)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.85f), shape)
             .clickable(onClick = onExpand),
     ) {
         Row(
@@ -286,9 +273,15 @@ fun MiniPlayer(
             }
             Spacer(Modifier.width(TRANSPORT_GAP))
             if (isLoading) {
-                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(GLYPH_SLOT)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(SPINNER_SIZE),
                     )
@@ -299,13 +292,16 @@ fun MiniPlayer(
                         haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
                         onPlayPause()
                     },
-                    modifier = Modifier.size(GLYPH_SLOT),
+                    modifier = Modifier
+                        .size(GLYPH_SLOT)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(GLYPH_SIZE),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }

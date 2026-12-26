@@ -535,10 +535,14 @@ private fun SongRowContent(
     val unavailable = false
     // The artwork square, so a hold lifts the cover alone, centred. Text never lifts.
     var coverRect by remember(song.videoId) { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val rowShape = remember { RoundedCornerShape(14.dp) }
+    val thumbShape = remember { RoundedCornerShape(10.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (unavailable) 0.45f else 1f)
+            .padding(horizontal = if (isCurrent || selected) 8.dp else 0.dp)
+            .clip(rowShape)
             .background(activeBackground)
             .longPressMenuClickable(
                 onClick = onClick,
@@ -546,17 +550,17 @@ private fun SongRowContent(
                 coverBounds = coverRect,
                 coverUrl = song.thumbnailUrl?.artworkAt(CARD_ART_PX),
                 coverSizePx = 0,
-                                title = song.title,
+                title = song.title,
                 subtitle = null,
             )
             .contextClick(onMore ?: onLongPress)
-            .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
+            .padding(
+                horizontal = if (isCurrent || selected) PAGE_GUTTER - 8.dp else PAGE_GUTTER,
+                vertical = 5.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (trackNumber != null) {
-            // Centred between the screen edge and the title (see
-            // [TRACK_NUMBER_WIDTH]). Same height as the artwork, so rows stay
-            // level.
             Box(
                 Modifier.width(TRACK_NUMBER_WIDTH).height(52.dp),
                 contentAlignment = Alignment.Center,
@@ -593,8 +597,8 @@ private fun SongRowContent(
                     contentDescription = null,
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(8.dp))
-                        .thumbnailBorder(RoundedCornerShape(8.dp))
+                        .clip(thumbShape)
+                        .thumbnailBorder(thumbShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (searchPlayingStyle && isCurrent && isPlaying) {

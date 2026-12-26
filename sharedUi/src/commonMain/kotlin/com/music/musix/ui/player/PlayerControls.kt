@@ -171,9 +171,9 @@ internal fun PlaybackOriginCaption(
         text = text,
         style = MaterialTheme.typography.labelSmall.copy(
             shadow = Shadow(
-                color = Color.Black.copy(alpha = 0.55f),
+                color = Color.Black.copy(alpha = 0.45f),
                 offset = Offset(0f, 1f),
-                blurRadius = 4f,
+                blurRadius = 3f,
             ),
         ),
         color = LocalPlayerTint.current,
@@ -181,6 +181,9 @@ internal fun PlaybackOriginCaption(
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign,
         modifier = modifier
+            .clip(RoundedCornerShape(percent = 50))
+            .background(Color.Black.copy(alpha = 0.24f))
+            .border(0.75.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(percent = 50))
             .clickable(onClick = onClick)
             .padding(contentPadding),
     )
