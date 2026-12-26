@@ -89,8 +89,8 @@ private const val GLASS_RESOLUTION_SCALE = 0.33f
  * against a dark page — it is the same near-black the page is. The glass gets
  * its edge from [Highlight], and this is that edge for everything that does not.
  */
-val GLASS_EDGE_WIDTH = 0.75.dp
-val GLASS_EDGE_COLOR = Color(0xFFB5C0DC).copy(alpha = 0.16f)
+val GLASS_EDGE_WIDTH = 0.8.dp
+val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.12f)
 
 @Composable
 fun glassEdgeColor(): Color =
@@ -100,35 +100,25 @@ fun glassEdgeColor(): Color =
         GLASS_EDGE_COLOR
     }
 
-/**
- * Icon and label colour for content sitting on a glass surface.
- */
 @Composable
 fun glassContentColor(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color(0xFFF4F6FB)
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color(0xFFF5F5F7)
 
-/**
- * Selected-tab indicator colour for a glass surface: soft champagne gold on
- * dark obsidian glass so the active destination pops unmistakably.
- */
 @Composable
 fun glassIndicatorColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+        Color.Black.copy(alpha = 0.10f)
     } else {
-        MaterialTheme.colorScheme.primary.copy(alpha = DARK_INDICATOR_OPACITY)
+        Color.White.copy(alpha = DARK_INDICATOR_OPACITY)
     }
 
-/**
- * Subtle frosted slate-obsidian tint for the dock glass.
- */
 @Composable
 fun glassBarTint(): Color? =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) null else Color(0xFF141926).copy(alpha = DARK_BAR_OPACITY)
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) null else Color(0xFF141414).copy(alpha = DARK_BAR_OPACITY)
 
-private const val DARK_BAR_OPACITY = 0.52f
+private const val DARK_BAR_OPACITY = 0.62f
 
-private const val DARK_INDICATOR_OPACITY = 0.18f
+private const val DARK_INDICATOR_OPACITY = 0.16f
 
 @Composable
 fun Modifier.lightweightLiquidGlass(
@@ -139,7 +129,7 @@ fun Modifier.lightweightLiquidGlass(
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color(0xFFFAFAFA)
     } else {
-        Color(0xFF10131C)
+        Color(0xFF0A0A0A)
     }
     val shapeProvider = ShapeProvider { shape }
 

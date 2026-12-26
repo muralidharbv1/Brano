@@ -93,8 +93,8 @@ import org.jetbrains.compose.resources.stringResource
 
 private val CustomizeGroupShape = RoundedCornerShape(26.dp)
 private val CustomizeThumbShape = RoundedCornerShape(10.dp)
-private val CustomizeRemoveRed = Color(0xFFFF3B30)
-private val CustomizeAddGreen = Color(0xFF34C759)
+private val CustomizeRemoveRed = Color(0xFFB0B0B5)
+private val CustomizeAddGreen = Color(0xFFFFFFFF)
 private val CustomizeRowHeight = 62.dp
 
 /**

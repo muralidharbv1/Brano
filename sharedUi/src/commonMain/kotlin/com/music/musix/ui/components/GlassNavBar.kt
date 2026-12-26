@@ -109,11 +109,11 @@ fun GlassNavBar(
     // Held for the same reason [tabs] is. The glass factory below closes over
     // this shape, and a fresh RoundedCornerShape each pass means a fresh factory
     // lambda, which the tab bar sees as a changed argument and recomposes on.
-    val pillShape = remember { RoundedCornerShape(24.dp) }
-    val itemShape = remember { RoundedCornerShape(18.dp) }
+    val pillShape = remember { RoundedCornerShape(28.dp) }
+    val itemShape = remember { RoundedCornerShape(22.dp) }
     val contentColor = glassContentColor()
-    val selectedColor = MaterialTheme.colorScheme.primary
-    val unselectedColor = contentColor.copy(alpha = 0.62f)
+    val selectedColor = contentColor
+    val unselectedColor = contentColor.copy(alpha = 0.56f)
     val haptics = rememberHaptics()
 
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
@@ -128,7 +128,7 @@ fun GlassNavBar(
         modifier = modifier
             .windowInsetsPadding(floatingBarInsets)
             .padding(horizontal = BAR_GUTTER)
-            .padding(bottom = 4.dp)
+            .padding(bottom = 6.dp)
             .fillMaxWidth(),
         tabBarContentModifier = glassSurface,
         inlineAccessory = song?.let { current ->
@@ -143,7 +143,7 @@ fun GlassNavBar(
                     onNext = onNext,
                     onPrevious = onPrevious,
                     onExpand = onExpand,
-                                                            dock = dock,
+                    dock = dock,
                     pull = pull,
                     modifier = accessoryModifier.then(glassSurface()),
                 )
@@ -161,7 +161,7 @@ fun GlassNavBar(
                     onNext = onNext,
                     onPrevious = onPrevious,
                     onExpand = onExpand,
-                                                            dock = dock,
+                    dock = dock,
                     pull = pull,
                     modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
                 )
@@ -176,7 +176,7 @@ fun GlassNavBar(
             tabBarShape = pillShape,
             tabShape = itemShape,
             standaloneTabShape = itemShape,
-            accessoryShape = RoundedCornerShape(20.dp),
+            accessoryShape = RoundedCornerShape(24.dp),
         ),
         elevations = FloatingTabBarDefaults.elevations(
             inlineElevation = 0.dp,

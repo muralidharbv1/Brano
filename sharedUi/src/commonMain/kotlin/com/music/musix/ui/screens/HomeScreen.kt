@@ -1154,9 +1154,9 @@ internal fun NewShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .thumbnailBorder(RoundedCornerShape(16.dp)),
+                .thumbnailBorder(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (logo != null) {
@@ -1170,7 +1170,7 @@ internal fun NewShelfCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(34.dp),
                 )
             }
@@ -1194,13 +1194,13 @@ internal fun NewShelfCard(
 }
 
 /**
- * Static linear-gradient folder tile: avoids running continuous blurred
- * shader passes inside scrolling shelves while staying crisp at 120fps.
+ * Static linear-gradient folder tile: monochrome graphite ramp with hairline
+ * border, zero continuous blurred shader overhead.
  */
 @Composable
 private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector) {
     val brush = remember(colors) { Brush.linearGradient(colors) }
-    val shape = remember { RoundedCornerShape(16.dp) }
+    val shape = remember { RoundedCornerShape(20.dp) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1233,7 +1233,7 @@ internal fun ShelfCard(
 ) {
     var coverRect by remember(item) { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var coverSizePx by remember(item) { mutableStateOf(0) }
-    val cardShape = remember { RoundedCornerShape(16.dp) }
+    val cardShape = remember { RoundedCornerShape(20.dp) }
     Column(
         modifier = modifier
             .longPressMenuClickable(
@@ -1248,17 +1248,17 @@ internal fun ShelfCard(
     ) {
         when (item.browseId) {
             "local:downloads" -> ServiceCard(
-                colors = listOf(Color(0xFF1D3557), Color(0xFF2E5077)),
+                colors = listOf(Color(0xFF28282A), Color(0xFF141416)),
                 trackKey = "local:downloads",
                 icon = MusiXIcons.Download,
             )
             "local:all" -> ServiceCard(
-                colors = listOf(Color(0xFF15434E), Color(0xFF3E7866)),
+                colors = listOf(Color(0xFF202022), Color(0xFF0E0E10)),
                 trackKey = "local:all",
                 icon = Icons.Rounded.LibraryMusic,
             )
             "local:cache" -> ServiceCard(
-                colors = listOf(Color(0xFF3B2654), Color(0xFF6B486B)),
+                colors = listOf(Color(0xFF2E2E30), Color(0xFF161618)),
                 trackKey = "local:cache",
                 icon = Icons.Rounded.Cached,
             )

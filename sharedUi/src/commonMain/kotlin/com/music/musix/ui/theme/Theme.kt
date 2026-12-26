@@ -14,37 +14,37 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Warm coral highlight for Replay ranks and destructive accents.
-val AccentRed = Color(0xFFFF6B57)
+// Strictly monochromatic flagship accent.
+val AccentRed = Color(0xFFF5F5F7)
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFF5C46B),
-    onPrimary = Color(0xFF141008),
-    secondary = Color(0xFF7CC4FA),
-    onSecondary = Color(0xFF07131E),
-    background = Color(0xFF07080C),
-    onBackground = Color(0xFFF4F6FB),
-    surface = Color(0xFF10131C),
-    onSurface = Color(0xFFF4F6FB),
-    surfaceVariant = Color(0xFF181C29),
-    onSurfaceVariant = Color(0xFF959EB3),
-    outline = Color(0xFF272D3F),
-    outlineVariant = Color(0xFF1D2231),
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF000000),
+    secondary = Color(0xFFE5E5E7),
+    onSecondary = Color(0xFF0A0A0A),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF5F5F7),
+    surface = Color(0xFF0D0D0D),
+    onSurface = Color(0xFFF5F5F7),
+    surfaceVariant = Color(0xFF171717),
+    onSurfaceVariant = Color(0xFF9A9AA0),
+    outline = Color(0xFF262628),
+    outlineVariant = Color(0xFF1C1C1E),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF9E6B12),
-    onPrimary = Color.White,
-    secondary = Color(0xFF1E6FA8),
-    onSecondary = Color.White,
-    background = Color(0xFFF6F7FA),
-    onBackground = Color(0xFF11131A),
-    surface = Color.White,
-    onSurface = Color(0xFF11131A),
-    surfaceVariant = Color(0xFFECEFF5),
-    onSurfaceVariant = Color(0xFF5D667B),
-    outline = Color(0xFFD8DEEA),
-    outlineVariant = Color(0xFFE6EBF3),
+    primary = Color(0xFF000000),
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFF2C2C2E),
+    onSecondary = Color(0xFFFFFFFF),
+    background = Color(0xFFF5F5F7),
+    onBackground = Color(0xFF0A0A0A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0A0A0A),
+    surfaceVariant = Color(0xFFEBEBED),
+    onSurfaceVariant = Color(0xFF636366),
+    outline = Color(0xFFD6D6DA),
+    outlineVariant = Color(0xFFE5E5EA),
 )
 
 /**
@@ -53,7 +53,7 @@ private val LightColors = lightColorScheme(
  */
 var SFProDisplay: FontFamily = FontFamily.Default
 
-// Refined editorial hierarchy: sharper headlines, crisp metadata tracking.
+// Refined flagship typography: airy line heights, crisp neutral tracking.
 private val MusiXScale = Typography(
     displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-0.9).sp),
     headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.7).sp),

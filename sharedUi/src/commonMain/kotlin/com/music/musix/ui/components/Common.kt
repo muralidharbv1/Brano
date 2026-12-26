@@ -535,8 +535,8 @@ private fun SongRowContent(
     val unavailable = false
     // The artwork square, so a hold lifts the cover alone, centred. Text never lifts.
     var coverRect by remember(song.videoId) { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    val rowShape = remember { RoundedCornerShape(14.dp) }
-    val thumbShape = remember { RoundedCornerShape(10.dp) }
+    val rowShape = remember { RoundedCornerShape(16.dp) }
+    val thumbShape = remember { RoundedCornerShape(12.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -556,7 +556,7 @@ private fun SongRowContent(
             .contextClick(onMore ?: onLongPress)
             .padding(
                 horizontal = if (isCurrent || selected) PAGE_GUTTER - 8.dp else PAGE_GUTTER,
-                vertical = 5.dp,
+                vertical = 6.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -733,7 +733,7 @@ fun Modifier.hangIntoGutter(outset: Dp): Modifier = layout { measurable, constra
 }
 
 /** The accent a current song's title takes in lists that mark it with [SearchPlayingBars]. */
-val PlayingAccent = Color(0xFFFB4A62)
+val PlayingAccent = Color.White
 
 @Composable
 fun SearchPlayingBars(modifier: Modifier = Modifier) {

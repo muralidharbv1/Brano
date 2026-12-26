@@ -198,7 +198,7 @@ internal fun QueueSwipeRow(
     }
 
     val action = actionAt(offset)
-    val tint = if (action == QueueSwipeAction.REMOVE) Color(0xFFE35B67) else MaterialTheme.colorScheme.primary
+    val tint = if (action == QueueSwipeAction.REMOVE) Color(0xFFE5E5E7) else MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
             .fillMaxWidth()

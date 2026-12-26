@@ -1969,7 +1969,7 @@ private fun DownloadQualitySheet(
 
 // ---- Building blocks --------------------------------------------------------
 
-val GroupShape = RoundedCornerShape(20.dp)
+val GroupShape = RoundedCornerShape(22.dp)
 val GROUP_INSET = 16.dp
 val ROW_INSET = 16.dp
 val ICON_SIZE = 22.dp
@@ -2100,9 +2100,9 @@ fun SettingsGroup(
         Text(
             text = header.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 6.dp,
+                start = GROUP_INSET + 8.dp,
                 end = GROUP_INSET,
                 top = 24.dp,
                 bottom = 8.dp,
@@ -2117,7 +2117,7 @@ fun SettingsGroup(
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f), GroupShape),
+            .border(0.8.dp, Color.White.copy(alpha = 0.08f), GroupShape),
     ) {
         content()
     }
@@ -2127,8 +2127,8 @@ fun SettingsGroup(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 6.dp,
-                end = GROUP_INSET + 6.dp,
+                start = GROUP_INSET + 8.dp,
+                end = GROUP_INSET + 8.dp,
                 top = 8.dp,
             ),
         )
@@ -2158,13 +2158,13 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
     imageUrl: String? = null,
 ) {
-    val iconWellShape = remember { RoundedCornerShape(10.dp) }
+    val iconWellShape = remember { RoundedCornerShape(12.dp) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 56.dp)
+            .heightIn(min = 58.dp)
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2180,13 +2180,13 @@ fun SettingsRow(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(iconWellShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = iconPainter,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -2195,13 +2195,13 @@ fun SettingsRow(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(iconWellShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -2487,7 +2487,7 @@ fun SegmentedControl(
 }
 
 /** The signature server's "Online" line. */
-private val SERVER_ONLINE_GREEN = Color(0xFF34C759)
+private val SERVER_ONLINE_GREEN = Color(0xFFE5E5E7)
 
 /** The pages settings are grouped into, as Melo groups its own. */
 private enum class SettingsCategory(val title: StringResource, val subtitle: StringResource, val icon: ImageVector) {

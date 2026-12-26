@@ -166,7 +166,7 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
-    val shape = remember { RoundedCornerShape(20.dp) }
+    val shape = remember { RoundedCornerShape(24.dp) }
     val swipe = rememberMiniPlayerSwipeState()
     val deckTop = MaterialTheme.colorScheme.surfaceVariant
     val deckBottom = MaterialTheme.colorScheme.surface
@@ -190,7 +190,7 @@ fun MiniPlayer(
             )
             .clip(shape)
             .background(deckBrush)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.85f), shape)
+            .border(0.8.dp, Color.White.copy(alpha = 0.12f), shape)
             .clickable(onClick = onExpand),
     ) {
         Row(

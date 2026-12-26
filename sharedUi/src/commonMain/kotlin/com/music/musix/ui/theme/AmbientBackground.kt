@@ -61,51 +61,31 @@ fun AmbientBackgroundLayer(draw: (DrawScope.() -> Unit)?, modifier: Modifier) {
     Spacer(modifier.graphicsLayer { }.drawBehind(draw))
 }
 
-/** Idle backdrop tones tuned for Obsidian Studio when nothing is playing. */
+/** Neutral monochrome studio tones when nothing is playing. */
 fun ambientIdleColors(clearIcon: Boolean): List<Color> =
-    if (clearIcon) listOf(Color(0xFF3E4C6B), Color(0xFF232C40)) else listOf(Color(0xFF2B3A67), Color(0xFF6E5327))
+    if (clearIcon) listOf(Color(0xFF404040), Color(0xFF222222)) else listOf(Color(0xFF333333), Color(0xFF1A1A1A))
 
 /**
- * Lightweight studio aura drawn behind every page: two subtle radial washes
- * tinted from the playing track's artwork that crossfade only when the track
- * changes, resting at zero idle CPU/GPU cost between tracks.
+ * Ultra-subtle monochromatic studio light wash over matte black: zero color
+ * hues, zero image decode work, and zero idle CPU/GPU redraw loops.
  */
 @Composable
 fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
     val enabled by AppSettings.colorBackground.collectAsStateWithLifecycle()
-    val reduced by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val artwork by AmbientArtwork.url.collectAsStateWithLifecycle()
-    val context = LocalPlatformContext.current
-
-    var songColors by remember { mutableStateOf<List<Color>?>(null) }
-    LaunchedEffect(artwork, enabled) {
-        if (!enabled) return@LaunchedEffect
-        val url = artwork ?: run { songColors = null; return@LaunchedEffect }
-        val request = ImageRequest.Builder(context).data(url).size(128).forPixelAccess().build()
-        val bitmap = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toImageBitmap()
-            ?: return@LaunchedEffect
-        songColors = withContext(Dispatchers.Default) { artworkMeshColors(bitmap) }
-    }
-    val spec = if (reduced) snap<Color>() else tween(COLOR_FADE_MS)
-    val main by animateColorAsState(ambientTone(songColors?.getOrNull(0) ?: idle[0]), spec, label = "ambientMain")
-    val second by animateColorAsState(
-        ambientTone(songColors?.getOrNull(1) ?: idle.getOrNull(1) ?: companion(idle[0])),
-        spec,
-        label = "ambientSecond",
-    )
-
     if (!enabled) return null
-    return remember(main, second) {
+    val primary = Color(0xFFFFFFFF)
+    val secondary = Color(0xFF8E8E93)
+    return remember {
         {
             val w = size.width
             val h = size.height
-            val primaryCenter = Offset(w * 0.16f, h * 0.08f)
+            val primaryCenter = Offset(w * 0.18f, h * 0.04f)
             val primaryRadius = max(w, h) * 0.56f
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        main.copy(alpha = ALPHA),
-                        main.copy(alpha = ALPHA * 0.36f),
+                        primary.copy(alpha = PRIMARY_ALPHA),
+                        primary.copy(alpha = PRIMARY_ALPHA * 0.35f),
                         Color.Transparent,
                     ),
                     center = primaryCenter,
@@ -114,13 +94,13 @@ fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
                 radius = primaryRadius,
                 center = primaryCenter,
             )
-            val secondaryCenter = Offset(w * 0.90f, h * 0.24f)
+            val secondaryCenter = Offset(w * 0.88f, h * 0.22f)
             val secondaryRadius = max(w, h) * 0.44f
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        second.copy(alpha = ALPHA * 0.72f),
-                        second.copy(alpha = ALPHA * 0.22f),
+                        secondary.copy(alpha = SECONDARY_ALPHA),
+                        secondary.copy(alpha = SECONDARY_ALPHA * 0.25f),
                         Color.Transparent,
                     ),
                     center = secondaryCenter,
@@ -133,30 +113,5 @@ fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
     }
 }
 
-/** Keeps the wash restrained so obsidian contrast stays crisp. */
-private fun ambientTone(color: Color): Color {
-    val (h, s, v) = color.toHsv()
-    return Color.hsv(h, (s * 0.85f).coerceIn(0f, 1f), v.coerceIn(0.45f, 0.78f), color.alpha)
-}
-
-/** A second colour beside [color]: 28° on round the wheel, a little darker. */
-private fun companion(color: Color): Color {
-    val (h, s, v) = color.toHsv()
-    return Color.hsv((h + 28f) % 360f, s, v * 0.78f)
-}
-
-private fun Color.toHsv(): Triple<Float, Float, Float> {
-    val max = maxOf(red, green, blue)
-    val min = minOf(red, green, blue)
-    val d = max - min
-    val h = when {
-        d == 0f -> 0f
-        max == red -> 60f * (((green - blue) / d) % 6f)
-        max == green -> 60f * ((blue - red) / d + 2f)
-        else -> 60f * ((red - green) / d + 4f)
-    }.let { if (it < 0f) it + 360f else it }
-    return Triple(h, if (max == 0f) 0f else d / max, max)
-}
-
-private const val ALPHA = 0.26f
-private const val COLOR_FADE_MS = 800
+private const val PRIMARY_ALPHA = 0.07f
+private const val SECONDARY_ALPHA = 0.05f

@@ -66,7 +66,7 @@ fun SearchField(
         onSubmit()
         focusManager.clearFocus()
     }
-    val fieldShape = remember { RoundedCornerShape(16.dp) }
+    val fieldShape = remember { RoundedCornerShape(22.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -74,18 +74,18 @@ fun SearchField(
             .clip(fieldShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(
-                width = 1.dp,
-                color = if (query.isNotEmpty()) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.75f),
+                width = 0.8.dp,
+                color = if (query.isNotEmpty()) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.28f)
+                else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
                 shape = fieldShape,
             )
-            .padding(start = 8.dp, end = 12.dp),
+            .padding(start = 10.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             Icons.Rounded.Search,
             contentDescription = stringResource(Res.string.search),
-            tint = if (query.isNotBlank()) MaterialTheme.colorScheme.primary
+            tint = if (query.isNotBlank()) MaterialTheme.colorScheme.onBackground
             else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(32.dp)

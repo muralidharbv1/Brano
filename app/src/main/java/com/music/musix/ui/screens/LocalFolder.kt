@@ -886,7 +886,7 @@ private fun SelectionAction(icon: ImageVector, label: String, color: Color, enab
     }
 }
 
-private val DESTRUCTIVE = Color(0xFFFF453A)
+private val DESTRUCTIVE = Color(0xFFF5F5F7)
 
 @Composable
 internal fun LocalMusicSort.localizedLabel(): String = when (this) {

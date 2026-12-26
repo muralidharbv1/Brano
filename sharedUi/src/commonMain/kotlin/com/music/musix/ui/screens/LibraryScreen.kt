@@ -289,31 +289,31 @@ data class LibraryLink(val item: ShelfItem, val icon: ImageVector, val logo: Dra
  */
 @Composable
 private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Unit) {
-    val cardShape = RoundedCornerShape(16.dp)
-    val iconWellShape = RoundedCornerShape(10.dp)
+    val cardShape = RoundedCornerShape(20.dp)
+    val iconWellShape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
             .padding(horizontal = PAGE_GUTTER)
-            .padding(top = 6.dp, bottom = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         links.forEach { link ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 58.dp)
+                    .heightIn(min = 60.dp)
                     .clip(cardShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f), cardShape)
+                    .border(0.8.dp, Color.White.copy(alpha = 0.08f), cardShape)
                     .clickable { onClick(link.item) }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(iconWellShape)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                        .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (link.logo != null) {
@@ -327,7 +327,7 @@ private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Un
                         Icon(
                             imageVector = link.icon,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -434,7 +434,7 @@ private fun PlaylistShelf(
 private const val LOCAL_MUSIC_ID = "local:all"
 
 /** The card corners, shared by every tile in the Playlists grid. */
-private val TILE_SHAPE = RoundedCornerShape(16.dp)
+private val TILE_SHAPE = RoundedCornerShape(20.dp)
 
 /**
  * Local Music's tile: the New playlist card's grey, matched to the same cover

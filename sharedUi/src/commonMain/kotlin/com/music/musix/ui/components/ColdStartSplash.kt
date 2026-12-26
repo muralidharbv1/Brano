@@ -115,7 +115,7 @@ fun ColdStartSplash(logo: SplashLogo = SplashLogo.GRADIENT) {
 }
 
 /** Sampled from the new BRANO vinyl icon, bottom-left to top-right. */
-private val ICON_GRADIENT = listOf(Color(0xFF941513), Color(0xFFC42622), Color(0xFFE03A36))
+private val ICON_GRADIENT = listOf(Color(0xFF1A1A1A), Color(0xFF2B2B2B), Color(0xFF3A3A3A))
 
 /** Frames the logo holds still for while the app composes under it. */
 private const val SETTLE_FRAMES = 4

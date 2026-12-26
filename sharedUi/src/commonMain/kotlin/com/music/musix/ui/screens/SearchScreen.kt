@@ -493,31 +493,32 @@ private fun TopResultCard(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cardShape = remember { RoundedCornerShape(20.dp) }
+    val cardShape = remember { RoundedCornerShape(22.dp) }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 16.dp, bottom = 10.dp)
             .clip(cardShape)
             .background(MaterialTheme.colorScheme.surface)
+            .thumbnailBorder(cardShape)
             .longPressMenuClickable(onClick = onPlay, onLongClick = onLongPress, coverUrl = song.artworkAt(CARD_ART_PX), title = song.title)
             .contextClick(onLongPress)
-            .padding(16.dp),
+            .padding(18.dp),
     ) {
         Text(
             text = stringResource(Res.string.top_result).uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
                 contentDescription = null,
                 modifier = Modifier
                     .size(72.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .thumbnailBorder(RoundedCornerShape(14.dp)),
+                    .clip(RoundedCornerShape(16.dp))
+                    .thumbnailBorder(RoundedCornerShape(16.dp)),
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -1069,4 +1070,4 @@ private fun SearchFilterTabs(filter: SearchFilter, onFilterChange: (SearchFilter
     }
 }
 
-private val FILTER_PILL_SHAPE = RoundedCornerShape(14.dp)
+private val FILTER_PILL_SHAPE = RoundedCornerShape(16.dp)

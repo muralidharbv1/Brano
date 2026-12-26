@@ -93,9 +93,9 @@ fun FloatingBottomBar(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dockShape = remember { RoundedCornerShape(24.dp) }
-    val indicatorShape = remember { RoundedCornerShape(18.dp) }
-    val container = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+    val dockShape = remember { RoundedCornerShape(28.dp) }
+    val indicatorShape = remember { RoundedCornerShape(22.dp) }
+    val container = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -141,7 +141,7 @@ fun FloatingBottomBar(
         modifier = modifier
             .windowInsetsPadding(floatingBarInsets)
             .padding(horizontal = BAR_GUTTER)
-            .padding(bottom = 4.dp)
+            .padding(bottom = 6.dp)
             .fillMaxWidth()
             .clip(dockShape)
             .then(
@@ -153,7 +153,7 @@ fun FloatingBottomBar(
                     Modifier.background(container)
                 },
             )
-            .border(1.dp, glassEdgeColor(), dockShape)
+            .border(0.8.dp, glassEdgeColor(), dockShape)
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
         if (tabWidthPx > 0f) {
@@ -167,10 +167,10 @@ fun FloatingBottomBar(
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
                     .clip(indicatorShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                     .border(
-                        width = 0.75.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                        width = 0.6.dp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
                         shape = indicatorShape,
                     ),
             )
