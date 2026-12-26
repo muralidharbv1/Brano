@@ -1270,12 +1270,11 @@ class PlaybackService : MediaLibraryService() {
         QualityUpgrade.forgetLastSession()
 
         setMediaNotificationProvider(
-            IslandMediaNotificationProvider(
-                context = this,
-                channelId = CHANNEL_ID,
-                channelNameResId = R.string.playback_channel_name,
-                smallIconResId = R.drawable.ic_notification_logo,
-            ),
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId(CHANNEL_ID)
+                .setChannelName(R.string.playback_channel_name)
+                .build()
+                .apply { setSmallIcon(R.drawable.ic_notification_logo) },
         )
 
         // Both the player screen and notification route their Shuffle command
@@ -7149,7 +7148,6 @@ class PlaybackService : MediaLibraryService() {
         // swipe-away, so a widget left on the home screen would sit there with a
         // pause glyph on a service that no longer exists.
         publishWidgetState(playing = false)
-        VivoOriginIsland.unmount(this)
         lyricsTickerJob?.cancel()
         lyricsTickerJob = null
         serviceLyricsJob?.cancel()
