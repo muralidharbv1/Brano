@@ -5,7 +5,6 @@ import com.music.musix.ui.AppUi
 import com.music.musix.sharedui.resources.*
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.DrawableResource
-import androidx.compose.foundation.Image
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -64,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.MoreVert
 import com.music.musix.ui.icons.MusiXIcons
 import coil3.compose.AsyncImage
 import com.music.musix.data.model.CARD_ART_PX
@@ -93,7 +91,6 @@ import com.music.musix.ui.home.showsArtistPage
 import com.music.musix.ui.home.rememberDialFling
 import com.music.musix.sharedui.resources.home_for_you
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,8 +111,6 @@ import com.music.musix.ui.components.recentlyPlayedSkeleton
 import com.music.musix.ui.components.heroCardWidth
 import com.music.musix.ui.components.thumbnailBorder
 import com.music.musix.ui.components.trackColumnWidth
-import com.music.musix.ui.player.MeshGradientBackground
-import com.music.musix.ui.player.MeshPalette
 
 /** How far the Listen now heading and feed sit above the shared top inset. */
 private val HOME_TITLE_LIFT = 28.dp

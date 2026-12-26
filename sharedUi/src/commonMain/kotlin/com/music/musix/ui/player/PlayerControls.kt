@@ -4,7 +4,6 @@ import com.music.musix.ui.components.oneDecimal
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
@@ -14,13 +13,6 @@ import com.music.musix.data.model.ArtistCredit
 import com.music.musix.data.model.CreditSegment
 import com.music.musix.data.model.creditSegments
 import com.music.musix.sharedui.resources.*
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.semantics.Role
-import com.music.musix.data.lyrics.LyricLine
-import com.music.musix.playback.PlaybackPosition
 
 import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.animation.animateContentSize
@@ -83,8 +75,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
@@ -468,8 +458,7 @@ internal fun TransportRow(
     onNext: () -> Unit,
     compact: Boolean = false,
 ) {
-    val playDisc = if (compact) 58.dp else 74.dp
-    val playGlyph = if (compact) 36.dp else 44.dp
+    val playSize = if (compact) 58.dp else 74.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     Row(
@@ -493,30 +482,18 @@ internal fun TransportRow(
             // Same footprint as the play/pause target — a smaller box here
             // would shunt everything below it on every load.
             Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
-                Box(
-                    modifier = Modifier
-                        .size(playDisc)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .border(0.8.dp, Color.White.copy(alpha = 0.18f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        strokeWidth = 2.5.dp,
-                        modifier = Modifier.size(if (compact) 26.dp else 32.dp),
-                    )
-                }
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(if (compact) 30.dp else 38.dp),
+                )
             }
         } else {
             TransportGlyph(
                 icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
                 contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                size = playGlyph,
+                size = playSize,
                 touchSize = playTouch,
-                discSize = playDisc,
-                discColor = Color.White,
-                glyphTint = Color.Black,
                 onClick = onPlayPause,
                 haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
             )
@@ -780,9 +757,6 @@ private fun TransportGlyph(
     contentDescription: String,
     size: androidx.compose.ui.unit.Dp,
     touchSize: androidx.compose.ui.unit.Dp = size,
-    discSize: androidx.compose.ui.unit.Dp? = null,
-    discColor: Color = Color.Transparent,
-    glyphTint: Color = Color.White,
     onClick: () -> Unit,
     enabled: Boolean = true,
     haptic: Haptic = Haptic.Tap,
@@ -808,35 +782,14 @@ private fun TransportGlyph(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (discSize != null && discColor != Color.Transparent) {
-            Box(
-                modifier = Modifier
-                    .size(discSize)
-                    .graphicsLayer { this.alpha = alpha }
-                    .shadow(elevation = 10.dp, shape = CircleShape, clip = false)
-                    .clip(CircleShape)
-                    .background(discColor),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = contentDescription,
-                    tint = glyphTint,
-                    modifier = Modifier
-                        .size(size)
-                        .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-                )
-            }
-        } else {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = contentDescription,
-                tint = glyphTint.copy(alpha = alpha),
-                modifier = Modifier
-                    .size(size)
-                    .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-            )
-        }
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            tint = Color.White.copy(alpha = alpha),
+            modifier = Modifier
+                .size(size)
+                .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
+        )
     }
 }
 
@@ -1130,12 +1083,7 @@ private fun BottomGlyph(
             .size(BOTTOM_ACTION_SIZE)
             .clip(CircleShape)
             .background(
-                if (highlighted) LocalPlayerTint.current.copy(alpha = 0.22f) else PlayerPillBackground.copy(alpha = 0.72f),
-            )
-            .border(
-                width = 0.8.dp,
-                color = Color.White.copy(alpha = if (highlighted) 0.26f else 0.12f),
-                shape = CircleShape,
+                if (highlighted) LocalPlayerTint.current.copy(alpha = 0.20f) else Color.Transparent,
             )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

@@ -92,7 +92,25 @@ jobs:
             echo "::error::Build produced unsigned APK(s)."
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+          rm -rf dist && mkdir -p dist
+          ARM64_APK=$(find app/build/outputs/apk/prod/release -maxdepth 1 -name "*arm64-v8a*.apk" | head -n 1)
+          UNIV_APK=$(find app/build/outputs/apk/prod/release -maxdepth 1 -name "*universal*.apk" | head -n 1)
+          if [ -z "$ARM64_APK" ] || [ -z "$UNIV_APK" ]; then
+            echo "::error::Expected both arm64-v8a and universal APKs."
+            exit 1
+          fi
+          cp "$ARM64_APK" dist/Brano-arm64-v8a.apk
+          cp "$UNIV_APK" dist/Brano-universal.apk
+          ls -lh dist/
+      - name: Upload arm64-v8a APK
+        uses: actions/upload-artifact@v7
         with:
-          name: Brano-v1
-          path: app/build/outputs/apk/prod/release/*.apk
+          path: dist/Brano-arm64-v8a.apk
+          archive: false
+          if-no-files-found: error
+      - name: Upload universal APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/Brano-universal.apk
+          archive: false
+          if-no-files-found: error

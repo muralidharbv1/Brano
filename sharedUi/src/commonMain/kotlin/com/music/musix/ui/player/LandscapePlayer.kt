@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
-import com.music.musix.ui.components.ExplicitBadge
 import com.music.musix.ui.components.titleBadges
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.icons.MusiXIcons
@@ -580,7 +579,8 @@ internal fun LandscapeLyricsPane(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
                 if (hasLyrics) {
-                    translationToggle()
+                    translationToggle()
+
                 }
             }
         }

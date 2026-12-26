@@ -9,9 +9,7 @@
 
 package com.music.musix.ui.components
 
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -20,7 +18,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import com.music.musix.ui.player.PlayerPlatform
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -61,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.music.musix.data.model.ROW_ART_PX
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.data.model.Song
 import com.music.musix.data.model.artworkAt
 import com.music.musix.ui.components.floatingtabbar.FloatingTabBar

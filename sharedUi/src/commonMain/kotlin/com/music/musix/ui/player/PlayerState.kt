@@ -30,7 +30,6 @@ import com.music.musix.data.model.artworkAt
 import com.music.musix.data.model.artworkFallback
 import com.music.musix.playback.AutoMixVisualFeed
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

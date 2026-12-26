@@ -36,13 +36,13 @@ import kotlin.math.abs
  * spends most of its time settling, slower and slower, into place, which is
  * where the eye is following the artwork home.
  */
-private const val SLIDE_STIFFNESS = 195f
+private const val SLIDE_STIFFNESS = 340f
 
 /** Close enough to stop, in pixels — rather than a spring's whole long tail. */
-private const val SLIDE_SETTLED_PX = 0.5f
+private const val SLIDE_SETTLED_PX = 0.25f
 
 /** How old the sheet's last movement can be and still count as its speed. */
-private const val SHEET_VELOCITY_FRESH_MS = 80f
+private const val SHEET_VELOCITY_FRESH_MS = 90f
 
 /** How long a sheet waits to be laid out before an open starts regardless. */
 private const val LAYOUT_WAIT_MS = 300L
@@ -52,7 +52,7 @@ private const val LAYOUT_WAIT_MS = 300L
  * long enough that the enter animation it was taken away from has had its
  * chance to start, and not, then, play.
  */
-private const val WINDOW_ENTER_MS = 600L
+private const val WINDOW_ENTER_MS = 450L
 
 /**
  * Where the player sheet stands while the app moves it, rather than M3.
@@ -62,7 +62,7 @@ private const val WINDOW_ENTER_MS = 600L
  * mini player, which has to follow the finger, nor an open and close slow
  * enough to watch the artwork travel. So for all three the sheet is left open
  * and [held] says where its content really is: how far below fully open, in
- * pixels. The content makes up the difference itself ([contentOffsetPx]), and
+ * pixels. The content makes up the difference itself ([contentTranslationY]), and
  * the [PlayerDock] reads [position], so the artwork flies the same way however
  * the player is being moved.
  *
@@ -97,6 +97,8 @@ class PlayerSheetMotion(
     // swipe can lift with no speed on its last event at all.
     private var pullStartNanos = 0L
     private var pullStartAt = 0f
+    private var pullLastNanos = 0L
+    private var pullVelocity = 0f
 
     // How fast the sheet itself was moving under the finger, for a drag on the
     // player released low: M3 asks to hide without saying how fast, and a close
@@ -140,20 +142,17 @@ class PlayerSheetMotion(
     fun position(): Float = if (holding) held else sheetOffset()
 
     /**
-     * What the sheet's content adds to the sheet's own offset to stand at
-     * [held]. In whole pixels on both sides, so the two land exactly where
-     * [position] says — and nothing at all when the sheet is in charge.
+     * Sub-pixel vertical translation applied in a GPU `graphicsLayer` so the
+     * sheet never triggers full-tree layout passes on 60/120fps frames.
      */
-    fun contentOffsetPx(): Int {
+    fun contentTranslationY(): Float {
         val target = held
         val sheetAt = sheetOffset().takeUnless { it.isNaN() } ?: 0f
         if (target.isNaN()) {
-            // Read every frame the sheet moves, which is what this is placed
-            // on — so the sheet's speed comes for the price of a subtraction.
             sampleSheet(sheetAt)
-            return 0
+            return 0f
         }
-        return target.toInt() - sheetAt.toInt()
+        return target - sheetAt
     }
 
     private fun sampleSheet(at: Float) {
@@ -172,6 +171,9 @@ class PlayerSheetMotion(
     /** The sheet's speed, if it was still moving a moment ago. */
     private fun recentSheetVelocity(): Float =
         if ((nanoTime() - sheetSampleNanos) / 1e6f < SHEET_VELOCITY_FRESH_MS) sheetVelocity else 0f
+
+    private fun recentPullVelocity(): Float =
+        if ((nanoTime() - pullLastNanos) / 1e6f < SHEET_VELOCITY_FRESH_MS) pullVelocity else 0f
 
     /** A tap on the mini player. */
     fun open() {
@@ -232,7 +234,7 @@ class PlayerSheetMotion(
             dismissQuietly()
             return
         }
-        val velocity = if (holding) 0f else recentSheetVelocity()
+        val velocity = if (holding) recentPullVelocity() else recentSheetVelocity()
         held = from
         settle = scope.launch {
             slide(from = from, to = travel(), velocity = velocity.coerceAtLeast(0f))
@@ -241,6 +243,7 @@ class PlayerSheetMotion(
     }
 
     override fun drag(delta: Float) {
+        val now = nanoTime()
         if (!holding) {
             // Only upwards starts one, and only from a closed player: a
             // downward drag on the bar has nothing to pull.
@@ -249,10 +252,16 @@ class PlayerSheetMotion(
             closing = false
             held = travel()
             pullStartAt = held
-            pullStartNanos = nanoTime()
+            pullStartNanos = now
+            pullLastNanos = now
+            pullVelocity = 0f
             setShown(true)
         }
         settle?.cancel()
+        val seconds = ((now - pullLastNanos) / 1e9f).coerceAtLeast(0.001f)
+        val instant = delta / seconds
+        pullVelocity = pullVelocity * 0.45f + instant * 0.55f
+        pullLastNanos = now
         held = (held + delta).coerceIn(0f, travel())
     }
 

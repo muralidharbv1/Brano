@@ -3560,7 +3560,15 @@ private fun MusiXApp(
                         .align(Alignment.BottomCenter)
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
-                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height }
+                        .graphicsLayer {
+                            val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
+                            alpha = (1f - (open / 0.45f).coerceIn(0f, 1f))
+                            val s = 1f - open * 0.03f
+                            scaleX = s
+                            scaleY = s
+                            translationY = open * 16.dp.toPx()
+                        },
                 ) {
                     QueueActionNoticeHost(queueNotice)
                     // Liquid glass replaces the two stacked bars with the single
@@ -3603,7 +3611,15 @@ private fun MusiXApp(
                         // already been bounded by the time it is applied.
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
-                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height }
+                        .graphicsLayer {
+                            val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
+                            alpha = (1f - (open / 0.45f).coerceIn(0f, 1f))
+                            val s = 1f - open * 0.03f
+                            scaleX = s
+                            scaleY = s
+                            translationY = open * 16.dp.toPx()
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     QueueActionNoticeHost(queueNotice)
@@ -3738,9 +3754,8 @@ private fun MusiXApp(
                 }
                 Box(
                     Modifier
-                        // Where the app is holding the player, if it is — see
-                        // [PlayerSheetMotion.contentOffsetPx]. Placement only.
-                        .offset { IntOffset(0, playerSheetMotion.contentOffsetPx()) }
+                        // GPU-only sub-pixel translation — zero layout passes per frame.
+                        .graphicsLayer { translationY = playerSheetMotion.contentTranslationY() }
                         // The dim behind the player, from the window's top to
                         // its bottom whatever the player's offset, and as deep
                         // as the player is open.
@@ -3754,7 +3769,7 @@ private fun MusiXApp(
                                 val top = playerSheetMotion.position().takeUnless { it.isNaN() } ?: 0f
                                 drawRect(
                                     color = Color.Black.copy(alpha = PLAYER_SCRIM_ALPHA * open),
-                                    topLeft = Offset(0f, -top.toInt().toFloat()),
+                                    topLeft = Offset(0f, -top),
                                     size = Size(size.width, size.height),
                                 )
                             }

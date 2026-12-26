@@ -1,7 +1,5 @@
 package com.music.musix.ui.player
 
-import com.music.musix.data.settings.AppSettings
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -15,7 +13,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
@@ -49,7 +46,6 @@ import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -85,7 +81,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
@@ -140,14 +135,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.music.musix.ui.components.backdrop.backdrops.layerBackdrop
-import com.music.musix.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.music.musix.ui.components.ExplicitBadge
 import com.music.musix.ui.components.titleBadges
-import com.music.musix.ui.theme.rememberScreenOrientation
 import com.music.musix.ui.theme.StatusBarIcons
 import com.music.musix.ui.theme.stableStatusBarInsets
 import com.music.musix.ui.theme.rememberArtworkTopBandLuminance
@@ -165,7 +156,6 @@ import com.music.musix.data.model.PlaybackSourceType
 import com.music.musix.data.model.PLAYER_ART_PX
 import com.music.musix.data.model.Song
 import com.music.musix.playback.BACK_RESTARTS_AFTER_MS
-import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -378,7 +368,7 @@ private var lastHeroSettled = false
  * the artwork arrives at the mini player: it is fully faded with this share of
  * the way still to go.
  */
-private const val DOCK_FADE_LEAD = 0.15f
+private const val DOCK_FADE_LEAD = 0.08f
 
 /** The least the faded player is drawn at while docking — see the player's fade. */
 private const val DOCK_FADE_FLOOR = 1f / 255f
@@ -1565,7 +1555,10 @@ fun NowPlayingScreen(
     val dockMoving by remember { derivedStateOf { docking() } }
     // The rest of the player gets out of the way a little ahead of the artwork,
     // so the cover lands on the bar rather than on a ghost of the player.
-    val dockFade: () -> Float = { ((dockT() - DOCK_FADE_LEAD) / (1f - DOCK_FADE_LEAD)).coerceIn(0f, 1f) }
+    val dockFade: () -> Float = {
+        val raw = ((dockT() - DOCK_FADE_LEAD) / (1f - DOCK_FADE_LEAD)).coerceIn(0f, 1f)
+        raw * raw * (3f - 2f * raw)
+    }
     // The sleeve, drawn over the faded player while it docks — see the sleeve.
     val sleeveLayer = rememberGraphicsLayer()
     // The player's own end of the docking, for whichever shape it takes: where
@@ -1591,7 +1584,7 @@ fun NowPlayingScreen(
                     }
                     val offset = dock.offset() ?: return@onGloballyPositioned
                     dockFrame.anchorFor = coordinates.size
-                    dockFrame.anchor = coordinates.positionOnScreen() - Offset(0f, offset.toInt().toFloat())
+                    dockFrame.anchor = coordinates.positionOnScreen() - Offset(0f, offset)
                     if (!dock.attached) dock.attached = true
                 }
             } else {
@@ -1657,7 +1650,7 @@ fun NowPlayingScreen(
                 val anchor = dockFrame.anchor ?: return null
                 val host = dockFrame.host?.takeIf { it.isAttached } ?: return null
                 val sleeve = dockFrame.landscapeArt?.takeIf { it.isAttached } ?: return null
-                val offset = (dock.offset() ?: return null).toInt().toFloat()
+                val offset = dock.offset() ?: return null
                 val travel = dock.sheetTravel.takeIf { it > 0f } ?: return null
                 if (sleeve.size.width <= 0) return null
                 val open = Rect(
@@ -2505,7 +2498,7 @@ fun NowPlayingScreen(
                             val mini = dock.miniArtOnScreen() ?: return null
                             val anchor = dockFrame.anchor ?: return null
                             val offset = dock.offset() ?: return null
-                            dockFrame.offset = offset.toInt().toFloat()
+                            dockFrame.offset = offset
                             return mini.translate(
                                 -(anchor.x + boxLeftPx),
                                 -(anchor.y + dockFrame.offset - bannerTopPx),

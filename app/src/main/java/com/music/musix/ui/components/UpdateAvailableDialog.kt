@@ -37,7 +37,6 @@ import com.halilibo.richtext.ui.RichTextStyle
 import com.halilibo.richtext.ui.material3.RichText
 import com.music.musix.R
 import com.music.musix.data.AppUpdateChecker
-import com.music.musix.data.settings.AppSettings
 
 /** UIAlertController's own metrics: fixed narrow width, 14pt corner, 44pt rows. */
 internal val ALERT_WIDTH = 270.dp
