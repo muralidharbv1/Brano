@@ -1092,6 +1092,17 @@ fun NowPlayingScreen(
     }
     // A leftward drag (negative offset) is the one that skips forward.
     val swipeHintNext by remember { derivedStateOf { swipeSettle.value < 0f } }
+    // Kept visible after release so the user can clearly read which direction was swiped.
+    var heldSwipeDir by remember { mutableStateOf<Boolean?>(null) }
+    var heldSwipeToken by remember { mutableIntStateOf(0) }
+    val heldSwipeAlpha = remember { Animatable(0f) }
+    LaunchedEffect(heldSwipeToken) {
+        if (heldSwipeToken == 0) return@LaunchedEffect
+        heldSwipeAlpha.snapTo(1f)
+        delay(700L)
+        heldSwipeAlpha.animateTo(0f, tween(300, easing = FastOutSlowInEasing))
+        heldSwipeDir = null
+    }
 
     // Signature Apple Music touch: the sleeve shrinks back while paused.
     val artScale by animateFloatAsState(
@@ -1379,10 +1390,14 @@ fun NowPlayingScreen(
                 // spellings.
                 when {
                     total <= -swipeThreshold -> {
+                        heldSwipeDir = true
+                        heldSwipeToken++
                         haptics.play(Haptic.SkipNext)
                         onNext()
                     }
                     total >= swipeThreshold -> {
+                        heldSwipeDir = false
+                        heldSwipeToken++
                         haptics.play(Haptic.SkipPrevious)
                         onPrevious()
                     }
@@ -2919,10 +2934,10 @@ fun NowPlayingScreen(
                         // of bare backdrop down one edge of the screen. It lands where
                         // the banner has all but dissolved, so it reads against the
                         // backdrop rather than against the artwork.
-                        if (swipeHintShown) {
-                            val showNext = swipeHintNext
+                        if (swipeHintShown || heldSwipeDir != null) {
+                            val showNext = if (swipeHintShown) swipeHintNext else (heldSwipeDir == true)
                             val enabled = if (showNext) hasNext else hasPrevious
-                            val hintAlpha = if (enabled) 0.90f else 0.30f
+                            val hintAlpha = if (enabled) 0.95f else 0.35f
                             val dampedThreshold = (swipeThreshold * 0.35f).coerceAtLeast(1f)
                             Icon(
                                 imageVector = if (showNext) Icons.Rounded.FastForward else Icons.Rounded.FastRewind,
@@ -2931,14 +2946,15 @@ fun NowPlayingScreen(
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
                                     .offset {
-                                        IntOffset(0, (artTop() + artSize() + (ART_TITLE_GAP - 16.dp) / 2).roundToPx())
+                                        IntOffset(0, (artTop() + artSize() + (ART_TITLE_GAP - 22.dp) / 2).roundToPx())
                                     }
-                                    .size(18.dp)
+                                    .size(22.dp)
                                     .graphicsLayer {
                                         val raw = (abs(swipeSettle.value) / dampedThreshold).coerceIn(0f, 1f)
-                                        val eased = raw * raw * (3f - 2f * raw)
-                                        alpha = eased * (1f - p()) * hintAlpha
-                                        val s = 0.72f + 0.28f * eased
+                                        val dragEased = raw * raw * (3f - 2f * raw)
+                                        val active = maxOf(dragEased, heldSwipeAlpha.value)
+                                        alpha = active * (1f - p()) * hintAlpha
+                                        val s = 0.78f + 0.22f * active
                                         scaleX = s
                                         scaleY = s
                                         translationX = (swipeSettle.value * 0.16f).coerceIn(-12f, 12f)

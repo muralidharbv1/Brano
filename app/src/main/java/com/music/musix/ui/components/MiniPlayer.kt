@@ -2,6 +2,7 @@ package com.music.musix.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -43,7 +44,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -83,23 +83,26 @@ private val TRANSPORT_GAP = 4.dp
 private val PROGRESS_INSET = 22.dp
 private val PROGRESS_HEIGHT = 2.dp
 
-private val DECK_TOP = Color(0xFF161616)
-private val DECK_BOTTOM = Color(0xFF090909)
-private val BORDER_TOP = Color.White.copy(alpha = 0.20f)
-private val BORDER_BOTTOM = Color.White.copy(alpha = 0.08f)
-private val ART_RIM = Color.White.copy(alpha = 0.14f)
-private val TRACK_BG = Color.White.copy(alpha = 0.12f)
-private val TRACK_FILL_START = Color.White.copy(alpha = 0.68f)
-private val TRACK_FILL_END = Color.White.copy(alpha = 0.96f)
+// Fully opaque solid neutral colors — zero transparency or gradient shader overhead.
+private val DECK_BG = Color(0xFF111111)
+private val DECK_BORDER = Color(0xFF262628)
+private val ART_BG = Color(0xFF1A1A1A)
+private val ART_RIM = Color(0xFF2C2C2E)
+private val TRACK_BG = Color(0xFF2A2A2C)
+private val TRACK_FILL = Color(0xFFFFFFFF)
+private val LOADING_BG = Color(0xFF222224)
+private val LOADING_BORDER = Color(0xFF3A3A3C)
+private val SKIP_PRESSED_BG = Color(0xFF242426)
 private val INK_PRIMARY = Color(0xFFF5F5F7)
 private val INK_SECONDARY = Color(0xFF9A9AA0)
+private val SKIP_INK_IDLE = Color(0xFFE0E0E2)
 
 /**
- * Redesigned luxury minimalist monochromatic Miniplayer.
+ * Solid opaque monochromatic Miniplayer.
  *
- * Uses pure Compose Canvas glyphs tailored specifically for this compact deck,
- * zero-recomposition draw-phase progress rendering, and fixed unscaled dock
- * bounds so the Main Player's artwork lands pixel-perfectly on collapse.
+ * Uses zero transparency, zero gradient shaders, pure Compose Canvas glyphs,
+ * draw-only hairline progress rendering, and fixed unscaled dock bounds so the
+ * Main Player's artwork lands pixel-perfectly on collapse.
  */
 @Composable
 fun MiniPlayer(
@@ -123,15 +126,6 @@ fun MiniPlayer(
     val artShape = remember { RoundedCornerShape(ART_CORNER) }
     val swipe = rememberMiniPlayerSwipeState()
 
-    val deckBrush = remember {
-        Brush.verticalGradient(listOf(DECK_TOP, DECK_BOTTOM))
-    }
-    val borderBrush = remember {
-        Brush.verticalGradient(listOf(BORDER_TOP, BORDER_BOTTOM))
-    }
-    val fillBrush = remember {
-        Brush.horizontalGradient(listOf(TRACK_FILL_START, TRACK_FILL_END))
-    }
     val playLabel = stringResource(if (isPlaying) R.string.pause else R.string.play)
     val prevLabel = stringResource(R.string.widget_previous)
     val nextLabel = stringResource(R.string.widget_next)
@@ -152,28 +146,11 @@ fun MiniPlayer(
                 },
             )
             .clip(cardShape)
-            .background(deckBrush)
-            .border(1.dp, borderBrush, cardShape)
+            .background(DECK_BG)
+            .border(1.dp, DECK_BORDER, cardShape)
             .drawWithContent {
                 drawContent()
-                // Subtle top interior sheen catching light like machined glass.
-                val sheenInset = 26.dp.toPx()
-                if (size.width > sheenInset * 2f) {
-                    val y = 1.dp.toPx()
-                    drawLine(
-                        brush = Brush.horizontalGradient(
-                            0f to Color.Transparent,
-                            0.5f to Color.White.copy(alpha = 0.14f),
-                            1f to Color.Transparent,
-                            startX = sheenInset,
-                            endX = size.width - sheenInset,
-                        ),
-                        start = Offset(sheenInset, y),
-                        end = Offset(size.width - sheenInset, y),
-                        strokeWidth = 0.8.dp.toPx(),
-                    )
-                }
-                // Refined hairline playback progress bar along bottom edge (draw-only).
+                // Solid opaque hairline playback progress bar along bottom edge (draw-only).
                 if (progress != null) {
                     val inset = PROGRESS_INSET.toPx()
                     val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
@@ -190,7 +167,7 @@ fun MiniPlayer(
                         val fraction = progress().coerceIn(0f, 1f)
                         if (fraction > 0f) {
                             drawRoundRect(
-                                brush = fillBrush,
+                                color = TRACK_FILL,
                                 topLeft = Offset(inset, y),
                                 size = Size((trackWidth * fraction).coerceAtLeast(barH), barH),
                                 cornerRadius = radius,
@@ -212,7 +189,7 @@ fun MiniPlayer(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Track identity region (slides cleanly under horizontal skip swipes).
+            // Track identity region (clipped so swipes never overlap transport buttons).
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -225,7 +202,7 @@ fun MiniPlayer(
                         .size(ART_SIZE)
                         .playerDockArt(dock, ART_CORNER)
                         .clip(artShape)
-                        .background(Color(0xFF1A1A1A))
+                        .background(ART_BG)
                         .border(0.6.dp, ART_RIM, artShape),
                 ) {
                     val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
@@ -275,7 +252,6 @@ fun MiniPlayer(
                 }
             }
             Spacer(Modifier.width(10.dp))
-            // Bespoke compact transport deck: non-overlapping targets + instant spring press feel.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniSkipButton(
                     isNext = false,
@@ -322,11 +298,12 @@ private fun MiniSkipButton(
         animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
         label = "miniSkipScale",
     )
-    val bgAlpha by animateFloatAsState(
-        targetValue = if (pressed) 0.12f else 0f,
-        animationSpec = tween(100),
+    val bgColor by animateColorAsState(
+        targetValue = if (pressed) SKIP_PRESSED_BG else DECK_BG,
+        animationSpec = tween(90),
         label = "miniSkipBg",
     )
+    val glyphColor = if (pressed) Color.White else SKIP_INK_IDLE
     Box(
         modifier = Modifier
             .size(SKIP_HIT_SIZE)
@@ -335,7 +312,7 @@ private fun MiniSkipButton(
                 scaleY = scale
             }
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = bgAlpha))
+            .background(bgColor)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -348,7 +325,6 @@ private fun MiniSkipButton(
         Canvas(modifier = Modifier.size(16.dp)) {
             val w = size.width
             val h = size.height
-            val color = INK_PRIMARY.copy(alpha = if (pressed) 1f else 0.88f)
             val barW = w * 0.135f
             val barH = h * 0.72f
             val barTop = (h - barH) / 2f
@@ -356,10 +332,9 @@ private fun MiniSkipButton(
 
             val triPath = Path()
             if (isNext) {
-                // Sleek forward triangle pointing toward trailing vertical bar.
                 val barX = w * 0.80f
                 drawRoundRect(
-                    color = color,
+                    color = glyphColor,
                     topLeft = Offset(barX, barTop),
                     size = Size(barW, barH),
                     cornerRadius = cornerR,
@@ -371,10 +346,9 @@ private fun MiniSkipButton(
                 triPath.lineTo(x0, barTop + barH - h * 0.04f)
                 triPath.close()
             } else {
-                // Sleek mirrored backward triangle pointing toward leading vertical bar.
                 val barX = w * 0.065f
                 drawRoundRect(
-                    color = color,
+                    color = glyphColor,
                     topLeft = Offset(barX, barTop),
                     size = Size(barW, barH),
                     cornerRadius = cornerR,
@@ -386,10 +360,10 @@ private fun MiniSkipButton(
                 triPath.lineTo(x0, barTop + barH - h * 0.04f)
                 triPath.close()
             }
-            drawPath(path = triPath, color = color)
+            drawPath(path = triPath, color = glyphColor)
             drawPath(
                 path = triPath,
-                color = color,
+                color = glyphColor,
                 style = Stroke(width = w * 0.07f, join = StrokeJoin.Round, cap = StrokeCap.Round),
             )
         }
@@ -415,8 +389,8 @@ private fun MiniPlayPauseButton(
             modifier = Modifier
                 .size(PLAY_HIT_SIZE)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.11f))
-                .border(0.8.dp, Color.White.copy(alpha = 0.20f), CircleShape),
+                .background(LOADING_BG)
+                .border(0.8.dp, LOADING_BORDER, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator(
@@ -456,7 +430,6 @@ private fun MiniPlayPauseButton(
                     val w = size.width
                     val h = size.height
                     if (playing) {
-                        // Crisp rounded capsule pause bars.
                         val barW = w * 0.22f
                         val barH = h * 0.78f
                         val top = (h - barH) / 2f
@@ -476,7 +449,6 @@ private fun MiniPlayPauseButton(
                             cornerRadius = r,
                         )
                     } else {
-                        // Optically centered solid rounded-vertex play triangle.
                         val path = Path().apply {
                             val left = w * 0.24f
                             val right = w * 0.86f
