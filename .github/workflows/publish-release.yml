@@ -1,0 +1,48 @@
+name: Publish Release Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Workflow run ID containing Brano-arm64-v8a.apk and Brano-universal.apk'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag to replace assets on'
+        required: true
+        default: 'brano-v1'
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs and replace release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          rm -rf apks && mkdir -p apks
+          gh api "repos/${REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | "\(.id) \(.name) \(.size_in_bytes)"' > apks/list.txt
+          cat apks/list.txt
+          while read -r AID ANAME ASIZE; do
+            echo "Fetching ${ANAME} (${AID}, ${ASIZE} bytes)..."
+            gh api "repos/${REPO}/actions/artifacts/${AID}/zip" > "apks/${ANAME}"
+            ACTUAL=$(stat -c%s "apks/${ANAME}")
+            if [ "${ACTUAL}" != "${ASIZE}" ]; then
+              echo "::error::Size mismatch for ${ANAME}: got ${ACTUAL}, expected ${ASIZE}"
+              exit 1
+            fi
+          done < apks/list.txt
+          mv apks/Brano-arm64-v8a.apk apks/Brano-v1-arm64-v8a.apk
+          mv apks/Brano-universal.apk apks/Brano-v1-universal.apk
+          ls -lh apks/*.apk
+          gh release upload "${TAG}" apks/Brano-v1-arm64-v8a.apk apks/Brano-v1-universal.apk -R "${REPO}" --clobber
+          gh release view "${TAG}" -R "${REPO}" --json tagName,url,assets --jq '{tagName,url,assets:[.assets[]|{name,size,updatedAt}]}'
