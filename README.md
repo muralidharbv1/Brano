@@ -6,53 +6,78 @@
 
 <br />
 
-[![Latest Release](https://img.shields.io/github/v/release/muralidharbv1/Brano?label=release&color=e53935)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
+[![Release](https://img.shields.io/badge/release-v1-000000?style=flat-square&labelColor=262628)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-000000?style=flat-square&labelColor=262628)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android-000000?style=flat-square&logo=android&logoColor=white&labelColor=262628)](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1)
 
-**An open-source, ad-free music player for Android.**  
-Stream from YouTube Music, play lossless FLAC from custom sources, and enjoy your local audio library—all in one sleek, AMOLED-dark interface.
+**A minimalist, ad-free music player for Android.**  
+Built for speed, clarity, and lossless listening—combining YouTube Music streaming, custom Hi-Res FLAC sources, and your local library in a pure monochromatic AMOLED interface.
+
+<br />
+
+[**Download Brano v1**](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1) · [**Report an Issue**](https://github.com/muralidharbv1/Brano/issues)
 
 </div>
 
 ---
 
-## ✨ Features
+## ✨ Highlights
 
-### 🎵 Streaming & Playback
-* **Hybrid Streaming:** Play songs, albums, playlists, and artists from YouTube Music or custom lossless sources.
-* **Smart Lossless Resolution:** Parallel lossless and Hi-Res FLAC streaming with seamless background quality upgrades and automatic YouTube Music fallback.
-* **Local Library Support:** Play existing audio files stored directly on your device.
-* **Storage-Friendly:** Streams online audio directly without bloating disk cache (only cover art and lyrics are cached).
+### 🎨 Minimalist Design & Fluid Motion
+* **Pure Monochrome Aesthetic:** Deep matte blacks, crisp whites, and subtle neutral grays designed specifically for AMOLED displays.
+* **Refined Typography:** Paired with **Google Sans** for headings and titles, and **Outfit** across interface copy, controls, and labels.
+* **Lightweight Solid Miniplayer:** Opaque, zero-transparency deck with custom-drawn playback controls, rounded artwork framing, and a hairline bottom progress bar for minimal GPU overhead.
+* **Buttery 60/120fps Transitions:** Spring-driven expand/collapse morphing between the Miniplayer and Main Player, plus smooth horizontal swipe-to-skip with clear directional feedback.
+* **Custom App Icons:** Switch between the **Default** and **RED** launcher icons right inside **Settings › Advanced & experimental options**.
 
-### 🎛️ Audio & Customization
-* **Word-by-Word Synced Lyrics:** Follow along in real time with precision-synced lyrics.
-* **Pro Playback Controls:** Gapless playback, crossfade, and Automix for uninterrupted listening.
-* **Built-in Sound Tuning:** Customize your sound with an equalizer, reverb effects, playback speed controls, and a sleep timer.
-* **Sleek Design:** Pure AMOLED dark theme built specifically for phones, featuring selectable **Default** and **RED** launcher icons.
+### 🎵 Streaming & Lossless Playback
+* **Hybrid Music Library:** Stream songs, albums, playlists, and artists from YouTube Music alongside custom lossless addons.
+* **Parallel Lossless Resolution:** Queries available lossless and Hi-Res FLAC sources in parallel for fast startup, silently upgrades quality in the background, and falls back to YouTube Music automatically.
+* **Always-Available Local Music:** Browse and play audio files stored on your device seamlessly—online or offline.
+* **Storage-Friendly Streaming:** Online tracks stream directly without saving audio cache to disk; only cover art, lyrics, and romanization are cached.
 
-### 📥 Offline & Account
-* **Lossless Downloads:** Download tracks for offline listening—prioritizing the highest quality lossless source—with optional export to `Music/Brano` or any custom folder.
-* **Optional Google Sign-In:** Sign in to sync your personalized home feed, or start listening immediately with no account required.
+### 🎛️ Audio Engine & Lyrics
+* **Real-Time Synced Lyrics:** Follow along word-by-word with translation and romanization support.
+* **Precision Playback Controls:** Gapless playback, crossfade, Automix, playback speed controls, and a sleep timer.
+* **Sound Tuning:** Built-in equalizer, reverb controls, loudness normalization, and skip silence.
+* **USB & Hi-Res Output:** Audio pipeline inspection and high-resolution output support where hardware allows.
+
+### 📥 Offline Downloads & Account
+* **Lossless-First Downloads:** Downloads prioritize the highest available lossless quality before falling back to YouTube Music, with optional export to `Music/Brano` or any custom folder.
+* **Optional Google Sign-In:** Sign in to personalize your home feed and library, or start listening right away with no account required.
 
 ---
 
 ## 📲 Download & Installation
 
-Grab the latest APK from the [**GitHub Releases**](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1) page:
+Download the signed APK from [**Brano v1 Releases**](https://github.com/muralidharbv1/Brano/releases/tag/brano-v1):
 
-| Device Architecture | Recommended File | Size |
+| Device Architecture | File | Size |
 | :--- | :--- | :--- |
-| **Most Modern Phones** (64-bit ARM) | `Brano-v1-arm64-v8a.apk` | 54.9 MiB |
-| **Older / Other Phones** (Universal) | `Brano-v1-universal.apk` | 146.8 MiB |
+| **Most Modern Phones** (64-bit ARM) | `Brano-v1-arm64-v8a.apk` | 55.1 MiB |
+| **All Other Devices** (Universal) | `Brano-v1-universal.apk` | 147.0 MiB |
 
-> **Installation Note:** Make sure **"Install unknown apps"** is enabled in your Android settings for your browser or file manager before installing the APK.
+> **Requirements:** Android 8.0 (API 26) or later.  
+> **Installation Tip:** Enable **"Install unknown apps"** for your browser or file manager when installing the APK.
 
 ---
 
-## 📄 License & Disclaimer
+## 🚀 Quick Start
 
-Distributed under the **GNU General Public License v3.0 (GPLv3)**. See [`LICENSE`](LICENSE) for more information.
+1. Install the APK that matches your device (`arm64-v8a` is recommended for almost all modern Android phones).
+2. Open **Brano** and start exploring immediately, or sign in with Google for personalized recommendations.
+3. Optional: add lossless sources in **Settings › Playback › Sources**, or point **Settings › Storage** to your local music and download export folders.
 
-Developed by [@muralidharbv1](https://github.com/muralidharbv1).  
-*Disclaimer: Brano is an independent open-source project and is not affiliated with, endorsed by, or connected to YouTube or Google.*
+---
+
+## 📄 License
+
+Distributed under the **GNU General Public License v3.0 (GPLv3)**. See [`LICENSE`](LICENSE) for full terms.
+
+<div align="center">
+
+Developed by [**@muralidharbv1**](https://github.com/muralidharbv1)
+
+*Brano is an independent open-source project and is not affiliated with, endorsed by, or connected to YouTube or Google.*
+
+</div>
