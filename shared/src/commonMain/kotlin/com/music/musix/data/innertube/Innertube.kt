@@ -2,7 +2,6 @@ package com.music.musix.data.innertube
 
 import com.music.musix.auth.normalizeDataSyncId
 import com.music.musix.data.DebugLog as Log
-import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout

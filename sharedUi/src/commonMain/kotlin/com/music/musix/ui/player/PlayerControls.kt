@@ -315,7 +315,7 @@ internal val LocalPlayerTint = compositionLocalOf { Color.White }
  * glyphs' ink stays [LocalPlayerTint], so the black disc reads the same on
  * any artwork.
  */
-private val PlayerPillBackground = Color(0xFF141414)
+private val PlayerPillBackground = Color.Transparent
 
 /**
  * The quality badge between the timestamps — "Lossless", "Hi-Res", a loading
@@ -854,9 +854,7 @@ private fun Pill(
         modifier = modifier
             .height(BOTTOM_ACTION_SIZE)
             .clip(CircleShape)
-            // Matte dark capsule with crisp hairline border matching MiniPlayer.
             .background(PlayerPillBackground)
-            .border(0.8.dp, Color.White.copy(alpha = 0.14f), CircleShape)
             .animateContentSize(
                 animationSpec = spring(
                     dampingRatio = 0.82f,

@@ -1,6 +1,7 @@
 package com.music.musix.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -214,6 +216,7 @@ fun MiniPlayer(
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .clipToBounds()
                     .miniPlayerSwipeContent(swipe),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -230,12 +233,18 @@ fun MiniPlayer(
                     if (autoMixArtwork != null) {
                         autoMixArtwork(miniArtModel, Modifier.fillMaxSize())
                     } else {
-                        AsyncImage(
-                            model = miniArtModel,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        Crossfade(
+                            targetState = miniArtModel,
+                            animationSpec = tween(200),
+                            label = "miniArtCrossfade",
+                        ) { model ->
+                            AsyncImage(
+                                model = model,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.width(12.dp))

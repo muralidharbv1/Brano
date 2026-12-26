@@ -41,7 +41,6 @@ import com.music.musix.download.Downloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okio.Path.Companion.toOkioPath
 import kotlin.concurrent.thread
 
 class MusiXApplication : Application(), SingletonImageLoader.Factory {
@@ -73,7 +72,8 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
         // Cover files left by an earlier run; the provider rebuilds any it needs.
-        com.music.musix.data.local.LocalArtwork.prune(java.io.File(cacheDir, "artcache"))        PlayerPlatform.install(AndroidPlayerHost(this))
+        com.music.musix.data.local.LocalArtwork.prune(java.io.File(cacheDir, "artcache"))
+        PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.musix.ui.AppUi.install(com.music.musix.ui.AndroidAppUiHost)
         com.music.musix.ui.screens.DetailExtras.host = com.music.musix.ui.AndroidDetailHost
         com.music.musix.ui.AndroidSettingsHost.install(this)

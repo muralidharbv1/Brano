@@ -1377,7 +1377,6 @@ fun NowPlayingScreen(
                 // The same two buzzes the transport glyphs give, so swiping the
                 // sleeve and tapping skip feel like one gesture with two
                 // spellings.
-                val crossed = total <= -swipeThreshold || total >= swipeThreshold
                 when {
                     total <= -swipeThreshold -> {
                         haptics.play(Haptic.SkipNext)
@@ -2923,7 +2922,8 @@ fun NowPlayingScreen(
                         if (swipeHintShown) {
                             val showNext = swipeHintNext
                             val enabled = if (showNext) hasNext else hasPrevious
-                            val hintAlpha = if (enabled) 0.85f else 0.3f
+                            val hintAlpha = if (enabled) 0.90f else 0.30f
+                            val dampedThreshold = (swipeThreshold * 0.35f).coerceAtLeast(1f)
                             Icon(
                                 imageVector = if (showNext) Icons.Rounded.FastForward else Icons.Rounded.FastRewind,
                                 contentDescription = null,
@@ -2933,10 +2933,15 @@ fun NowPlayingScreen(
                                     .offset {
                                         IntOffset(0, (artTop() + artSize() + (ART_TITLE_GAP - 16.dp) / 2).roundToPx())
                                     }
-                                    .size(16.dp)
+                                    .size(18.dp)
                                     .graphicsLayer {
-                                        alpha = (abs(swipeSettle.value) / swipeThreshold)
-                                            .coerceIn(0f, 1f) * (1f - p()) * hintAlpha
+                                        val raw = (abs(swipeSettle.value) / dampedThreshold).coerceIn(0f, 1f)
+                                        val eased = raw * raw * (3f - 2f * raw)
+                                        alpha = eased * (1f - p()) * hintAlpha
+                                        val s = 0.72f + 0.28f * eased
+                                        scaleX = s
+                                        scaleY = s
+                                        translationX = (swipeSettle.value * 0.16f).coerceIn(-12f, 12f)
                                     },
                             )
                         }

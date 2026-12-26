@@ -369,6 +369,7 @@ private fun GlassNowPlaying(
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .then(Modifier.graphicsLayer { clip = true })
                     .miniPlayerSwipeContent(swipe),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
