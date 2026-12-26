@@ -2,10 +2,8 @@ package com.music.musix.playback
 
 import com.music.musix.data.aifilter.AiSongs
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -21,7 +19,6 @@ import com.music.musix.data.TelemetryProvenance
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import com.music.musix.playback.smart.TransitionFilters
-import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
@@ -33,7 +30,6 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
-import androidx.core.net.toUri
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
@@ -55,7 +51,6 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
-import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -71,7 +66,6 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
@@ -99,7 +93,6 @@ import com.music.musix.playback.audio.bitperfect.BitPerfectRoutingSink
 import com.music.musix.playback.audio.bitperfect.DacVolume
 import com.music.musix.playback.audio.bitperfect.usb.UsbDirectDevices
 import com.music.musix.playback.audio.bluetooth.BluetoothAudioTracker
-import com.music.musix.playback.audio.bluetooth.BluetoothTelemetry
 import com.music.musix.MainActivity
 import com.music.musix.R
 import com.music.musix.data.LocalMediaRepository
@@ -111,7 +104,6 @@ import com.music.musix.data.lyrics.LyricsPicks
 import com.music.musix.data.lyrics.LyricsRepository
 import com.music.musix.data.lyrics.LyricsSource
 import com.music.musix.data.model.NOTIFICATION_ART_PX
-import com.music.musix.data.model.PlaybackSourceType
 import com.music.musix.data.model.SearchFilter
 import com.music.musix.data.model.SearchResult
 import com.music.musix.data.model.BrowseItem
@@ -136,7 +128,6 @@ import com.music.musix.data.model.LikeStatus
 import com.music.musix.data.model.Song
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.EqualizerMode
-import com.music.musix.data.settings.OutputPcmMode
 import com.music.musix.data.settings.BitPerfectMode
 import com.music.musix.data.sources.SourceResolver
 import com.music.musix.data.sources.resolve

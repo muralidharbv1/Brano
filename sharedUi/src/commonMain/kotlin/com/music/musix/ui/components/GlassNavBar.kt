@@ -180,7 +180,7 @@ fun GlassNavBar(
             tabBarShape = pillShape,
             tabShape = itemShape,
             standaloneTabShape = itemShape,
-            accessoryShape = RoundedCornerShape(24.dp),
+            accessoryShape = RoundedCornerShape(26.dp),
         ),
         elevations = FloatingTabBarDefaults.elevations(
             inlineElevation = 0.dp,
@@ -279,7 +279,7 @@ private fun GlassNowPlaying(
     // Half the size rather than a percent so the player, flying its artwork
     // into this cover as it closes, can round off into the same radius it
     // lands on — see [playerDockArt].
-    val artCorner = if (isInline) artSize / 2 else 13.dp
+    val artCorner = if (isInline) artSize / 2 else 14.dp
     val glyphSlot = if (isInline) 32.dp else 44.dp
     val glyphSize = if (isInline) 24.dp else 36.dp
     // What a track swipe moves: the cover and the lines beside it, not the bar.
@@ -321,14 +321,14 @@ private fun GlassNowPlaying(
                 if (!isInline && progress != null) {
                     Modifier.drawWithContent {
                         drawContent()
-                        val inset = 18.dp.toPx()
+                        val inset = 22.dp.toPx()
                         val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
                         if (trackWidth > 0f) {
                             val barH = 2.dp.toPx()
-                            val y = size.height - barH - 2.dp.toPx()
+                            val y = size.height - barH - 2.5.dp.toPx()
                             val radius = CornerRadius(barH / 2f)
                             drawRoundRect(
-                                color = Color.White.copy(alpha = 0.14f),
+                                color = Color.White.copy(alpha = 0.12f),
                                 topLeft = Offset(inset, y),
                                 size = Size(trackWidth, barH),
                                 cornerRadius = radius,
@@ -336,7 +336,7 @@ private fun GlassNowPlaying(
                             val fraction = progress().coerceIn(0f, 1f)
                             if (fraction > 0f) {
                                 drawRoundRect(
-                                    color = Color.White.copy(alpha = 0.90f),
+                                    color = Color.White.copy(alpha = 0.92f),
                                     topLeft = Offset(inset, y),
                                     size = Size((trackWidth * fraction).coerceAtLeast(barH), barH),
                                     cornerRadius = radius,

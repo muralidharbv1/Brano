@@ -2,7 +2,6 @@ package com.music.musix.data
 
 import com.music.musix.data.model.BrowseType
 import com.music.musix.data.model.Song
-import com.music.musix.data.settings.LocalMusicSort
 import com.music.musix.download.DownloadedCollection
 import com.music.musix.download.Downloads
 import java.util.Locale

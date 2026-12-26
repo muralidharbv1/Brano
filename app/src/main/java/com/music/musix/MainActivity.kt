@@ -3563,11 +3563,7 @@ private fun MusiXApp(
                         .onSizeChanged { floatingBarsHeight.intValue = it.height }
                         .graphicsLayer {
                             val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
-                            alpha = (1f - (open / 0.45f).coerceIn(0f, 1f))
-                            val s = 1f - open * 0.03f
-                            scaleX = s
-                            scaleY = s
-                            translationY = open * 16.dp.toPx()
+                            alpha = (1f - (open / 0.38f)).coerceIn(0f, 1f)
                         },
                 ) {
                     QueueActionNoticeHost(queueNotice)
@@ -3614,11 +3610,7 @@ private fun MusiXApp(
                         .onSizeChanged { floatingBarsHeight.intValue = it.height }
                         .graphicsLayer {
                             val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
-                            alpha = (1f - (open / 0.45f).coerceIn(0f, 1f))
-                            val s = 1f - open * 0.03f
-                            scaleX = s
-                            scaleY = s
-                            translationY = open * 16.dp.toPx()
+                            alpha = (1f - (open / 0.38f)).coerceIn(0f, 1f)
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

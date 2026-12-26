@@ -1,8 +1,8 @@
 package com.music.musix.ui.player
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import com.music.musix.platform.nanoTime
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
@@ -296,6 +296,8 @@ class PlayerSheetMotion(
         closing = false
         sheetSampleAt = Float.NaN
         sheetVelocity = 0f
+        pullVelocity = 0f
+        pullLastNanos = 0L
         settle?.cancel()
         windowRestore?.cancel()
         held = Float.NaN
@@ -305,22 +307,23 @@ class PlayerSheetMotion(
     }
 
     private suspend fun slide(from: Float, to: Float, velocity: Float = 0f) {
-        val travel = travel()
-        animate(
-            initialValue = from,
-            targetValue = to,
+        val travel = travel().coerceAtLeast(1f)
+        val clampedFrom = from.coerceIn(0f, travel)
+        val clampedTo = to.coerceIn(0f, travel)
+        val anim = Animatable(clampedFrom, visibilityThreshold = SLIDE_SETTLED_PX)
+        anim.updateBounds(lowerBound = 0f, upperBound = travel)
+        anim.animateTo(
+            targetValue = clampedTo,
             initialVelocity = velocity,
             animationSpec = spring(
                 dampingRatio = Spring.DampingRatioNoBouncy,
                 stiffness = SLIDE_STIFFNESS,
                 visibilityThreshold = SLIDE_SETTLED_PX,
             ),
-        ) { value, _ ->
-            // Critically damped never bounces from rest, but thrown hard
-            // enough at its target it can pass it once: never past open or
-            // past the bar.
-            held = value.coerceIn(0f, travel)
+        ) {
+            held = value
         }
+        held = clampedTo
     }
 
     /** Gone — with the window's own exit animation already off (see [quietWindow]). */
