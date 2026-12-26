@@ -39,6 +39,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -134,7 +138,7 @@ private val ROW_PADDING_HORIZONTAL = 14.dp
  * height happens to be — so that constraint is gone and the artwork can go
  * back to matching [SongRow].
  */
-private val ART_CORNER = 10.dp
+private val ART_CORNER = 13.dp
 
 /**
  * The cover's side, and so with [ROW_PADDING_VERTICAL] the bar's height. It was
@@ -145,6 +149,11 @@ private val ART_SIZE = 46.dp
 
 /** The mini player's cover for a music video: 16:9 at the cover's own height. */
 private val VIDEO_ART_WIDTH = 82.dp
+
+/** Inset so the hairline progress bar clears the floating bar's 24.dp curved ends. */
+private val PROGRESS_INSET = 18.dp
+private val PROGRESS_HEIGHT = 2.dp
+
 /** Frosted mini player that rides just above the floating tab bar. */
 @Composable
 fun MiniPlayer(
@@ -159,13 +168,11 @@ fun MiniPlayer(
     dock: PlayerDock? = null,
     /** Dragging the bar up into the player. */
     pull: MiniPlayerPull? = null,
+    /** Live playback fraction (0f..1f), read strictly in draw so ticks never recompose. */
+    progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberHaptics()
-    // percent rather than a dp figure, so the corner stays exactly half the
-    // height if the row's contents ever change it — which is what keeps a pill
-    // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
-    // directly below it, so the two shapes are the same family.
     val shape = remember { RoundedCornerShape(24.dp) }
     val swipe = rememberMiniPlayerSwipeState()
     val deckTop = MaterialTheme.colorScheme.surfaceVariant
@@ -190,7 +197,51 @@ fun MiniPlayer(
             )
             .clip(shape)
             .background(deckBrush)
-            .border(0.8.dp, Color.White.copy(alpha = 0.12f), shape)
+            .border(0.8.dp, Color.White.copy(alpha = 0.13f), shape)
+            .drawWithContent {
+                drawContent()
+                // Subtle top specular hairline for frosted anodized-glass depth.
+                val sheenInset = 22.dp.toPx()
+                if (size.width > sheenInset * 2f) {
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            0f to Color.Transparent,
+                            0.5f to Color.White.copy(alpha = 0.12f),
+                            1f to Color.Transparent,
+                            startX = sheenInset,
+                            endX = size.width - sheenInset,
+                        ),
+                        start = Offset(sheenInset, 0.8.dp.toPx()),
+                        end = Offset(size.width - sheenInset, 0.8.dp.toPx()),
+                        strokeWidth = 0.8.dp.toPx(),
+                    )
+                }
+                // Minimal hairline playback progress bar along the bottom edge.
+                if (progress != null) {
+                    val inset = PROGRESS_INSET.toPx()
+                    val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
+                    if (trackWidth > 0f) {
+                        val barH = PROGRESS_HEIGHT.toPx()
+                        val y = size.height - barH - 2.dp.toPx()
+                        val radius = CornerRadius(barH / 2f)
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = 0.14f),
+                            topLeft = Offset(inset, y),
+                            size = Size(trackWidth, barH),
+                            cornerRadius = radius,
+                        )
+                        val fraction = progress().coerceIn(0f, 1f)
+                        if (fraction > 0f) {
+                            drawRoundRect(
+                                color = Color.White.copy(alpha = 0.90f),
+                                topLeft = Offset(inset, y),
+                                size = Size((trackWidth * fraction).coerceAtLeast(barH), barH),
+                                cornerRadius = radius,
+                            )
+                        }
+                    }
+                }
+            }
             .clickable(onClick = onExpand),
     ) {
         Row(

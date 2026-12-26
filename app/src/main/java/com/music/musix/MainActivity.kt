@@ -3549,6 +3549,12 @@ private fun MusiXApp(
                 // AutoMix's artwork transition in whichever mini player is up; owned
                 // here, once, where the queue is known.
                 val miniAutoMixArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
+                val miniProgress: () -> Float = remember(player.position, player.durationMs) {
+                    {
+                        val d = player.durationMs
+                        if (d > 0L) (player.position.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
+                    }
+                }
                 if (glassActive) Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -3580,8 +3586,9 @@ private fun MusiXApp(
                         } else {
                             playerSheetMotion::open
                         },
-                                                                        dock = activeDock,
+                        dock = activeDock,
                         pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                        progress = miniProgress,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     }
@@ -3616,8 +3623,9 @@ private fun MusiXApp(
                             } else {
                                 playerSheetMotion::open
                             },
-                                                                                    dock = activeDock,
+                            dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                            progress = miniProgress,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         }

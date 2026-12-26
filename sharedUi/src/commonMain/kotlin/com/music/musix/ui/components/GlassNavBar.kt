@@ -46,6 +46,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import org.jetbrains.compose.resources.stringResource
@@ -104,6 +108,8 @@ fun GlassNavBar(
     dock: PlayerDock? = null,
     /** Dragging the bar's player up into the full player. */
     pull: MiniPlayerPull? = null,
+    /** Live playback fraction (0f..1f), read strictly inside draw so ticks never recompose. */
+    progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Held for the same reason [tabs] is. The glass factory below closes over
@@ -145,6 +151,7 @@ fun GlassNavBar(
                     onExpand = onExpand,
                     dock = dock,
                     pull = pull,
+                    progress = null,
                     modifier = accessoryModifier.then(glassSurface()),
                 )
             }
@@ -163,6 +170,7 @@ fun GlassNavBar(
                     onExpand = onExpand,
                     dock = dock,
                     pull = pull,
+                    progress = progress,
                     modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
                 )
             }
@@ -255,6 +263,7 @@ private fun GlassNowPlaying(
     onExpand: () -> Unit,
     dock: PlayerDock?,
     pull: MiniPlayerPull?,
+    progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberHaptics()
@@ -274,7 +283,7 @@ private fun GlassNowPlaying(
     // Half the size rather than a percent so the player, flying its artwork
     // into this cover as it closes, can round off into the same radius it
     // lands on — see [playerDockArt].
-    val artCorner = if (isInline) artSize / 2 else 10.dp
+    val artCorner = if (isInline) artSize / 2 else 13.dp
     val glyphSlot = if (isInline) 32.dp else 44.dp
     val glyphSize = if (isInline) 24.dp else 36.dp
     // What a track swipe moves: the cover and the lines beside it, not the bar.
@@ -312,6 +321,37 @@ private fun GlassNowPlaying(
                 scaleY = pressScale
             }
             .then(modifier)
+            .then(
+                if (!isInline && progress != null) {
+                    Modifier.drawWithContent {
+                        drawContent()
+                        val inset = 18.dp.toPx()
+                        val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
+                        if (trackWidth > 0f) {
+                            val barH = 2.dp.toPx()
+                            val y = size.height - barH - 2.dp.toPx()
+                            val radius = CornerRadius(barH / 2f)
+                            drawRoundRect(
+                                color = Color.White.copy(alpha = 0.14f),
+                                topLeft = Offset(inset, y),
+                                size = Size(trackWidth, barH),
+                                cornerRadius = radius,
+                            )
+                            val fraction = progress().coerceIn(0f, 1f)
+                            if (fraction > 0f) {
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.90f),
+                                    topLeft = Offset(inset, y),
+                                    size = Size((trackWidth * fraction).coerceAtLeast(barH), barH),
+                                    cornerRadius = radius,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .clickable(
                 interactionSource = pressSource,
                 indication = null,

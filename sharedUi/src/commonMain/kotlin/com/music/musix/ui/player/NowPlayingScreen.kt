@@ -2545,7 +2545,8 @@ fun NowPlayingScreen(
                         // it docks.
                         fun sleeveShown(): Float = bannerShown() * dockT()
                         fun sleeveCorner(): Dp {
-                            val corner = 8.dp * (1f - sleeveShown())
+                            val openCorner = lerp(22.dp, 12.dp, p())
+                            val corner = openCorner * (1f - sleeveShown())
                             val t = dockT()
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
@@ -2640,7 +2641,7 @@ fun NowPlayingScreen(
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
                                     shadowElevation = if (art.loaded) {
-                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
+                                        22.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
                                     } else {
                                         0f
                                     }
@@ -2676,6 +2677,14 @@ fun NowPlayingScreen(
                                                 endY = size.height,
                                             ),
                                             blendMode = BlendMode.DstIn,
+                                        )
+                                    } else if (art.loaded) {
+                                        val r = sleeveCorner().toPx()
+                                        val stroke = 0.8.dp.toPx()
+                                        drawRoundRect(
+                                            color = Color.White.copy(alpha = 0.10f),
+                                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
+                                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
                                         )
                                     }
                                 },
@@ -3027,7 +3036,10 @@ fun NowPlayingScreen(
                                         MarqueeText(
                                             text = song.title,
                                             style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 20.sp,
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.W700,
+                                                lineHeight = 28.sp,
+                                                letterSpacing = (-0.3).sp,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
@@ -3037,16 +3049,18 @@ fun NowPlayingScreen(
                                             // lead anywhere; the rest stay plain text.
                                             modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                                         )
+                                        Spacer(Modifier.height(2.dp))
                                         ArtistCreditsMarquee(
                                             text = song.artist,
                                             credits = remember(song.artist, song.artists, song.artistId) {
                                                 artistCredits(song.artist, song.artists, song.artistId)
                                             },
-                                            style = MaterialTheme.typography.titleLarge.copy(
-                                                fontWeight = FontWeight.W500,
-                                                fontSize = 20.sp,
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                fontWeight = FontWeight.W400,
+                                                fontSize = 16.sp,
+                                                lineHeight = 22.sp,
                                             ),
-                                            color = LocalPlayerTint.current.copy(alpha = 0.55f),
+                                            color = LocalPlayerTint.current.copy(alpha = 0.62f),
                                             enabled = scrolling,
                                             // A title that's also scrolling gets to go first —
                                             // starting together reads as clutter, so the artist

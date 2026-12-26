@@ -325,7 +325,7 @@ internal val LocalPlayerTint = compositionLocalOf { Color.White }
  * glyphs' ink stays [LocalPlayerTint], so the black disc reads the same on
  * any artwork.
  */
-private val PlayerPillBackground = Color(0xFF000000)
+private val PlayerPillBackground = Color(0xFF141414)
 
 /**
  * The quality badge between the timestamps — "Lossless", "Hi-Res", a loading
@@ -468,7 +468,8 @@ internal fun TransportRow(
     onNext: () -> Unit,
     compact: Boolean = false,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
+    val playDisc = if (compact) 58.dp else 74.dp
+    val playGlyph = if (compact) 36.dp else 44.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     Row(
@@ -492,18 +493,30 @@ internal fun TransportRow(
             // Same footprint as the play/pause target — a smaller box here
             // would shunt everything below it on every load.
             Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    strokeWidth = 3.dp,
-                    modifier = Modifier.size(if (compact) 30.dp else 38.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(playDisc)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .border(0.8.dp, Color.White.copy(alpha = 0.18f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.5.dp,
+                        modifier = Modifier.size(if (compact) 26.dp else 32.dp),
+                    )
+                }
             }
         } else {
             TransportGlyph(
                 icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
                 contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                size = playSize,
+                size = playGlyph,
                 touchSize = playTouch,
+                discSize = playDisc,
+                discColor = Color.White,
+                glyphTint = Color.Black,
                 onClick = onPlayPause,
                 haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
             )
@@ -727,6 +740,11 @@ internal fun CircleGlyph(
             .size(34.dp)
             .clip(CircleShape)
             .background(LocalPlayerTint.current.copy(alpha = discAlpha))
+            .border(
+                width = 0.8.dp,
+                color = Color.White.copy(alpha = if (active) 0.28f else 0.13f),
+                shape = CircleShape,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -762,6 +780,9 @@ private fun TransportGlyph(
     contentDescription: String,
     size: androidx.compose.ui.unit.Dp,
     touchSize: androidx.compose.ui.unit.Dp = size,
+    discSize: androidx.compose.ui.unit.Dp? = null,
+    discColor: Color = Color.Transparent,
+    glyphTint: Color = Color.White,
     onClick: () -> Unit,
     enabled: Boolean = true,
     haptic: Haptic = Haptic.Tap,
@@ -787,14 +808,35 @@ private fun TransportGlyph(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = alpha),
-            modifier = Modifier
-                .size(size)
-                .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-        )
+        if (discSize != null && discColor != Color.Transparent) {
+            Box(
+                modifier = Modifier
+                    .size(discSize)
+                    .graphicsLayer { this.alpha = alpha }
+                    .shadow(elevation = 10.dp, shape = CircleShape, clip = false)
+                    .clip(CircleShape)
+                    .background(discColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = contentDescription,
+                    tint = glyphTint,
+                    modifier = Modifier
+                        .size(size)
+                        .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
+                )
+            }
+        } else {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = contentDescription,
+                tint = glyphTint.copy(alpha = alpha),
+                modifier = Modifier
+                    .size(size)
+                    .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
+            )
+        }
     }
 }
 
@@ -859,9 +901,9 @@ private fun Pill(
         modifier = modifier
             .height(BOTTOM_ACTION_SIZE)
             .clip(CircleShape)
-            // Flat black, like the lyrics and queue glyphs either side — a
-            // translucent tint wash read grey over pale artwork.
+            // Matte dark capsule with crisp hairline border matching MiniPlayer.
             .background(PlayerPillBackground)
+            .border(0.8.dp, Color.White.copy(alpha = 0.14f), CircleShape)
             .animateContentSize(
                 animationSpec = spring(
                     dampingRatio = 0.82f,
@@ -1088,7 +1130,12 @@ private fun BottomGlyph(
             .size(BOTTOM_ACTION_SIZE)
             .clip(CircleShape)
             .background(
-                if (highlighted) LocalPlayerTint.current.copy(alpha = 0.20f) else Color.Transparent,
+                if (highlighted) LocalPlayerTint.current.copy(alpha = 0.22f) else PlayerPillBackground.copy(alpha = 0.72f),
+            )
+            .border(
+                width = 0.8.dp,
+                color = Color.White.copy(alpha = if (highlighted) 0.26f else 0.12f),
+                shape = CircleShape,
             )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

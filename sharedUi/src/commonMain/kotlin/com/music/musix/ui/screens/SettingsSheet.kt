@@ -471,8 +471,12 @@ fun SettingsScreen(
                             checked = independentVolume,
                             onCheckedChange = AppSettings::setIndependentVolume,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -585,8 +589,12 @@ fun SettingsScreen(
                                 checked = loudnessNormalization,
                                 onCheckedChange = AppSettings::setLoudnessNormalization,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -640,8 +648,12 @@ fun SettingsScreen(
                                 checked = smartFade,
                                 onCheckedChange = AppSettings::setSmartFadeEnabled,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -684,8 +696,12 @@ fun SettingsScreen(
                                 checked = skipSilence,
                                 onCheckedChange = AppSettings::setSkipSilence,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -705,8 +721,12 @@ fun SettingsScreen(
                                 checked = spatialAudio,
                                 onCheckedChange = AppSettings::setSpatialAudio,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -729,8 +749,12 @@ fun SettingsScreen(
                                 checked = reverbEnabled,
                                 onCheckedChange = AppSettings::setReverbEnabled,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -776,8 +800,12 @@ fun SettingsScreen(
                             checked = systemFont,
                             onCheckedChange = AppSettings::setSystemFont,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -800,8 +828,12 @@ fun SettingsScreen(
                                 checked = fullBleedArtwork,
                                 onCheckedChange = AppSettings::setFullBleedArtwork,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -821,8 +853,12 @@ fun SettingsScreen(
                             checked = syncedLyrics,
                             onCheckedChange = AppSettings::setSyncedLyrics,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -879,8 +915,12 @@ fun SettingsScreen(
                             checked = homeSpeedDial,
                             onCheckedChange = AppSettings::setHomeSpeedDial,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -898,8 +938,12 @@ fun SettingsScreen(
                             checked = showArtistsAndSubscriptionsInLibrary,
                             onCheckedChange = AppSettings::setShowArtistsAndSubscriptionsInLibrary,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -940,8 +984,12 @@ fun SettingsScreen(
                             checked = filterNonMusicAudio,
                             onCheckedChange = AppSettings::setFilterNonMusicAudio,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -968,8 +1016,12 @@ fun SettingsScreen(
                             checked = showCacheFolder,
                             onCheckedChange = AppSettings::setShowCacheFolder,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1046,8 +1098,12 @@ fun SettingsScreen(
                             checked = swipeToPlayNext,
                             onCheckedChange = AppSettings::setSwipeToPlayNext,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1065,8 +1121,12 @@ fun SettingsScreen(
                             checked = hideAiSongs,
                             onCheckedChange = AppSettings::setHideAiSongs,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1084,8 +1144,12 @@ fun SettingsScreen(
                             checked = dontRepeatSuggestions,
                             onCheckedChange = AppSettings::setDontRepeatSuggestions,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1104,8 +1168,12 @@ fun SettingsScreen(
                                 checked = stopOnTaskRemoved,
                                 onCheckedChange = AppSettings::setStopOnTaskRemoved,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -1124,8 +1192,12 @@ fun SettingsScreen(
                             checked = hideVolumeBar,
                             onCheckedChange = AppSettings::setHideVolumeBar,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1143,8 +1215,12 @@ fun SettingsScreen(
                             checked = showQueueHistory,
                             onCheckedChange = AppSettings::setShowQueueHistory,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1162,8 +1238,12 @@ fun SettingsScreen(
                             checked = hideSongStatus,
                             onCheckedChange = AppSettings::setHideSongStatus,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1196,8 +1276,12 @@ fun SettingsScreen(
                             checked = smartVersionAlignment,
                             onCheckedChange = AppSettings::setSmartVersionAlignment,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1215,8 +1299,12 @@ fun SettingsScreen(
                             checked = nerdStats,
                             onCheckedChange = AppSettings::setShowNerdStats,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -2297,8 +2385,12 @@ fun SettingsSubRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = Color(0xFF000000),
+                checkedTrackColor = Color(0xFFFFFFFF),
+                checkedBorderColor = Color(0xFFFFFFFF),
+                uncheckedThumbColor = Color(0xFF9A9AA0),
+                uncheckedTrackColor = Color(0xFF1A1A1C),
+                uncheckedBorderColor = Color(0xFF333336),
             ),
         )
     }
@@ -2307,14 +2399,16 @@ fun SettingsSubRow(
 /** Marks the connection whose ceiling is actually in force right now. */
 @Composable
 fun Badge(text: String) {
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .clip(pillShape)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+            .border(0.7.dp, Color.White.copy(alpha = 0.18f), pillShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -2429,15 +2523,14 @@ fun SegmentedControl(
     enabled: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
+    val trackShape = remember { RoundedCornerShape(14.dp) }
+    val segmentShape = remember { RoundedCornerShape(10.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.outline)
-            // Enough of a margin for the track to read as a track. At 2dp the
-            // selected pill sat all but flush against the container's own edge,
-            // so the two rounded rectangles merged into one shape and the
-            // control stopped looking like something with a position in it.
+            .clip(trackShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(0.8.dp, Color.White.copy(alpha = 0.08f), trackShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -2464,7 +2557,7 @@ fun SegmentedControl(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(segmentShape)
                     .background(pill)
                     .clickable(enabled = enabled) {
                         if (!chosen) {

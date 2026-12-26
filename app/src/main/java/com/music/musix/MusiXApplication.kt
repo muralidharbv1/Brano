@@ -57,6 +57,18 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_bold, androidx.compose.ui.text.font.FontWeight.W700),
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_heavy, androidx.compose.ui.text.font.FontWeight.W800),
         )
+        com.music.musix.ui.theme.HeadingFontFamily = androidx.compose.ui.text.font.FontFamily(
+            androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W400),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W500),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_semibold, androidx.compose.ui.text.font.FontWeight.W600),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_bold, androidx.compose.ui.text.font.FontWeight.W700),
+        )
+        com.music.musix.ui.theme.InterfaceFontFamily = androidx.compose.ui.text.font.FontFamily(
+            androidx.compose.ui.text.font.Font(R.font.outfit_regular, androidx.compose.ui.text.font.FontWeight.W400),
+            androidx.compose.ui.text.font.Font(R.font.outfit_medium, androidx.compose.ui.text.font.FontWeight.W500),
+            androidx.compose.ui.text.font.Font(R.font.outfit_semibold, androidx.compose.ui.text.font.FontWeight.W600),
+            androidx.compose.ui.text.font.Font(R.font.outfit_bold, androidx.compose.ui.text.font.FontWeight.W700),
+        )
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
