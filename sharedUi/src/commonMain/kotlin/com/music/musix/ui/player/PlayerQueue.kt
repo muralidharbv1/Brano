@@ -83,11 +83,8 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -159,29 +156,28 @@ private const val QUEUE_UNDO_MS = 5_000L
 
 private val QUEUE_ROW_MOTION = tween<IntOffset>(durationMillis = 200, easing = FastOutSlowInEasing)
 
-/** Softens the list where it meets the header and the scrubber. */
-internal fun Modifier.fadingEdges(): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val fade = 28.dp.toPx()
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black),
-                startY = 0f,
-                endY = fade,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Black, Color.Transparent),
-                startY = size.height - fade,
-                endY = size.height,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
+/** Softens the list edges over the pure black player surface without an offscreen GPU buffer. */
+internal fun Modifier.fadingEdges(): Modifier = this.drawWithContent {
+    drawContent()
+    val fade = 28.dp.toPx()
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.Black, Color.Transparent),
+            startY = 0f,
+            endY = fade,
+        ),
+        size = androidx.compose.ui.geometry.Size(size.width, fade),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.Transparent, Color.Black),
+            startY = size.height - fade,
+            endY = size.height,
+        ),
+        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - fade),
+        size = androidx.compose.ui.geometry.Size(size.width, fade),
+    )
+}
 
 /** One track in [InlineQueue], and where it sits in the player's timeline. */
 internal data class QueueTrack(

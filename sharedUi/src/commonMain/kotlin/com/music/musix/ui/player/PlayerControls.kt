@@ -5,8 +5,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.isSpecified
 import com.music.musix.data.model.ArtistCredit
@@ -82,7 +80,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -1594,48 +1591,15 @@ private fun ShimmerText(
         fontWeight = FontWeight.Medium,
         fontSize = (MaterialTheme.typography.labelMedium.fontSize.value + BADGE_SIZE_BUMP).sp,
     ),
-    baseAlpha: Float = 0.55f,
+    baseAlpha: Float = 0.72f,
 ) {
-    val transition = rememberInfiniteTransition(label = "lossless-shimmer")
-    val progress = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "lossless-shimmer-progress",
-    )
-    val tint = LocalPlayerTint.current
-    val baseColor = tint.copy(alpha = baseAlpha)
-    // The glyphs are laid out and drawn once, in the plain tint, and the moving
-    // band is painted over them in the draw phase with SrcIn — which keeps the
-    // glyphs' coverage and takes the gradient's colour, the same pixels a
-    // brush in the text style draws. As a brush the band was part of the
-    // style, so every frame of the sweep recomposed the text for the whole
-    // length of a lossless track.
     Text(
         text = text,
         style = style,
-        color = tint,
+        color = LocalPlayerTint.current.copy(alpha = baseAlpha.coerceAtLeast(0.72f)),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                val width = size.width
-                val band = width * 0.6f
-                val center = -band + progress.value * (width + 2 * band)
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(0f to baseColor, 0.5f to tint, 1f to baseColor),
-                        start = Offset(center - band, 0f),
-                        end = Offset(center + band, 0f),
-                    ),
-                    blendMode = BlendMode.SrcIn,
-                )
-            },
+        modifier = modifier,
     )
 }
 

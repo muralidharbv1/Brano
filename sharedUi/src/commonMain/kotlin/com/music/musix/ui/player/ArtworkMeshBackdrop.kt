@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -371,10 +370,6 @@ fun ArtworkMeshBackdrop(
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val mix = rememberUpdatedState(autoMixEase)
     var driven by remember { mutableStateOf(false) }
-    val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    // RenderEffect only; below API 31 `blur` is a no-op. It is not missed here —
-    // the CPU-side interpolation is what carries the smoothness.
-    val canBlur = !reduceDynamicBlur && renderEffectBlurSupported
 
     // The mesh on screen, and the one fading in over it. Two states rather than
     // one animated value because what crossfades here is a pair of bitmaps, not
@@ -428,8 +423,7 @@ fun ArtworkMeshBackdrop(
             // and along the bottom. The default treatment clamps instead, which
             // cannot lose alpha — this is only here so nothing downstream can
             // reintroduce the bug.
-            .background(fallback)
-            .then(if (canBlur) Modifier.blur(blurRadius) else Modifier),
+            .background(fallback),
     ) {
         val seamY = seam.toPx().coerceIn(0f, size.height)
         shown?.let { drawMesh(it, seamY, alpha = 1f) }

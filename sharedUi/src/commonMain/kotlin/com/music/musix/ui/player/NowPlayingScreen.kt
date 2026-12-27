@@ -105,9 +105,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
@@ -1136,7 +1134,7 @@ fun NowPlayingScreen(
     // ease for the queue and the lyrics both.
     val animatedCollapse = animateFloatAsState(
         targetValue = if (lyricsOpen || queueOpen) 1f else 0f,
-        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 300, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
         label = "sleeveCollapse",
     )
     // A queue tap/drag already owns a 420ms progress value. Reusing it avoids
@@ -1197,7 +1195,7 @@ fun NowPlayingScreen(
         snapshotFlow { collapseDone }.collectLatest { settled ->
             panelFade.animateTo(
                 if (settled) 1f else 0f,
-                tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                tween(durationMillis = 140, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
             )
         }
     }
@@ -2615,75 +2613,23 @@ fun NowPlayingScreen(
                                     scaleX = scale
                                     scaleY = scale
                                     translationX = swipeSettle.value * (1f - p()) * (1f - share) * t
-                                }
-                                // The haze below records its content into a layer of
-                                // its own, which iOS keeps by value: read each video
-                                // frame here, inside the layer drawing it, so a new
-                                // frame records it again and the collapsed header's
-                                // picture doesn't freeze.
-                                .drawWithContent {
-                                    drawContent()
-                                }
-                                // Haze must observe the drawable layer itself, the
-                                // banner included — a source on the surrounding layout
-                                // only captured its mesh backdrop.
-                                
-                                .graphicsLayer {
-                                    // Hands its opacity to a full-bleed clip as the clip
-                                    // takes over, and takes it straight back if there
-                                    // is no clip mounted to hand it to. The clip is gone
-                                    // by the collapse's half, so the sleeve is whole
-                                    // again by the time it unmounts.
                                     alpha = if (heroClip != null) 1f - canvasCover.floatValue else 1f
-                                }
-                                .graphicsLayer {
-                                    val shown = sleeveShown()
-                                    // A drop shadow grounds a photo; on the flat
-                                    // placeholder tile it has nothing to sit behind, so
-                                    // it just reads as a second, darker square ringing
-                                    // the first. Only cast it once there's actually art,
-                                    // and only as a card: the banner has no edge to cast
-                                    // one from, so it comes in over the second half of a
-                                    // collapse, once the dissolve has all but gone. Let
-                                    // go of on the way to the mini player, whose cover
-                                    // sits flat in its bar.
-                                    shadowElevation = if (art.loaded) {
-                                        22.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
-                                    } else {
-                                        0f
-                                    }
-                                    shape = dockFrame.cornerShape(sleeveCorner())
-                                    // What `.shadow` did: it clips only when it casts.
-                                    clip = art.loaded
-                                }
-                                .graphicsLayer {
-                                    // Clipped a second time, as `.shadow` and then
-                                    // `.clip` always did: a card's anti-aliased corners
-                                    // come out as they did before the banner moved in.
                                     shape = dockFrame.cornerShape(sleeveCorner())
                                     clip = true
-                                    // The mask below erases part of what this layer
-                                    // drew, which it can only do in a buffer of its own.
-                                    compositingStrategy = if (sleeveShown() > 0f) {
-                                        CompositingStrategy.Offscreen
-                                    } else {
-                                        CompositingStrategy.Auto
-                                    }
                                 }
-                                // The banner dissolves into the backdrop where the
-                                // card's bottom edge would have been, and firms back
-                                // up into that edge as it collapses.
                                 .drawWithContent {
                                     drawContent()
                                     val shown = sleeveShown()
                                     if (shown > 0f) {
+                                        val startY = size.height * (1f - HERO_FADE_FRACTION)
                                         drawRect(
                                             brush = Brush.verticalGradient(
-                                                colors = listOf(Color.Black, Color.Black.copy(alpha = 1f - shown)),
-                                                startY = size.height * (1f - HERO_FADE_FRACTION),
+                                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = shown)),
+                                                startY = startY,
                                                 endY = size.height,
                                             ),
-                                            blendMode = BlendMode.DstIn,
+                                            topLeft = Offset(0f, startY),
+                                            size = Size(size.width, size.height - startY),
                                         )
                                     } else if (art.loaded) {
                                         val r = sleeveCorner().toPx()

@@ -317,12 +317,6 @@ internal fun LandscapeArtwork(
                 // Only cast once there is a picture: on the flat placeholder
                 // tile a shadow reads as a second, darker square.
                 .graphicsLayer {
-                    shadowElevation = if (casts) 14.dp.toPx() * shadowFraction() else 0f
-                    shape = sleeveShape()
-                    // As `.shadow` did: it clips only when it casts.
-                    clip = casts
-                }
-                .graphicsLayer {
                     shape = sleeveShape()
                     clip = true
                 }
