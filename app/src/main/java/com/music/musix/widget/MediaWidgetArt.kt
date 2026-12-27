@@ -119,7 +119,7 @@ internal object MediaWidgetArt {
         canvas.blurBottom(composed, blurRegion, bandPx)
         canvas.scrimBottom(bandPx)
 
-        val rounded = composed.withRoundedCorners(cornerRadiusPx)
+        val rounded = composed.withRoundedCorners(cornerRadiusPx, withBorder = true)
         composed.recycle()
         if (!failed) cacheKey?.let { composites.put(it, rounded) }
         return rounded
@@ -167,7 +167,7 @@ internal object MediaWidgetArt {
         }
         val square = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         Canvas(square).fillCentreCropped(cover)
-        val round = square.withRoundedCorners(radiusPx)
+        val round = square.withRoundedCorners(radiusPx, withBorder = false)
         square.recycle()
         composites.put(tileKey(key, sizePx, radiusPx), round)
         return round
@@ -533,8 +533,8 @@ internal object MediaWidgetArt {
             Paint().apply {
                 shader = LinearGradient(
                     0f, top, 0f, height.toFloat(),
-                    intArrayOf(Color.TRANSPARENT, 0x40000000, 0xB8000000.toInt()),
-                    floatArrayOf(0f, 0.45f, 1f),
+                    intArrayOf(Color.TRANSPARENT, 0x5C000000, 0xDE000000.toInt()),
+                    floatArrayOf(0f, 0.48f, 1f),
                     Shader.TileMode.CLAMP,
                 )
             },
@@ -550,8 +550,8 @@ internal object MediaWidgetArt {
      * arc. Drawn through a shader instead, the round rect's own antialiasing
      * does the work.
      */
-    private fun Bitmap.withRoundedCorners(radiusPx: Float): Bitmap {
-        if (radiusPx <= 0f) return this
+    private fun Bitmap.withRoundedCorners(radiusPx: Float, withBorder: Boolean = false): Bitmap {
+        if (radiusPx <= 0f && !withBorder) return this
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
         val canvas = Canvas(out)
@@ -564,19 +564,21 @@ internal object MediaWidgetArt {
                 shader = BitmapShader(this@withRoundedCorners, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
             },
         )
-        val stroke = 2f
-        val inset = stroke / 2f
-        canvas.drawRoundRect(
-            RectF(inset, inset, width - inset, height - inset),
-            (radiusPx - inset).coerceAtLeast(0f),
-            (radiusPx - inset).coerceAtLeast(0f),
-            Paint().apply {
-                isAntiAlias = true
-                style = Paint.Style.STROKE
-                strokeWidth = stroke
-                color = 0xFF262628.toInt()
-            },
-        )
+        if (withBorder) {
+            val stroke = 2f
+            val inset = stroke / 2f
+            canvas.drawRoundRect(
+                RectF(inset, inset, width - inset, height - inset),
+                (radiusPx - inset).coerceAtLeast(0f),
+                (radiusPx - inset).coerceAtLeast(0f),
+                Paint().apply {
+                    isAntiAlias = true
+                    style = Paint.Style.STROKE
+                    strokeWidth = stroke
+                    color = 0xFF262628.toInt()
+                },
+            )
+        }
         return out
     }
 

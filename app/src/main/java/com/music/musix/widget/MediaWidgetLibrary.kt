@@ -143,16 +143,10 @@ class MediaWidgetLibrary : AppWidgetProvider() {
 
             val tall = heightDp >= TALL_MIN_DP
             val (artDp, tileDp) = if (tall) {
-                // widget_media_library_tall: 14dp padding, rows 3:2 with a 12dp gap.
-                val content = heightDp - 28
-                val rows = content - 12
-                if (hasLiked) rows * 3 / 5 to minOf((widthDp - 28) / TILES.size, rows * 2 / 5) else content to 0
+                84 to 46
             } else {
-                // widget_media_library: 10dp padding, a 40dp tile row under a 6dp gap.
-                val content = heightDp - 20
-                val tile = context.resources.getDimension(R.dimen.widget_library_tile) /
-                    context.resources.displayMetrics.density
-                if (hasLiked) content - 6 - tile.roundToInt() to tile.roundToInt() else content to 0
+                56 to (context.resources.getDimension(R.dimen.widget_library_tile) /
+                    context.resources.displayMetrics.density).roundToInt()
             }
             val density = context.resources.displayMetrics.density
             fun px(dp: Int) = (dp * density).roundToInt().coerceIn(1, MAX_SIDE_PX)

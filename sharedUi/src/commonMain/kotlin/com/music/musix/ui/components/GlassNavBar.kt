@@ -11,7 +11,6 @@ package com.music.musix.ui.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -338,8 +337,13 @@ private fun GlassNowPlaying(
                             .collectLatest { target ->
                                 val delta = abs(target - smoothProgress.value)
                                 if (delta < 0.0005f) return@collectLatest
-                                val dur = if (delta >= 0.03f) 560 else 220
-                                val ease = if (delta >= 0.03f) FastOutSlowInEasing else LinearEasing
+                                val isJump = delta >= 0.03f
+                                val dur = if (isJump) 1250 else 220
+                                val ease = if (isJump) {
+                                    androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                                } else {
+                                    LinearEasing
+                                }
                                 smoothProgress.animateTo(target, tween(dur, easing = ease))
                             }
                     }

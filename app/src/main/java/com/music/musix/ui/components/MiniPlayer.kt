@@ -99,9 +99,11 @@ private val TRANSPORT_GAP = 4.dp
 private val PROGRESS_INSET = 22.dp
 private val PROGRESS_HEIGHT = 2.dp
 private const val PROGRESS_JUMP_THRESHOLD = 0.03f
-private const val PROGRESS_SWEEP_MS = 560
+private const val PROGRESS_SWEEP_MS = 1250
 private const val PROGRESS_TICK_MS = 220
 private const val LOADING_BAR_FRACTION = 0.30f
+private const val LOADING_BAR_SWEEP_MS = 1400
+private val SMOOTH_SWEEP_EASING = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 // Fully opaque solid neutral colors — zero transparency or gradient shader overhead.
 private val DECK_BG = Color(0xFF111111)
@@ -169,7 +171,7 @@ fun MiniPlayer(
                 val delta = abs(target - current)
                 if (delta < 0.0005f) return@collectLatest
                 val duration = if (delta >= PROGRESS_JUMP_THRESHOLD) PROGRESS_SWEEP_MS else PROGRESS_TICK_MS
-                val easing = if (delta >= PROGRESS_JUMP_THRESHOLD) FastOutSlowInEasing else LinearEasing
+                val easing = if (delta >= PROGRESS_JUMP_THRESHOLD) SMOOTH_SWEEP_EASING else LinearEasing
                 smoothProgress.animateTo(target, tween(durationMillis = duration, easing = easing))
             }
     }
@@ -181,7 +183,7 @@ fun MiniPlayer(
             initialValue = -LOADING_BAR_FRACTION,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1050, easing = FastOutSlowInEasing),
+                animation = tween(durationMillis = LOADING_BAR_SWEEP_MS, easing = SMOOTH_SWEEP_EASING),
                 repeatMode = RepeatMode.Restart,
             ),
             label = "miniLoadingBarPhase",

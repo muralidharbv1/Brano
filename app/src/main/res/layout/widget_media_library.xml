@@ -14,8 +14,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:gravity="center_vertical"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="10dp">
 
         <LinearLayout
             android:id="@+id/widget_now_playing"
@@ -27,17 +28,16 @@
 
             <ImageView
                 android:id="@+id/widget_art"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:adjustViewBounds="true"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:contentDescription="@string/widget_artwork"
-                android:scaleType="fitCenter"
+                android:scaleType="fitXY"
                 android:src="@drawable/widget_library_tile_placeholder" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
+                android:layout_marginLeft="10dp"
                 android:layout_marginRight="6dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
@@ -51,7 +51,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="#FFF5F5F7"
-                    android:textSize="14.5sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/widget_artist"
@@ -68,19 +68,19 @@
 
             <ImageView
                 android:id="@+id/widget_previous"
-                android:layout_width="@dimen/widget_library_button"
-                android:layout_height="@dimen/widget_library_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/widget_transport_button"
                 android:contentDescription="@string/widget_previous"
-                android:padding="7dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_widget_previous" />
 
             <ImageView
                 android:id="@+id/widget_toggle"
-                android:layout_width="@dimen/widget_library_button"
-                android:layout_height="@dimen/widget_library_button"
-                android:layout_marginLeft="3dp"
-                android:layout_marginRight="3dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginLeft="2dp"
+                android:layout_marginRight="2dp"
                 android:background="@drawable/widget_play_button"
                 android:contentDescription="@string/widget_play"
                 android:padding="9dp"
@@ -88,11 +88,11 @@
 
             <ImageView
                 android:id="@+id/widget_next"
-                android:layout_width="@dimen/widget_library_button"
-                android:layout_height="@dimen/widget_library_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/widget_transport_button"
                 android:contentDescription="@string/widget_next"
-                android:padding="7dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_widget_next" />
         </LinearLayout>
 

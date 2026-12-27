@@ -1214,6 +1214,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = this
 
         if (com.music.musix.data.innertube.Innertube.cookie == null) {
             com.music.musix.data.innertube.Innertube.cookie = com.music.musix.auth.AuthStore(this).cookie
@@ -7095,6 +7096,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        if (activeInstance === this) activeInstance = null
         AudioCache.onPinned = null
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
@@ -8910,5 +8912,42 @@ class PlaybackService : MediaLibraryService() {
         /** One fresh request is the fallback; normal track/queue changes re-arm it. */
         const val MAX_AUTOPLAY_EMPTY_REFRESHES = 1
 
+        /** Live in-process service for instant widget commands without binder handshake latency. */
+        @Volatile
+        internal var activeInstance: PlaybackService? = null
+    }
+
+    /**
+     * Executes a home-screen widget transport action synchronously on the main thread
+     * when this service is already running, avoiding async MediaController binding lag.
+     */
+    internal fun handleWidgetAction(action: String): Boolean {
+        val activePlayer = mediaSession?.player ?: player ?: return false
+        if (activePlayer.mediaItemCount == 0) return false
+        when (action) {
+            com.music.musix.widget.MediaWidgetActions.ACTION_TOGGLE -> if (activePlayer.playWhenReady) {
+                activePlayer.pause()
+            } else {
+                if (activePlayer.playbackState == Player.STATE_ENDED) activePlayer.seekTo(0L)
+                if (activePlayer.playbackState == Player.STATE_IDLE) activePlayer.prepare()
+                activePlayer.play()
+            }
+            com.music.musix.widget.MediaWidgetActions.ACTION_NEXT -> {
+                activePlayer.seekToNextMediaItem()
+                if (activePlayer.playbackState == Player.STATE_IDLE) activePlayer.prepare()
+            }
+            com.music.musix.widget.MediaWidgetActions.ACTION_PREVIOUS -> {
+                activePlayer.seekToPreviousMediaItem()
+                if (activePlayer.playbackState == Player.STATE_IDLE) activePlayer.prepare()
+            }
+            com.music.musix.widget.MediaWidgetActions.ACTION_LIKE -> activePlayer.currentMediaItem
+                ?.takeIf(::canLike)
+                ?.mediaId
+                ?.let(::toggleFavoriteFromNotification)
+            com.music.musix.widget.MediaWidgetActions.ACTION_SHUFFLE -> toggleShuffleFromSession()
+            else -> return false
+        }
+        publishWidgetState()
+        return true
     }
 }

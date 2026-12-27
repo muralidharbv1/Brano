@@ -148,6 +148,33 @@ abstract class MediaWidget : AppWidgetProvider() {
         }
 
         /**
+         * Flips only the Play/Pause glyph on every placed widget via partial update
+         * (no layout re-inflation, no bitmap transfer) so taps feel instantaneous.
+         */
+        internal fun pushToggleStateInstant(context: Context, isPlaying: Boolean) {
+            val manager = runCatching { AppWidgetManager.getInstance(context) }.getOrNull() ?: return
+            val icon = if (isPlaying) R.drawable.ic_widget_pause_dark else R.drawable.ic_widget_play_dark
+            val desc = context.getString(if (isPlaying) R.string.widget_pause else R.string.widget_play)
+            val targets = listOf(
+                MediaWidgetSquare::class.java to R.layout.widget_media_compact,
+                MediaWidgetWide::class.java to R.layout.widget_media_wide,
+                MediaWidgetPill::class.java to R.layout.widget_media_pill,
+                MediaWidgetLibrary::class.java to R.layout.widget_media_library,
+            )
+            for ((provider, layoutId) in targets) {
+                val ids = runCatching {
+                    manager.getAppWidgetIds(ComponentName(context, provider))
+                }.getOrNull() ?: continue
+                if (ids.isEmpty()) continue
+                val partial = RemoteViews(context.packageName, layoutId).apply {
+                    setImageViewResource(R.id.widget_toggle, icon)
+                    setContentDescription(R.id.widget_toggle, desc)
+                }
+                runCatching { manager.partiallyUpdateAppWidget(ids, partial) }
+            }
+        }
+
+        /**
          * Redraws [ids], each within its own [RENDER_TIMEOUT_MS].
          *
          * Per widget rather than across all of them, because these renders are
