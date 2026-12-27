@@ -41,7 +41,7 @@ class MediaWidgetActions : BroadcastReceiver() {
         }
 
         // Fast path: service is already alive in this process (< 1 ms, zero IPC bind).
-        val liveService = PlaybackService.activeInstance
+        val liveService = com.music.musix.playback.activePlaybackService
         if (liveService != null && liveService.handleWidgetAction(action)) {
             return
         }

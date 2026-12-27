@@ -1214,7 +1214,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
-        activeInstance = this
+        activePlaybackService = this
 
         if (com.music.musix.data.innertube.Innertube.cookie == null) {
             com.music.musix.data.innertube.Innertube.cookie = com.music.musix.auth.AuthStore(this).cookie
@@ -7096,7 +7096,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
-        if (activeInstance === this) activeInstance = null
+        if (activePlaybackService === this) activePlaybackService = null
         AudioCache.onPinned = null
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
@@ -8911,10 +8911,6 @@ class PlaybackService : MediaLibraryService() {
 
         /** One fresh request is the fallback; normal track/queue changes re-arm it. */
         const val MAX_AUTOPLAY_EMPTY_REFRESHES = 1
-
-        /** Live in-process service for instant widget commands without binder handshake latency. */
-        @Volatile
-        internal var activeInstance: PlaybackService? = null
     }
 
     /**
@@ -8951,3 +8947,7 @@ class PlaybackService : MediaLibraryService() {
         return true
     }
 }
+
+/** Live in-process service reference for instant widget commands without binder handshake latency. */
+@Volatile
+internal var activePlaybackService: PlaybackService? = null
