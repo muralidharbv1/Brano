@@ -99,7 +99,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         migrateScriptOnlyAppLocale()
         registerShortcuts()
         LyricsTranslation.cacheDir = cacheDir.toOkioPath()
-        com.music.musix.data.aifilter.AiSongs.warmUp()
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
         authStore = AuthStore(this)

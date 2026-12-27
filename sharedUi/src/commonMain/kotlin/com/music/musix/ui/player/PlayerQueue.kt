@@ -1,6 +1,5 @@
 package com.music.musix.ui.player
 
-import com.music.musix.data.aifilter.AiSongs
 import com.music.musix.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.musix.sharedui.resources.*
@@ -467,8 +466,6 @@ internal fun InlineQueue(
             }
         } else false
     }
-    // The rows' "AI" badges: each song is looked up once, remembered after that.
-    LaunchedEffect(queue) { AiSongs.request(queue.map { it.videoId }) }
     val nowPlaying = tracks.nowPlaying
     val contextSong = tracks.context.firstOrNull()?.song
     val contextTitle = contextSong?.playbackSource?.takeIf { it.isNotBlank() }

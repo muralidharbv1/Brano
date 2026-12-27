@@ -39,7 +39,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Home
@@ -202,7 +201,6 @@ fun SettingsScreen(
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
     val showQueueHistory by AppSettings.showQueueHistory.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
-    val hideAiSongs by AppSettings.hideAiSongs.collectAsStateWithLifecycle()
     val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
     val independentVolume by AppSettings.independentVolume.collectAsStateWithLifecycle()
     val smartVersionAlignment by AppSettings.smartVersionAlignment.collectAsStateWithLifecycle()
@@ -1071,29 +1069,6 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setSwipeToPlayNext(!swipeToPlayNext) },
-                )
-            }
-            val hideAiSongsTitle = stringResource(Res.string.hide_ai_songs)
-            row(hideAiSongsTitle, "ai", "generated", "slop", "filter") {
-                SettingsRow(
-                    icon = Icons.Rounded.SmartToy,
-                    title = hideAiSongsTitle,
-                    subtitle = stringResource(Res.string.hide_ai_songs_subtitle),
-                    trailing = {
-                        Switch(
-                            checked = hideAiSongs,
-                            onCheckedChange = AppSettings::setHideAiSongs,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF000000),
-                                checkedTrackColor = Color(0xFFFFFFFF),
-                                checkedBorderColor = Color(0xFFFFFFFF),
-                                uncheckedThumbColor = Color(0xFF9A9AA0),
-                                uncheckedTrackColor = Color(0xFF1A1A1C),
-                                uncheckedBorderColor = Color(0xFF333336),
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setHideAiSongs(!hideAiSongs) },
                 )
             }
             val dontRepeatSongsTitle = stringResource(Res.string.dont_repeat_songs)
