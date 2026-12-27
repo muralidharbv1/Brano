@@ -162,6 +162,9 @@ class MediaWidgetPill : AppWidgetProvider() {
             return views
         }
 
+        private fun RemoteViews.setImageAlpha(viewId: Int, alpha: Int) =
+            setInt(viewId, "setImageAlpha", alpha)
+
         private fun openPlayer(context: Context): PendingIntent {
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

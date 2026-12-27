@@ -24,6 +24,7 @@ import com.music.musix.data.model.CARD_ART_PX
 import com.music.musix.data.model.HEADER_ART_PX
 import com.music.musix.data.model.NOTIFICATION_ART_PX
 import com.music.musix.data.model.PLAYER_ART_PX
+import com.music.musix.data.model.ROW_ART_PX
 import com.music.musix.data.model.artworkAt
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
