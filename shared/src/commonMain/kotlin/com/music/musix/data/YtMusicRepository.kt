@@ -474,7 +474,7 @@ object YtMusicRepository {
     /** These shelves without their AI songs, and without a shelf left empty by that. */
     private suspend fun List<HomeShelf>.withoutAi(): List<HomeShelf> {
         if (!AiSongs.hide.value) return this
-        val kept = AiSongs.keep(flatMap { it.items }) { it.videoId }.toHashSet()
+        val kept = AiSongs.keep(flatMap { it.items }, waitMs = 0L) { it.videoId }.toHashSet()
         return map { shelf -> shelf.copy(items = shelf.items.filter { it in kept }) }.filter { it.items.isNotEmpty() }
     }
 

@@ -10,9 +10,13 @@
 package com.music.musix.ui.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,9 +41,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +73,9 @@ import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
 import com.music.musix.ui.player.LocalMiniAutoMixArtwork
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 
 /**
  * The liquid glass navigation bar: the iOS 26 shape where the now playing
@@ -319,6 +328,21 @@ private fun GlassNowPlaying(
             .then(modifier)
             .then(
                 if (!isInline && progress != null) {
+                    val latestProgress by rememberUpdatedState(progress)
+                    val smoothProgress = remember { Animatable(0f) }
+                    LaunchedEffect(song.videoId) { smoothProgress.snapTo(0f) }
+                    LaunchedEffect(song.videoId, isLoading, isPlaying) {
+                        if (isLoading) return@LaunchedEffect
+                        snapshotFlow { latestProgress().coerceIn(0f, 1f) }
+                            .distinctUntilChanged()
+                            .collectLatest { target ->
+                                val delta = abs(target - smoothProgress.value)
+                                if (delta < 0.0005f) return@collectLatest
+                                val dur = if (delta >= 0.03f) 560 else 220
+                                val ease = if (delta >= 0.03f) FastOutSlowInEasing else LinearEasing
+                                smoothProgress.animateTo(target, tween(dur, easing = ease))
+                            }
+                    }
                     Modifier.drawWithContent {
                         drawContent()
                         val inset = 22.dp.toPx()
@@ -333,7 +357,7 @@ private fun GlassNowPlaying(
                                 size = Size(trackWidth, barH),
                                 cornerRadius = radius,
                             )
-                            val fraction = progress().coerceIn(0f, 1f)
+                            val fraction = smoothProgress.value.coerceIn(0f, 1f)
                             if (fraction > 0f) {
                                 drawRoundRect(
                                     color = Color.White.copy(alpha = 0.92f),

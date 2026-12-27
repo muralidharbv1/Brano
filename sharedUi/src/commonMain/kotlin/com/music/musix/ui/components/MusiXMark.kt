@@ -51,6 +51,8 @@ private val InnerRing = Path().apply {
     addOval(Rect(40.5f, 40.5f, 59.5f, 59.5f))
 }
 
+private val OuterArcStroke = Stroke(width = 4.5f, cap = StrokeCap.Round)
+private val InnerArcStroke = Stroke(width = 2.8f, cap = StrokeCap.Round)
 private const val SPIN_DEG_PER_SEC = 330f
 private const val RAMP_SECONDS = 0.28f
 private const val PULSE_SECONDS = 1.15f
@@ -80,6 +82,18 @@ fun MusiXMark(
     val settle = remember { Animatable(1f) }
     val coast = remember { Animatable(0f) }
     val gleam = remember { Animatable(-1f) }
+    val dim = if (reduced && refreshing) 0.6f else 1f
+    val fillBrush: Brush = remember(color, gradient, dim) {
+        if (gradient != null) {
+            Brush.linearGradient(
+                gradient.map { it.copy(alpha = it.alpha * dim) },
+                start = Offset(0f, VIEW_SIZE),
+                end = Offset(VIEW_SIZE, 0f),
+            )
+        } else {
+            SolidColor(color.copy(alpha = color.alpha * dim))
+        }
+    }
 
     LaunchedEffect(refreshing, reduced) {
         when {
@@ -167,24 +181,14 @@ fun MusiXMark(
                 end = Offset(x + 25f, 0f),
             )
         } else null
-        val dim = if (reduced && refreshing) 0.6f else 1f
-        val fill: Brush = if (gradient != null) {
-            Brush.linearGradient(
-                gradient.map { it.copy(alpha = it.alpha * dim) },
-                start = Offset(0f, VIEW_SIZE),
-                end = Offset(VIEW_SIZE, 0f),
-            )
-        } else {
-            SolidColor(color.copy(alpha = color.alpha * dim))
-        }
         val pivot = Offset(size.width / 2f, size.height / 2f)
         withTransform({
             scale(scaleFactor, scaleFactor, pivot)
             scale(size.width / VIEW_SIZE, size.height / VIEW_SIZE, Offset.Zero)
         }) {
             rotate(angle, Offset(50f, 50f)) {
-                drawPath(OuterDisc, fill)
-                drawPath(InnerRing, fill)
+                drawPath(OuterDisc, fillBrush)
+                drawPath(InnerRing, fillBrush)
                 // Twin rotating specular arcs make the turntable spin visibly crisp even on a solid disc.
                 if (grooveAlpha > 0f) {
                     val arcColor = Color.Black.copy(alpha = grooveAlpha * 0.42f)
@@ -196,7 +200,7 @@ fun MusiXMark(
                         useCenter = false,
                         topLeft = Offset(16f, 16f),
                         size = Size(68f, 68f),
-                        style = Stroke(width = 4.5f, cap = StrokeCap.Round),
+                        style = OuterArcStroke,
                     )
                     drawArc(
                         color = arcColor,
@@ -205,7 +209,7 @@ fun MusiXMark(
                         useCenter = false,
                         topLeft = Offset(16f, 16f),
                         size = Size(68f, 68f),
-                        style = Stroke(width = 4.5f, cap = StrokeCap.Round),
+                        style = OuterArcStroke,
                     )
                     drawArc(
                         color = hiColor,
@@ -214,7 +218,7 @@ fun MusiXMark(
                         useCenter = false,
                         topLeft = Offset(20f, 20f),
                         size = Size(60f, 60f),
-                        style = Stroke(width = 2.8f, cap = StrokeCap.Round),
+                        style = InnerArcStroke,
                     )
                     drawArc(
                         color = hiColor,
@@ -223,7 +227,7 @@ fun MusiXMark(
                         useCenter = false,
                         topLeft = Offset(20f, 20f),
                         size = Size(60f, 60f),
-                        style = Stroke(width = 2.8f, cap = StrokeCap.Round),
+                        style = InnerArcStroke,
                     )
                 }
             }

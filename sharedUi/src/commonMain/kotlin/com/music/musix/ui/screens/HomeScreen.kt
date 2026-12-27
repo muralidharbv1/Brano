@@ -278,7 +278,7 @@ fun HomeScreen(
                 homeDialItems(
                     inputs = dials,
                     dials = dealt,
-                    loading = feed is UiState.Loading || refreshing,
+                    loading = feed is UiState.Loading,
                     onOpen = { onItemClick(it, "") },
                     onMore = onItemLongPress,
                     // Full-width tiles on the feed's 16dp gutters; squeezing a page into one

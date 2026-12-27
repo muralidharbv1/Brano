@@ -112,40 +112,75 @@ object AiSongs {
     @kotlin.concurrent.Volatile
     private var loadedAt = 0L
 
+    @kotlin.concurrent.Volatile
+    private var diskLoaded = false
+
+    @kotlin.concurrent.Volatile
+    private var remoteCheckInFlight = false
+
     /**
-     * Reads the list, asking GitHub once a day whether it changed. The ask carries the saved
-     * copy's ETag, so an unchanged list costs a few hundred bytes (304) rather than the whole
-     * file. The ETag file's age is when the list was last checked; offline, the saved copy stands.
+     * Reads the cached list and uploaders immediately so callers never stall on
+     * network I/O. If the list is stale (>24h), refreshes from GitHub in the
+     * background outside [loadMutex] so Home and Refresh stay instant.
      */
-    private suspend fun load() = loadMutex.withLock {
-        val now = currentTimeMillis()
-        if (loadedAt != 0L && now - loadedAt < LIST_CHECK_INTERVAL_MS) return@withLock
-        if (loadedAt == 0L) readUploaders()
-        val dir = directory
-        val list = dir?.let { it / LIST_FILE }
-        val etagFile = dir?.let { it / ETAG_FILE }
-        val checkedAt = etagFile?.let { runCatching { fs.metadata(it).lastModifiedAtMillis }.getOrNull() }
-        val saved = list?.let { runCatching { fs.read(it) { readUtf8() } }.getOrNull() }
-        val text = if (saved != null && checkedAt != null && now - checkedAt < LIST_CHECK_INTERVAL_MS) {
-            saved
-        } else {
-            val etag = saved?.let { etagFile?.let { runCatching { fs.read(it) { readUtf8() } }.getOrNull() } }
-            val fetched = fetchList(etag)
-            when {
-                fetched == null -> saved // Offline or refused: the saved copy, and another try next time.
-                fetched === NOT_MODIFIED -> saved.also { etagFile?.let { write(it, etag.orEmpty()) } }
-                else -> fetched.first.also { fresh ->
-                    list?.let { write(it, fresh) }
-                    etagFile?.let { write(it, fetched.second.orEmpty()) }
+    private suspend fun load() {
+        val staleInfo: Triple<Path, Path, String?>? = loadMutex.withLock {
+            if (!diskLoaded) {
+                readUploaders()
+                val dir = directory
+                val list = dir?.let { it / LIST_FILE }
+                val saved = list?.let { runCatching { fs.read(it) { readUtf8() } }.getOrNull() }
+                if (saved != null && saved !== blocklistSource) {
+                    blocklist = parseBlocklist(saved)
+                    blocklistSource = saved
+                }
+                diskLoaded = true
+                refreshFlagged()
+            }
+            val now = currentTimeMillis()
+            if (remoteCheckInFlight || (loadedAt != 0L && now - loadedAt < LIST_CHECK_INTERVAL_MS)) {
+                return@withLock null
+            }
+            val dir = directory ?: return@withLock null
+            val list = dir / LIST_FILE
+            val etagFile = dir / ETAG_FILE
+            val checkedAt = runCatching { fs.metadata(etagFile).lastModifiedAtMillis }.getOrNull()
+            val hasSaved = runCatching { fs.exists(list) }.getOrDefault(false)
+            if (hasSaved && checkedAt != null && now - checkedAt < LIST_CHECK_INTERVAL_MS) {
+                loadedAt = now
+                return@withLock null
+            }
+            remoteCheckInFlight = true
+            val etag = if (hasSaved) runCatching { fs.read(etagFile) { readUtf8() } }.getOrNull() else null
+            Triple(list, etagFile, etag)
+        }
+        if (staleInfo != null) {
+            val (list, etagFile, etag) = staleInfo
+            scope.launch {
+                try {
+                    val fetched = fetchList(etag)
+                    when {
+                        fetched == null -> Unit
+                        fetched === NOT_MODIFIED -> write(etagFile, etag.orEmpty())
+                        else -> {
+                            val fresh = fetched.first
+                            write(list, fresh)
+                            write(etagFile, fetched.second.orEmpty())
+                            loadMutex.withLock {
+                                if (fresh !== blocklistSource) {
+                                    blocklist = parseBlocklist(fresh)
+                                    blocklistSource = fresh
+                                }
+                                refreshFlagged()
+                            }
+                        }
+                    }
+                    loadedAt = currentTimeMillis()
+                } finally {
+                    remoteCheckInFlight = false
                 }
             }
         }
-        if (text != null && text !== blocklistSource) {
-            blocklist = parseBlocklist(text)
-            blocklistSource = text
-        }
-        loadedAt = now
-        refreshFlagged()
     }
 
     /** The list text and its ETag; [NOT_MODIFIED] when [etag] is still current; null on failure. */
@@ -154,8 +189,7 @@ object AiSongs {
             HttpRequest(
                 LIST_URL,
                 headers = if (etag.isNullOrBlank()) emptyMap() else mapOf("If-None-Match" to etag),
-                // The whole 1.2 MB list took over two minutes on a slow link; an unchanged one is a 304.
-                callTimeoutMs = 3 * 60_000,
+                callTimeoutMs = 20_000,
             ),
         )
         when {
@@ -215,7 +249,7 @@ object AiSongs {
         val response = NetHttp.execute(
             HttpRequest(
                 "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$videoId",
-                callTimeoutMs = 10_000,
+                callTimeoutMs = 5_000,
             ),
         )
         when {
@@ -269,6 +303,6 @@ object AiSongs {
     private const val UPLOADERS_FILE = "uploaders.tsv"
     private const val ETAG_FILE = "aislist_blocklist.etag"
     private const val LIST_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
-    private const val LOOKUP_CONCURRENCY = 8
-    private const val KEEP_WAIT_MS = 4_000L
+    private const val LOOKUP_CONCURRENCY = 4
+    private const val KEEP_WAIT_MS = 2_000L
 }
