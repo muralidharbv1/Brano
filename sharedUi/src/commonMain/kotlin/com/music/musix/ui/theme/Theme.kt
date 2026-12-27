@@ -56,12 +56,6 @@ private val LightColors = lightColorScheme(
     outlineVariant = Color(0xFFE5E5EA),
 )
 
-/**
- * Bundled display typeface installed by MusiXApplication; kept intact so no
- * app font asset is replaced or removed.
- */
-var SFProDisplay: FontFamily = FontFamily.Default
-
 /** Heading typeface (Google Sans) for page titles, section headers, and major titles. */
 var HeadingFontFamily: FontFamily = FontFamily.Default
 

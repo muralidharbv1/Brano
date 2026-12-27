@@ -49,13 +49,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         AppIcon.ensureEnabled(this)
-        com.music.musix.ui.theme.SFProDisplay = androidx.compose.ui.text.font.FontFamily(
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_regular, androidx.compose.ui.text.font.FontWeight.W400),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_medium, androidx.compose.ui.text.font.FontWeight.W500),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_semibold, androidx.compose.ui.text.font.FontWeight.W600),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_bold, androidx.compose.ui.text.font.FontWeight.W700),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_heavy, androidx.compose.ui.text.font.FontWeight.W800),
-        )
         com.music.musix.ui.theme.HeadingFontFamily = androidx.compose.ui.text.font.FontFamily(
             androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W400),
             androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W500),

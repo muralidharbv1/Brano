@@ -253,7 +253,7 @@ abstract class MediaWidget : AppWidgetProvider() {
 
             views.setImageViewResource(
                 R.id.widget_toggle,
-                if (snapshot.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+                if (snapshot.isPlaying) R.drawable.ic_widget_pause_dark else R.drawable.ic_widget_play_dark,
             )
             views.setContentDescription(
                 R.id.widget_toggle,
