@@ -1406,7 +1406,6 @@ private fun DownloadQuality.localizedLabel(): String = stringResource(
     },
 )
 
-@Composable
 /** Above this, the cache limit slider's subtitle warns rather than reassures. */
 private const val CACHE_WARNING_MB = 2048
 

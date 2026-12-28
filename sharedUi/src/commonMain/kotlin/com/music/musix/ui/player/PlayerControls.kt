@@ -230,6 +230,10 @@ internal fun PlayerScrubber(
     }
 }
 
+/** How far "Upgrading quality" fades between breaths, and how long each half takes. */
+private const val UPGRADING_PULSE_LOW = 0.4f
+private const val UPGRADING_PULSE_MS = 900
+
 /**
  * Sp over labelMedium for the quality badge and what stands in for it. Was a
  * whole point at SemiBold, which shouted next to the timestamps either side.
