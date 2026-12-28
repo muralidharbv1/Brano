@@ -471,7 +471,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
         private const val BACKOFF_CAP_MS = 8_000L
 
         /** What an addon is asked with when its config names no agent of its own. */
-        val DEFAULT_USER_AGENT: String get() = "Brano/v${SourceRegistry.host.appVersion}"
+        val DEFAULT_USER_AGENT: String get() = "Brano/v${SourceRegistry.host.appVersion.removePrefix("v")}"
 
         /**
          * What [probeSearch] asks for. Deliberately an ordinary word rather

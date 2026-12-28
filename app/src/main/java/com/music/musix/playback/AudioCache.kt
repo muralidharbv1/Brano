@@ -985,7 +985,7 @@ object AudioCache {
      * reading its own entry.
      */
     private fun skipsCacheForDirect(uri: Uri): Boolean {
-        if (uri.scheme != "MusiX" || uri.authority != "watch") return false
+        if (uri.scheme != "musix" || uri.authority != "watch") return false
         val videoId = uri.getQueryParameter("v") ?: return false
         // A rendition of its own (an upgrade, a revert) and Automix's Opus
         // each have their own entry.

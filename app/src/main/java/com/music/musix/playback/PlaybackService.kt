@@ -835,6 +835,7 @@ class PlaybackService : MediaLibraryService() {
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
+            syncDirectPlaying(exoPlayer)
             // The only number that describes what a listener actually
             // waits through. Every other timing in this app measures one
             // leg of getting a track started — a resolve, a client walk, an
@@ -917,6 +918,7 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             playingMediaId = mediaItem?.mediaId
+            syncDirectPlaying(player, mediaItem?.mediaId)
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -1057,6 +1059,7 @@ class PlaybackService : MediaLibraryService() {
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
+            syncDirectPlaying(exoPlayer)
             if (exoPlayer.isPlaying) prefetchAround(exoPlayer)
             // A queue edit can change what follows gaplessly, and the loudness
             // stage switches to that track on its own at the boundary.
@@ -3044,6 +3047,7 @@ class PlaybackService : MediaLibraryService() {
         spare = outgoing
         activeIsA = !activeIsA
         isPlayingFlow.value = incoming.isPlaying
+        syncDirectPlaying(incoming)
         incoming.addListener(playbackListener)
         incoming.addAnalyticsListener(formatListener)
 
@@ -3297,6 +3301,7 @@ class PlaybackService : MediaLibraryService() {
         // unplayable track. [retryingMediaId] is the one case that must not
         // reset; everything else still does.
         val becameCurrent = mediaItem?.mediaId
+        syncDirectPlaying(exoPlayer, becameCurrent)
         if (becameCurrent == null || becameCurrent != retryingMediaId) {
             recoveries.clear()
         }
@@ -4236,6 +4241,7 @@ class PlaybackService : MediaLibraryService() {
         // URL. Running calls are retained and joined; only completed track
         // answers are discarded. The manifest is intentionally unaffected.
         SourceRegistry.clearCompletedAddonTrackCalls()
+        DirectSourceGate.clearMissed()
         QualityUpgrade.askByHand(mediaId)
         TrackLog.d("MusiX", "upgrade asked for by hand for $mediaId", about = mediaId)
         lookForBetterCopy(player)
@@ -5908,16 +5914,25 @@ class PlaybackService : MediaLibraryService() {
     /** The last reason [driveDirectWindow] held back, logged once per change. */
     private var lastWindowReason: String? = null
 
+    /** Keeps [DirectSourceGate]'s admitted track id(s) synced without polling while paused/idle. */
+    private fun syncDirectPlaying(exoPlayer: ExoPlayer?, overrideCurrentId: String? = null) {
+        val currentId = overrideCurrentId ?: exoPlayer?.currentMediaItem?.mediaId
+        val spareId = if (crossfade?.isTransitioning() == true) spare?.currentMediaItem?.mediaId else null
+        val ids = when {
+            currentId != null && spareId != null && spareId != currentId -> setOf(currentId, spareId)
+            currentId != null -> setOf(currentId)
+            spareId != null -> setOf(spareId)
+            else -> emptySet()
+        }
+        DirectSourceGate.onPlaying(ids)
+    }
+
     /** Ticks [driveDirectWindow] strictly while playback is active (zero wake-ups when paused). */
     private fun watchDirectWindow() {
         scope.launch {
             isPlayingFlow.collectLatest { playing ->
                 if (!playing) {
-                    val exoPlayer = player
-                    val currentId = exoPlayer?.currentMediaItem?.mediaId
-                    DirectSourceGate.onPlaying(
-                        if (currentId != null) setOf(currentId) else emptySet(),
-                    )
+                    syncDirectPlaying(player)
                     return@collectLatest
                 }
                 while (isActive) {
@@ -5940,12 +5955,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun driveDirectWindow() {
         val exoPlayer = player ?: return
-        DirectSourceGate.onPlaying(
-            buildSet {
-                exoPlayer.currentMediaItem?.mediaId?.let(::add)
-                if (crossfade?.isTransitioning() == true) spare?.currentMediaItem?.mediaId?.let(::add)
-            },
-        )
+        syncDirectPlaying(exoPlayer)
         fun why(reason: String) {
             if (reason != lastWindowReason) TrackLog.d("MusiX", "direct window: $reason")
             lastWindowReason = reason

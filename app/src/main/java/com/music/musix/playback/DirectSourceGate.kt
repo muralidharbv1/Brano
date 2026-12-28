@@ -136,6 +136,11 @@ object DirectSourceGate {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > KEPT
     }
 
+    /** Clears remembered misses when sources change or the user asks for an upgrade. */
+    fun clearMissed() {
+        synchronized(missed) { missed.clear() }
+    }
+
     /**
      * The source stream for [videoId], shared between whoever asks at once —
      * read-ahead and the player's own resolve arrive together and should cost

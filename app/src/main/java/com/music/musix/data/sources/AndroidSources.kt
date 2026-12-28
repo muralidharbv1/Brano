@@ -47,7 +47,7 @@ class AndroidSourcesHost(context: Context) : AndroidSourcesBehaviour() {
 /** The playback URI for a source-backed track; [PlaybackService] resolves it at open time. */
 fun SourceRegistry.trackUri(configId: String, trackId: String): String =
     Uri.Builder()
-        .scheme("MusiX")
+        .scheme("musix")
         .authority("source")
         .appendQueryParameter("s", configId)
         .appendQueryParameter("t", trackId)

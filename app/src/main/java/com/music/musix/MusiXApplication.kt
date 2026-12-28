@@ -116,6 +116,7 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                 }
             }
             SourceRegistry.init(AndroidSourcesHost(this))
+            SourceRegistry.onSourcesChanged = { com.music.musix.playback.DirectSourceGate.clearMissed() }
             AndroidStreamHooks.initInnerTubeX(this)
         }
         // Migration-safe: an old single cookie becomes the first encrypted
