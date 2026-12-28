@@ -161,6 +161,7 @@ class CrossfadeController(
                 phaseFlow,
             ) { isPlaying, crossfadeSec, sleepAfterTrack, currentPhase ->
                 when {
+                    currentPhase == Phase.SLEEP_FADE -> isPlaying
                     currentPhase != Phase.IDLE -> true
                     !isPlaying -> false
                     else -> crossfadeSec > 0 || sleepAfterTrack

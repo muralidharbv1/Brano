@@ -32,18 +32,24 @@ class MediaWidgetActions : BroadcastReceiver() {
         val action = intent.action?.takeIf { it in ACTIONS } ?: return
         val app = context.applicationContext
 
-        // Optimistic instant Play/Pause glyph flip on the very first frame.
+        // Fast path: service is already alive in this process (< 1 ms, zero IPC bind).
+        val liveService = com.music.musix.playback.activePlaybackService
+        if (liveService != null && liveService.handleWidgetAction(action)) {
+            if (action == ACTION_TOGGLE) {
+                val updated = MediaWidgetSnapshot.load(app)
+                if (updated.hasTrack) {
+                    MediaWidget.pushToggleStateInstant(app, updated.isPlaying)
+                }
+            }
+            return
+        }
+
+        // Optimistic instant Play/Pause glyph flip on the cold-start path.
         if (action == ACTION_TOGGLE) {
             val snapshot = MediaWidgetSnapshot.load(app)
             if (snapshot.hasTrack) {
                 MediaWidget.pushToggleStateInstant(app, !snapshot.isPlaying)
             }
-        }
-
-        // Fast path: service is already alive in this process (< 1 ms, zero IPC bind).
-        val liveService = com.music.musix.playback.activePlaybackService
-        if (liveService != null && liveService.handleWidgetAction(action)) {
-            return
         }
 
         // Cold-start fallback: bind MediaController to wake PlaybackService.

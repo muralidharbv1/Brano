@@ -971,32 +971,6 @@ object AudioCache {
     private const val MATCHING_SCHEMA = 2
     private const val ALT_SUFFIX = "#alt"
 
-    /**
-     * Direct Source Stream's half of [heldByYouTube]: whether this open skips
-     * the cache because the entry holds YouTube's Opus from an earlier play.
-     *
-     * [CacheDataSource] serves bytes on disk without asking the resolver, so the
-     * Opus would play in place of the source's copy and nothing would say so.
-     * Reading past the cache instead sends the open to the resolver, which
-     * plays the source; the YouTube copy is left untouched for when the setting
-     * is off (or offline). The source's bytes aren't cached for that track:
-     * writing them into an entry YouTube started would mix two files.
-     * A track pinned to YouTube ([StreamChoice] without a substitute) keeps
-     * reading its own entry.
-     */
-    private fun skipsCacheForDirect(uri: Uri): Boolean {
-        if (uri.scheme != "musix" || uri.authority != "watch") return false
-        val videoId = uri.getQueryParameter("v") ?: return false
-        // A rendition of its own (an upgrade, a revert) and Automix's Opus
-        // each have their own entry.
-        if (QualityUpgrade.cacheTag(uri) != null || isYouTubeOpusUri(uri)) {
-            return false
-        }
-        if (!DirectSourceGate.isActive()) return false
-        if (StreamChoice.of(videoId) != null && !StreamChoice.isSubstitute(videoId)) return false
-        return heldByYouTube(cacheKeyOf(uri)) && !isOffline()
-    }
-
     const val YOUTUBE_OPUS_PARAMETER = "youtube_opus"
 
     fun youTubeOpusUri(videoId: String): String = "musix://watch?v=$videoId&$YOUTUBE_OPUS_PARAMETER=1"
