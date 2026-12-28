@@ -24,7 +24,6 @@ import com.music.musix.data.lyrics.LyricsTranslation
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.musix.ui.player.AndroidPlayerHost
 import com.music.musix.ui.player.PlayerPlatform
-import com.music.musix.data.canvas.CanvasCache
 import com.music.musix.playback.AudioCache
 import com.music.musix.playback.LastPlayed
 import com.music.musix.playback.MusicLink
@@ -74,9 +73,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         // The shared data layer (lyrics, the YouTube Music client) logs to
         // logcat on debug builds only, as the app's own DebugLog always has.
         if (BuildConfig.DEBUG) {
-            com.music.musix.playback.smart.AnalysisLog.install { message, error ->
-                android.util.Log.w("MusiXAnalysis", message, error)
-            }
             DebugLog.sink = DebugLog.Sink { level, tag, message, error ->
                 when (level) {
                     'D' -> android.util.Log.d(tag, message, error)
@@ -120,22 +116,7 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                 }
             }
             SourceRegistry.init(AndroidSourcesHost(this))
-            com.music.musix.data.sources.LosslessSource.watchExpiry(CoroutineScope(Dispatchers.Main)) { provider ->
-                android.widget.Toast.makeText(
-                    this,
-                    getString(R.string.lossless_verify_expired_notice, provider.label),
-                    android.widget.Toast.LENGTH_LONG,
-                ).show()
-            }
-            // Renews a session before it ends even with the app closed; a failure is a notification.
-            com.music.musix.data.sources.LosslessReminderAlarms.install(this, CoroutineScope(Dispatchers.Main))
             AndroidStreamHooks.initInnerTubeX(this)
-            // Its own directory: canvas clips are looping video, not audio, and
-            // belong in a cache AudioCache's own limit and eviction policy were
-            // never sized for. See CanvasCache's doc for why this one exists at
-            // all — it is the fix for canvas clips re-fetching the same few
-            // seconds of video from the network on every loop.
-            CanvasCache.init(this)
         }
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
@@ -198,8 +179,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                 loader.diskCache?.clear()
             }
         }
-        // The public "apps open right now" count; see Presence.
-        com.music.musix.data.presence.AndroidPresence.install(this)
         backgroundInit.join()
     }
 

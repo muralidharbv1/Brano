@@ -17,7 +17,6 @@ import android.os.SystemClock
 import com.music.musix.data.TelemetryProvenance
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import com.music.musix.playback.smart.TransitionFilters
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
@@ -134,7 +133,6 @@ import com.music.musix.data.sources.targetIn
 import com.music.musix.data.sources.SourceStream
 import com.music.musix.data.sources.StreamFormat
 import com.music.musix.data.sources.TrackMatcher
-import com.music.musix.playback.smart.AutomixAnalysisSource
 import com.music.musix.playback.smart.VersionAudioAligner
 import com.music.musix.widget.MediaWidget
 import com.music.musix.widget.MediaWidgetSnapshot
@@ -622,8 +620,6 @@ class PlaybackService : MediaLibraryService() {
     private val spatialAudioProcessorB = SpatialAudioProcessor()
     private val equalizerProcessorA = EqualizerProcessor()
     private val equalizerProcessorB = EqualizerProcessor()
-    private val transitionFilterA = TransitionFilterProcessor()
-    private val transitionFilterB = TransitionFilterProcessor()
 
     /**
      * Loudness normalization, one per player like the other stages — see
@@ -647,25 +643,15 @@ class PlaybackService : MediaLibraryService() {
     /** The platform audio session currently advertised to system audio tools. */
     private var advertisedAudioEffectSessionId: Int = C.AUDIO_SESSION_ID_UNSET
 
-    private var activeFilter: TransitionFilterProcessor = transitionFilterA
+    private var activeIsA: Boolean = true
+    private val isPlayingFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
 
-    /** Each player's sink, by its transition filter — which follows the player through every handoff. */
-    private val sinkOf = java.util.concurrent.ConcurrentHashMap<TransitionFilterProcessor, PrecisionAudioSink>()
-    private var spareFilter: TransitionFilterProcessor = transitionFilterB
+    /** Each player's sink, by its loudness stage — which follows the player through every handoff. */
+    private val sinkOf = java.util.concurrent.ConcurrentHashMap<LoudnessProcessor, PrecisionAudioSink>()
 
-    /**
-     * The loudness stage on the session player. Read off [activeFilter]'s role,
-     * which every handoff, version swap and rebuild already keeps right, so the
-     * two can never disagree about which sink is which.
-     */
-    private fun activeLoudness(): LoudnessProcessor =
-        if (activeFilter === transitionFilterA) loudnessA else loudnessB
+    private fun activeLoudness(): LoudnessProcessor = if (activeIsA) loudnessA else loudnessB
 
-    private fun spareLoudness(): LoudnessProcessor =
-        if (activeFilter === transitionFilterA) loudnessB else loudnessA
-
-    /** Automix's DSP analyzer — see [com.music.musix.playback.smart.TrackAnalyzer]. */
-    private val trackAnalyzer = com.music.musix.playback.smart.TrackAnalyzer(this, AudioCache)
+    private fun spareLoudness(): LoudnessProcessor = if (activeIsA) loudnessB else loudnessA
 
     /** Shared with the crossfade's tail player, so both read the same disk cache. */
     private var mediaSourceFactory: DefaultMediaSourceFactory? = null
@@ -845,6 +831,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            isPlayingFlow.value = isPlaying
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -1421,9 +1408,7 @@ class PlaybackService : MediaLibraryService() {
             // nor next inside the window: read-ahead and ExoPlayer's early
             // preparation alike. Not Automix's Opus reads, which measure the
             // next track ahead on purpose and never touch a source.
-            if (!AutomixAnalysisSource.requestsYouTubeOpus(
-                    dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
-                )
+            if (!AudioCache.isYouTubeOpusUri(dataSpec.uri)
             ) {
                 runBlocking(about) { DirectSourceGate.awaitOpen(videoId) }
             }
@@ -1459,9 +1444,7 @@ class PlaybackService : MediaLibraryService() {
             // Automix owns a base-cache Opus rendition. It must bypass the
             // playback race winner (JioSaavn, a module, or a lossless upgrade)
             // and resolve directly to YouTube for this analysis-only request.
-            if (AutomixAnalysisSource.requestsYouTubeOpus(
-                    dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
-                )
+            if (AudioCache.isYouTubeOpusUri(dataSpec.uri)
             ) {
                 NerdStats.recordSource(videoId, "YouTube")
                 val streamUrl = try {
@@ -1469,7 +1452,7 @@ class PlaybackService : MediaLibraryService() {
                         withTimeout(RESOLVE_TIMEOUT_MS) { StreamResolver.resolve(videoId) }
                     }
                 } catch (e: TimeoutCancellationException) {
-                    throw java.io.IOException("Automix Opus resolution timed out for $videoId", e)
+                    throw java.io.IOException("YouTube Opus resolution timed out for $videoId", e)
                 }
                 val headers = StreamResolver.mediaHeadersFor(streamUrl)
                 return@Resolver dataSpec.buildUpon()
@@ -1704,7 +1687,6 @@ class PlaybackService : MediaLibraryService() {
         val exoPlayer = buildPlayer(
             spatialAudioProcessorA,
             equalizerProcessorA,
-            transitionFilterA,
             loudnessA,
             reverbA,
             ownsSession = true,
@@ -1712,7 +1694,6 @@ class PlaybackService : MediaLibraryService() {
         val sparePlayer = buildPlayer(
             spatialAudioProcessorB,
             equalizerProcessorB,
-            transitionFilterB,
             loudnessB,
             reverbB,
             ownsSession = false,
@@ -1810,41 +1791,6 @@ class PlaybackService : MediaLibraryService() {
             active = { requireNotNull(player) },
             standby = { requireNotNull(spare) },
             onHandoff = ::adoptPlayer,
-            analysisFor = { item -> trackAnalyzer.analysisFor(item.mediaId) },
-            requestAnalysis = { item, durationMs ->
-                item.localConfiguration?.uri?.let { uri ->
-                    trackAnalyzer.request(item.mediaId, uri, durationMs / 1000.0)
-                }
-            },
-            // "Incoming" and "outgoing" here are session roles, not players:
-            // the session player's sink and the spare's. The controller maps
-            // its two tracks onto them according to which side of the
-            // mid-blend handoff it is on — so these read the role fields fresh
-            // on every call rather than closing over an instance that will
-            // have changed hands.
-            filters = object : TransitionFilters {
-                override fun incoming(lowPassHz: Float, highPassHz: Float) =
-                    activeFilter.setCutoffs(lowPassHz, highPassHz)
-
-                override fun outgoing(lowPassHz: Float, highPassHz: Float) =
-                    spareFilter.setCutoffs(lowPassHz, highPassHz)
-
-                override fun incomingLeadMs(): Long = activeFilter.leadUs / 1000
-
-                override fun outgoingLeadMs(): Long = spareFilter.leadUs / 1000
-
-                override fun incomingEcho(delaySeconds: Float, send: Float, dry: Float) =
-                    activeFilter.setEcho(delaySeconds, send, dry)
-
-                override fun outgoingEcho(delaySeconds: Float, send: Float, dry: Float) =
-                    spareFilter.setEcho(delaySeconds, send, dry)
-
-                override fun parkEchoes() {
-                    transitionFilterA.parkEcho()
-                    transitionFilterB.parkEcho()
-                }
-            },
-            analysisRunningFor = { item -> trackAnalyzer.isAnalysing(item.mediaId) },
             // The standby is still the spare when this runs — it only becomes
             // the session player at the handoff — so the incoming track is
             // levelled on its own sink before it renders a frame, and the
@@ -2189,9 +2135,6 @@ class PlaybackService : MediaLibraryService() {
             // Smooth equal-power crossfade transition (~550ms audio morph)
             val swapCrossfadeMs = 550L
             val fadeStart = SystemClock.elapsedRealtime()
-            if (!smartAlignEnabled) {
-                AppSettings.smartMixInProgress.value = true
-            }
 
             try {
                 while (isActive) {
@@ -2232,9 +2175,6 @@ class PlaybackService : MediaLibraryService() {
             } finally {
                 loudnessA.setBlendTrim(1f)
                 loudnessB.setBlendTrim(1f)
-                if (!smartAlignEnabled) {
-                    AppSettings.smartMixInProgress.value = false
-                }
             }
             } finally {
                 if (generation == versionSwapGeneration) {
@@ -2278,8 +2218,8 @@ class PlaybackService : MediaLibraryService() {
         versionAlignmentMeasurements[key]?.let { return it }
         val deferred = scope.async(Dispatchers.Main) {
             try {
-                val sourceUri = Uri.parse(sourceSong.localUri ?: AutomixAnalysisSource.opusUri(sourceId))
-                val targetUri = Uri.parse(targetSong.localUri ?: AutomixAnalysisSource.opusUri(targetId))
+                val sourceUri = Uri.parse(sourceSong.localUri ?: AudioCache.youTubeOpusUri(sourceId))
+                val targetUri = Uri.parse(targetSong.localUri ?: AudioCache.youTubeOpusUri(targetId))
                 withContext(Dispatchers.IO) {
                     // Together rather than one after the other: two independent
                     // range reads that the sequential version made the listener pay
@@ -2381,9 +2321,8 @@ class PlaybackService : MediaLibraryService() {
         playingMediaId = incoming.currentMediaItem?.mediaId
         spare = outgoing
 
-        val heldFilter = activeFilter
-        activeFilter = spareFilter
-        spareFilter = heldFilter
+        activeIsA = !activeIsA
+        isPlayingFlow.value = incoming.isPlaying
 
         incoming.addListener(playbackListener)
         incoming.addAnalyticsListener(formatListener)
@@ -3064,12 +3003,11 @@ class PlaybackService : MediaLibraryService() {
     private fun buildPlayer(
         spatial: SpatialAudioProcessor,
         equalizer: EqualizerProcessor,
-        filter: TransitionFilterProcessor,
         loudness: LoudnessProcessor,
         reverb: ReverbProcessor,
         ownsSession: Boolean,
     ): ExoPlayer = ExoPlayer.Builder(this)
-        .setRenderersFactory(silenceSkippingRenderers(spatial, equalizer, filter, loudness, reverb))
+        .setRenderersFactory(silenceSkippingRenderers(spatial, equalizer, loudness, reverb))
         .setMediaSourceFactory(requireNotNull(mediaSourceFactory))
         .setLoadControl(farBufferingLoadControl())
         .setAudioAttributes(AUDIO_ATTRIBUTES, /* handleAudioFocus = */ ownsSession)
@@ -3104,9 +3042,8 @@ class PlaybackService : MediaLibraryService() {
         player = incoming
         playingMediaId = incoming.currentMediaItem?.mediaId
         spare = outgoing
-        val heldFilter = activeFilter
-        activeFilter = spareFilter
-        spareFilter = heldFilter
+        activeIsA = !activeIsA
+        isPlayingFlow.value = incoming.isPlaying
         incoming.addListener(playbackListener)
         incoming.addAnalyticsListener(formatListener)
 
@@ -5971,12 +5908,22 @@ class PlaybackService : MediaLibraryService() {
     /** The last reason [driveDirectWindow] held back, logged once per change. */
     private var lastWindowReason: String? = null
 
-    /** Ticks [driveDirectWindow] for as long as the service runs. */
+    /** Ticks [driveDirectWindow] strictly while playback is active (zero wake-ups when paused). */
     private fun watchDirectWindow() {
         scope.launch {
-            while (isActive) {
-                driveDirectWindow()
-                delay(DIRECT_WINDOW_STEP_MS)
+            isPlayingFlow.collectLatest { playing ->
+                if (!playing) {
+                    val exoPlayer = player
+                    val currentId = exoPlayer?.currentMediaItem?.mediaId
+                    DirectSourceGate.onPlaying(
+                        if (currentId != null) setOf(currentId) else emptySet(),
+                    )
+                    return@collectLatest
+                }
+                while (isActive) {
+                    driveDirectWindow()
+                    delay(DIRECT_WINDOW_STEP_MS)
+                }
             }
         }
     }
@@ -6183,33 +6130,21 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun reportProgress() {
         scope.launch {
-            while (isActive) {
-                // Re-read every tick rather than captured once: the session
-                // moves between two players, and a sampler pinned to the one
-                // that happened to be first would go on reporting a player that
-                // has been silent since the last crossfade.
-                val player = this@PlaybackService.player
-                if (player != null && player.isPlaying) {
-                    lastPositionSeconds = player.currentPosition / 1000
-                    player.currentMediaItem?.mediaId?.let {
-                        PlaybackTracker.onProgress(it, lastPositionSeconds)
+            isPlayingFlow.collectLatest { playing ->
+                if (!playing) return@collectLatest
+                while (isActive) {
+                    val player = this@PlaybackService.player
+                    if (player != null && player.isPlaying) {
+                        lastPositionSeconds = player.currentPosition / 1000
+                        player.currentMediaItem?.mediaId?.let {
+                            PlaybackTracker.onProgress(it, lastPositionSeconds)
+                        }
+                        savePlaybackState(player)
+                        publishNerdStats()
+                        lookForBetterCopy(player)
                     }
-                    // Only two primitive preference values. Queue JSON is
-                    // written from onTimelineChanged, never from this loop.
-                    savePlaybackState(player)
-                    // The renderer can settle on its format a moment after the
-                    // track change, which no callback of ours follows up on.
-                    publishNerdStats()
-                    // The backstop for the second look. The callbacks that
-                    // start it fire at moments a track may not be resolved
-                    // yet — the resolve happens on the loader thread when the
-                    // source is opened, which for a track skipped to directly
-                    // is after its own transition has been and gone. Cheap to
-                    // repeat: it returns immediately unless the track is
-                    // pending and nothing is already looking.
-                    lookForBetterCopy(player)
+                    delay(PROGRESS_SAMPLE_MS)
                 }
-                delay(PROGRESS_SAMPLE_MS)
             }
         }
     }
@@ -6299,7 +6234,6 @@ class PlaybackService : MediaLibraryService() {
     private fun silenceSkippingRenderers(
         spatial: SpatialAudioProcessor,
         equalizer: EqualizerProcessor,
-        transition: TransitionFilterProcessor,
         loudness: LoudnessProcessor,
         reverb: ReverbProcessor,
     ) = object : DefaultRenderersFactory(this) {
@@ -6427,20 +6361,15 @@ class PlaybackService : MediaLibraryService() {
             // them for the same reason: it belongs to the listener and
             // the whole session, while the transition filter belongs to
             // one handoff and has to have the last word on it.
-            val dspChain = DspChain(spatial, equalizer, transition, loudness, reverb)
+            val dspChain = DspChain(spatial, equalizer, loudness, reverb)
             val precision = PrecisionAudioSink(
                 delegate = defaultSink,
                 dspChain = dspChain,
                 enableFloatOutput = enableFloatOutput,
                 preferredOutputEncodingProvider = { format -> resolvePreferredOutputEncoding(format) },
-                // Which of the two sinks the listener can hear, told by the
-                // role its transition filter currently holds — [activeFilter]
-                // and [spareFilter] trade places at every handoff. Only the
-                // audible one writes telemetry, so the idle player's reset
-                // cannot publish "not exact" over the playing track's verdict.
-                isAudible = { transition === activeFilter },
+                isAudible = { loudness === activeLoudness() },
                 requiresPcm = ::effectsNeedPcm,
-            ).also { sinkOf[transition] = it }
+            ).also { sinkOf[loudness] = it }
             // In front of everything above: a track the bit-perfect output can
             // carry skips the DSP chain and Media3's sink altogether.
             return BitPerfectRoutingSink(
@@ -6674,12 +6603,10 @@ class PlaybackService : MediaLibraryService() {
         oldActive.removeAnalyticsListener(formatListener)
 
         configuredFloatOutput = enableFloat
-        activeFilter = transitionFilterA
-        spareFilter = transitionFilterB
+        activeIsA = true
         val newActive = buildPlayer(
             spatialAudioProcessorA,
             equalizerProcessorA,
-            transitionFilterA,
             loudnessA,
             reverbA,
             ownsSession = true,
@@ -6687,7 +6614,6 @@ class PlaybackService : MediaLibraryService() {
         val newSpare = buildPlayer(
             spatialAudioProcessorB,
             equalizerProcessorB,
-            transitionFilterB,
             loudnessB,
             reverbB,
             ownsSession = false,
@@ -6975,7 +6901,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun decodeIfBitstream() {
         val exo = player ?: return
-        if (!effectsNeedPcm() || sinkOf[activeFilter]?.isBitstream != true) return
+        if (!effectsNeedPcm() || sinkOf[activeLoudness()]?.isBitstream != true) return
         TrackLog.i("AUDIO_OUT", "an effect needs PCM: re-selecting audio to decode the bitstream", about = exo.currentMediaItem?.mediaId)
         val params = exo.trackSelectionParameters
         exo.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build()
@@ -7120,7 +7046,6 @@ class PlaybackService : MediaLibraryService() {
         serviceLyricsJob = null
         serviceLyrics = null
         cancelPrefetch()
-        trackAnalyzer.release()
         loudnessRetryJob?.cancel()
         // The YouTube Music history entry for whatever was playing: a swipe-away
         // never fires STATE_ENDED, and the tracker's own scope outlives this

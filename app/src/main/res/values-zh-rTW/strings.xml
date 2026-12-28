@@ -176,7 +176,6 @@
     <string name="blocking">正在阻止</string>
     <string name="crossfade">交叉淡入淡出</string>
     <string name="crossfade_subtitle">將一首曲目漸變過渡到下一首</string>
-    <string name="automix">Automix [測試版]</string>
     <string name="skip_silence">跳過靜音</string>
     <string name="skip_silence_subtitle">裁剪超過一秒的靜音間隙</string>
     <string name="skip_silence_float_subtitle">32 位浮點輸出時不可用</string>
@@ -398,8 +397,6 @@
     <string name="lyrics_share_video">影片</string>
     <string name="lyrics_share_image">圖片</string>
     <string name="lyrics_share_saving">儲存中…</string>
-    <string name="lyrics_share_gradient">漸層</string>
-    <string name="lyrics_share_canvas">畫布</string>
     <string name="lyrics_share_show_logo">顯示 Brano 標誌</string>
     <string name="lyrics_share_making_video">正在製作影片…</string>
     <string name="member_since">加入時間</string>
@@ -451,10 +448,6 @@
     <string name="version_cut_fetching">獲取中</string>
     <string name="version_cut_measuring">分析中</string>
     <string name="version_cut_aligned">已對齊</string>
-    <string name="automix_enabled_subtitle">根據曲目本身自動把控每次過渡的時機與混合效果。如果手機發熱或播放卡頓，請將其關閉。</string>
-    <string name="automix_disabled_subtitle">自動把控過渡的時機與混合效果，無需手動調節。在效能較弱的裝置上效果可能有所不同。</string>
-    <string name="advanced_automix">高階自動混音</string>
-    <string name="advanced_automix_subtitle">像 DJ 一樣混音：保持節拍同步，每次切換都踩在拍子上，並在不搭的歌曲之間直接切換。無需額外處理。</string>
     <string name="no_lyrics_sources_enabled">無。將不會獲取歌詞。</string>
     <string name="song_cache_large_subtitle">最多在磁碟上保留 %1$s 的已下載音訊，這可能會佔用較多可用空間。</string>
     <string name="song_cache_limit_subtitle">將已下載的音訊保留在磁碟上，以便即時跳轉和重播</string>
@@ -495,25 +488,6 @@
     <string name="addon_url_description">貼上外掛網址 — 根目錄或 manifest.json 均可。Brano 會讀取其搜尋和流式播放內容，並透過標準 HTTP 請求曲目。</string>
 
     <string name="advanced_options">高階選項</string>
-
-    <string name="automix_mode_balanced">均衡</string>
-
-    <string name="automix_mode_balanced_subtitle">2 個執行緒 · 推薦的平衡方案</string>
-
-    <string name="automix_mode_efficient">省電</string>
-
-    <string name="automix_mode_efficient_subtitle">1 個執行緒 · 發熱和耗電最低 · 分析耗時較長</string>
-
-    <string name="automix_mode_performance">高效能</string>
-
-    <string name="automix_mode_performance_subtitle">4 個執行緒 · 分析最快 · 發熱和耗電較高</string>
-
-    <string name="automix_performance">Automix 效能</string>
-
-    <string name="automix_performance_subtitle">設定後臺分析可使用的 CPU 上限</string>
-
-    <string name="automix_performance_warning">效能越高分析越快，但可能會更耗電並使裝置發熱。</string>
-
     <string name="blur_unfocused_lyrics">虛化非焦點歌詞</string>
 
     <string name="blur_unfocused_lyrics_subtitle">突出顯示當前歌詞行</string>
@@ -1003,7 +977,6 @@
     <string name="lossless_verified_toast">%1$s 已驗證</string>
     <string name="lossless_verify_failed">驗證失敗</string>
     <string name="lossless_verify_unreachable">無法連線驗證服務</string>
-    <string name="lossless_verify_expired_notice">%1$s 驗證已過期。請在「來源」中重新開啟以繼續無損播放。</string>
     <string name="lossless_verify_expired">驗證已過期 · 請重新開啟</string>
     <string name="lossless_verified_until">已驗證 · 有效期至 %1$s</string>
     <string name="lyrics_share_video_silent">無法取得歌曲音訊，因此此影片沒有聲音。</string>
@@ -1012,12 +985,7 @@
     <string name="history_removed">已從紀錄中移除</string>
     <string name="history_remove_failed">無法從紀錄中移除</string>
     <string name="all_cache_cleared">已清除所有快取</string>
-    <string name="lossless_expiring_title">%1$s 工作階段即將到期</string>
-    <string name="lossless_expiring_body">%1$d 分鐘後到期。輕按以續期。</string>
-    <string name="lossless_renew_failed_body">無法自動續期。%1$d 分鐘後到期；輕按重試。</string>
     <string name="lossless_renewed_until">%1$s 已續期至 %2$s</string>
-    <string name="lossless_renew_failed">無法續期 %1$s。請在附加元件中自行續期。</string>
-    <string name="lossless_channel">無損工作階段</string>
     <string name="direct_source_stream">直接從音源播放</string>
     <string name="direct_source_stream_subtitle">從第一個音符起就用排在 YouTube 之上的音源播放，不會在歌曲中途切換</string>
     <string name="youtube_music">YouTube Music</string>

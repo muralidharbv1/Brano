@@ -71,7 +71,6 @@ import com.music.musix.ui.components.floatingtabbar.FloatingTabBarScrollConnecti
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
-import com.music.musix.ui.player.LocalMiniAutoMixArtwork
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -411,9 +410,7 @@ private fun GlassNowPlaying(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
-                    // AutoMix's artwork transition, where the host provides it.
-                    val autoMixArtwork = LocalMiniAutoMixArtwork.current
-                    if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.matchParentSize()) else AsyncImage(
+                    AsyncImage(
                         model = miniArtModel,
                         contentDescription = null,
                         // A music video's frame is 16:9: cropped to the square, as every other cover is.

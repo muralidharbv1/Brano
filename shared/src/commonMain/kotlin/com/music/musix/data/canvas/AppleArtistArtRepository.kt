@@ -182,19 +182,12 @@ object AppleArtistArtRepository {
         } else {
             null
         }
-        val clip = header.obj("videoArtwork")?.obj("dictionary")?.obj("motionArtistSquare1x1")
-        val video = clip?.string("video")?.takeIf { it.startsWith("http") }
-        // The clip is a different picture from the still, with its own colours
-        // — the page has to match whichever one is on screen.
-        val colours = clip?.obj("previewFrame")?.takeIf { video != null } ?: hero
-        val background = colours.string("bgColor").toArgb()
-            ?: hero.string("bgColor").toArgb() ?: return null
-        val accent = colours.string("textColor1").toArgb() ?: background
+        val background = hero.string("bgColor").toArgb() ?: return null
+        val accent = hero.string("textColor1").toArgb() ?: background
         return AppleArtistArt(
             heroUrl = heroUrl,
             logoUrl = logoUrl,
             logoAspect = if (logoUrl != null) logoW.toFloat() / logoH else 1f,
-            videoUrl = video,
             background = background,
             accent = accent,
             keyColor = header.string("keyColor").toArgb(),

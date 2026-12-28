@@ -65,7 +65,6 @@ import com.music.musix.ui.components.titleBadges
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.icons.MusiXIcons
 import com.music.musix.ui.theme.stableStatusBarInsets
-import com.music.musix.data.canvas.CanvasArtwork
 import com.music.musix.data.model.LikeStatus
 import com.music.musix.data.model.Song
 
@@ -279,23 +278,7 @@ internal fun LandscapeArtwork(
     artRequest: ImageRequest,
     artLoaded: Boolean,
     onArtState: (AsyncImagePainter.State) -> Unit,
-    /** The AutoMix pair while one is dissolving on this sleeve — see [AutoMixCover]. */
-    autoMixFrames: AutoMixCoverFrames? = null,
-    /** The clip's opacity: 1, or fading back to its still as an AutoMix starts. */
-    canvasAlpha: () -> Float = { 1f },
-    canvas: CanvasArtwork?,
-    canvasRendered: Boolean,
-    isPlaying: Boolean,
-    onCanvasRenderedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    /** Halts the clip for a transition — see [CanvasArtworkPlayer]'s own. */
-    pausedForTransition: Boolean = false,
-    /** The incoming clip of a live AutoMix blend, played beside [canvas] and revealed over it. */
-    standbyCanvas: CanvasArtwork? = null,
-    standbyReveal: CanvasOrganicReveal? = null,
-    onStandbyRenderedChange: (Boolean) -> Unit = {},
-    /** Holds [canvas] on its current frame while the standby is revealed over it. */
-    freezeCanvas: Boolean = false,
     /**
      * The sleeve's shape, asked for each frame: its corner rounds off into the
      * mini player's cover's as the player docks into it.
@@ -305,7 +288,6 @@ internal fun LandscapeArtwork(
     shadowFraction: () -> Float = { 1f },
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    val casts = artLoaded || canvasRendered
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -313,9 +295,6 @@ internal fun LandscapeArtwork(
                 // What `.shadow` and then `.clip` laid down, asked for in the
                 // layers' own blocks so a docking player can move them
                 // without recomposing the sleeve.
-                //
-                // Only cast once there is a picture: on the flat placeholder
-                // tile a shadow reads as a second, darker square.
                 .graphicsLayer {
                     shape = sleeveShape()
                     clip = true
@@ -323,7 +302,7 @@ internal fun LandscapeArtwork(
                 .background(Color.Black.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (!artLoaded && !canvasRendered) {
+            if (!artLoaded) {
                 Icon(
                     imageVector = MusiXIcons.MusicNote,
                     contentDescription = null,
@@ -331,35 +310,13 @@ internal fun LandscapeArtwork(
                     modifier = Modifier.fillMaxSize(0.36f),
                 )
             }
-            // Not drawn under a clip that got there first — see the
-            // portrait sleeve's note on TextureView stacking order.
-            AutoMixCover(
-                autoMixFrames,
-                Modifier
-                    .fillMaxSize()
-                    .drawWithContent { if (artLoaded || !canvasRendered) drawContent() },
-                blur = true,
-                revealKey = artRequest,
-            ) { artworkModifier ->
-                AsyncImage(
-                    model = artRequest,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    onState = onArtState,
-                    modifier = artworkModifier,
-                )
-            }
-            CanvasPresentationHost(canvas, standbyCanvas.takeIf { canvas != null }) { clip, standby ->
-                CanvasArtworkPlayer(
-                    canvas = clip,
-                    isPlaying = isPlaying,
-                    presentationAlpha = canvasAlpha,
-                    pausedForTransition = pausedForTransition || (if (standby) standbyReveal == null else freezeCanvas),
-                    onRenderedChanged = if (standby) onStandbyRenderedChange else onCanvasRenderedChange,
-                    organicReveal = if (standby) standbyReveal else null,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            AsyncImage(
+                model = artRequest,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onState = onArtState,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
         overlay()
     }

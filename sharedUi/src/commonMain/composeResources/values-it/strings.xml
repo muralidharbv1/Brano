@@ -7,8 +7,6 @@
     <string name="audio_output">Uscita audio</string>
     <string name="audio_output_playing">In riproduzione qui</string>
     <string name="audio_pipeline">Pipeline audio</string>
-    <string name="automix_analysis_status">Automix · questo brano: %1$s · successivo: %2$s</string>
-    <string name="automix_not_supported_video">Automix non supportato sui video musicali</string>
     <string name="autoplay">Riproduzione automatica</string>
     <string name="autoplay_empty_description">Continuerà con musica simile</string>
     <string name="autoplay_off">AutoPlay disattivo</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Aumenta lo sfasamento dei testi</string>
     <string name="instrumental">Strumentale</string>
     <string name="like">Mi piace</string>
-    <string name="mixing">Mixaggio</string>
     <string name="lossless">Lossless</string>
     <string name="lyrics_already_in_language">Questo testo è già in %1$s</string>
     <string name="lyrics_already_romanized">Questo testo usa già caratteri latini</string>
@@ -258,18 +255,6 @@
     <string name="artist_signatures_url">URL dell'API delle firme</string>
     <string name="audio_quality">Qualità audio</string>
     <string name="audio_quality_connection">Con %1$s</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Calcola i tempi e fonde le transizioni automaticamente, senza un cursore. Le prestazioni possono variare sui dispositivi più lenti.</string>
-    <string name="automix_enabled_subtitle">Calcola i tempi e fonde ogni transizione dai brani stessi. Disattivalo se il telefono si scalda o la riproduzione si blocca.</string>
-    <string name="automix_mode_balanced">Bilanciato</string>
-    <string name="automix_mode_balanced_subtitle">2 thread · equilibrio consigliato tra velocità, calore e batteria</string>
-    <string name="automix_mode_efficient">Efficiente</string>
-    <string name="automix_mode_efficient_subtitle">1 thread · minimo calore e consumo batteria · l'analisi può richiedere più tempo</string>
-    <string name="automix_mode_performance">Prestazioni</string>
-    <string name="automix_mode_performance_subtitle">4 thread · analisi più veloce · maggiore calore e consumo batteria</string>
-    <string name="automix_performance">Prestazioni Automix</string>
-    <string name="automix_performance_subtitle">Imposta quanta CPU può usare l'analisi in background</string>
-    <string name="automix_performance_warning">Prestazioni più elevate analizzano i brani più velocemente, ma possono usare più batteria e scaldare il telefono.</string>
     <string name="blocking">Bloccante</string>
     <string name="blur_unfocused_lyrics">Sfoca testi non a fuoco</string>
     <string name="blur_unfocused_lyrics_subtitle">Mantiene l'attenzione sulla riga corrente</string>
@@ -522,8 +507,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Immagine</string>
     <string name="lyrics_share_saving">Salvataggio…</string>
-    <string name="lyrics_share_gradient">Sfumatura</string>
-    <string name="lyrics_share_canvas">Tela</string>
     <string name="lyrics_share_show_logo">Mostra il logo di Brano</string>
     <string name="lyrics_share_making_video">Creazione del video…</string>
     <string name="lyrics_share_title">Condividi il testo</string>
@@ -625,7 +608,6 @@
     <string name="lossless_verify_title">Verifica %1$s</string>
     <string name="lossless_verify_failed">Verifica non riuscita</string>
     <string name="lossless_verify_unreachable">Servizio di verifica non raggiungibile</string>
-    <string name="lossless_verify_expired_notice">La verifica di %1$s è scaduta. Riattivalo in Sorgenti per continuare in lossless.</string>
     <string name="lossless_verify_expired">Verifica scaduta · riattivalo</string>
     <string name="lossless_verified_until">Verificato · fino al %1$s</string>
     <string name="add_to_queue">Aggiungi alla coda</string>
@@ -643,10 +625,6 @@
         <item quantity="one">%1$d brano rimosso</item>
         <item quantity="other">%1$d brani rimossi</item>
     </plurals>
-    <string name="automix_art_transition">Transizione copertina</string>
-    <string name="automix_art_transition_subtitle">Sfuma dolcemente la copertina tra i brani durante Automix.</string>
-    <string name="automix_mini_art_transition">Transizione copertina nel mini player</string>
-    <string name="automix_mini_art_transition_subtitle">Mostra le transizioni delle copertine nel mini player durante Automix.</string>
     <string name="sign_in_with_google">Accedi con Google</string>
     <string name="artist_signatures_builtin">Server integrato</string>
     <string name="artist_signatures_online">Online</string>
@@ -794,11 +772,7 @@
     <string name="all_cache_cleared">Tutta la cache è stata svuotata</string>
     <string name="song_cache_cleared">Cache dei brani svuotata</string>
     <string name="image_cache_cleared">Cache delle immagini svuotata</string>
-    <string name="lossless_expiring_title">La sessione %1$s sta per scadere</string>
-    <string name="lossless_expiring_body">Scade tra %1$d min. Tocca per rinnovarla.</string>
-    <string name="lossless_renew_failed_body">Impossibile rinnovarla automaticamente. Scade tra %1$d min; tocca per riprovare.</string>
     <string name="lossless_renewed_until">%1$s rinnovato fino alle %2$s</string>
-    <string name="lossless_renew_failed">Impossibile rinnovare %1$s. Rinnovalo tu dal componente aggiuntivo.</string>
     <string name="direct_source_stream">Streaming diretto dalla fonte</string>
     <string name="direct_source_stream_subtitle">Riproduci dalle fonti sopra YouTube dalla prima nota, senza cambi a metà brano</string>
     <string name="start_radio">Avvia radio</string>

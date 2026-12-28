@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.SystemClock
 import com.music.musix.R
 import com.music.musix.data.TrackLog
-import com.music.musix.playback.smart.AutomixAnalysisSource
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
@@ -990,17 +989,19 @@ object AudioCache {
         val videoId = uri.getQueryParameter("v") ?: return false
         // A rendition of its own (an upgrade, a revert) and Automix's Opus
         // each have their own entry.
-        if (QualityUpgrade.cacheTag(uri) != null ||
-            AutomixAnalysisSource.requestsYouTubeOpus(
-                uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
-            )
-        ) {
+        if (QualityUpgrade.cacheTag(uri) != null || isYouTubeOpusUri(uri)) {
             return false
         }
         if (!DirectSourceGate.isActive()) return false
         if (StreamChoice.of(videoId) != null && !StreamChoice.isSubstitute(videoId)) return false
         return heldByYouTube(cacheKeyOf(uri)) && !isOffline()
     }
+
+    const val YOUTUBE_OPUS_PARAMETER = "youtube_opus"
+
+    fun youTubeOpusUri(videoId: String): String = "musix://watch?v=$videoId&$YOUTUBE_OPUS_PARAMETER=1"
+
+    fun isYouTubeOpusUri(uri: Uri): Boolean = uri.getQueryParameter(YOUTUBE_OPUS_PARAMETER) == "1"
 
     /**
      * Wraps [upstream] so everything played is written to disk on the way
@@ -1033,7 +1034,7 @@ object AudioCache {
      */
     fun opusShareSource(videoId: String): Pair<DataSource.Factory, Uri>? {
         val upstream = upstreamFactory ?: return null
-        return upstream to Uri.parse(AutomixAnalysisSource.opusUri(videoId))
+        return upstream to Uri.parse(youTubeOpusUri(videoId))
     }
 
     private var job: Job? = null
@@ -1420,7 +1421,7 @@ object AudioCache {
      */
     private fun alignmentPrefixBytes(videoId: String): Long {
         val watch = Uri.parse("musix://watch?v=$videoId")
-        val opus = Uri.parse(AutomixAnalysisSource.opusUri(videoId))
+        val opus = Uri.parse(youTubeOpusUri(videoId))
         val renditions = renditionsOf(watch)
         val sameSource = renditions
             .filter { !it.key.endsWith("#alt") }

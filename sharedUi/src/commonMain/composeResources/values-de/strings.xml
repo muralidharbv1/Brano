@@ -7,8 +7,6 @@
     <string name="audio_output">Audioausgabe</string>
     <string name="audio_output_playing">Wird hier abgespielt</string>
     <string name="audio_pipeline">Audio-Pipeline</string>
-    <string name="automix_analysis_status">Automix · dieser Song: %1$s · nächster: %2$s</string>
-    <string name="automix_not_supported_video">Automix wird bei Video-Titeln nicht unterstützt</string>
     <string name="autoplay">AutoPlay</string>
     <string name="autoplay_empty_description">Ähnliche Musik spielt danach automatisch weiter</string>
     <string name="autoplay_off">AutoPlay aus</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Songtext-Versatz erhöhen</string>
     <string name="instrumental">Instrumental</string>
     <string name="like">Gefällt mir</string>
-    <string name="mixing">Mixen</string>
     <string name="lossless">Verlustfrei</string>
     <string name="lyrics_already_in_language">Dieser Songtext ist bereits auf %1$s</string>
     <string name="lyrics_already_romanized">Dieser Songtext verwendet bereits lateinische Schrift</string>
@@ -258,18 +255,6 @@
     <string name="artist_signatures_url">Signatur-API-URL</string>
     <string name="audio_quality">Audioqualität</string>
     <string name="audio_quality_connection">Bei %1$s</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Timing und Überblendung von Übergängen erfolgen automatisch, ohne Regler. Die Leistung kann auf langsameren Geräten variieren.</string>
-    <string name="automix_enabled_subtitle">Timing und Überblendung jedes Übergangs werden direkt aus den Titeln bestimmt. Schalte dies aus, wenn das Telefon heiß wird oder die Wiedergabe stockt.</string>
-    <string name="automix_mode_balanced">Ausgewogen</string>
-    <string name="automix_mode_balanced_subtitle">2 Threads · empfohlene Balance aus Tempo und Akkuverbrauch</string>
-    <string name="automix_mode_efficient">Sparsam</string>
-    <string name="automix_mode_efficient_subtitle">1 Thread · geringste Wärme und Akkunutzung</string>
-    <string name="automix_mode_performance">Leistung</string>
-    <string name="automix_mode_performance_subtitle">4 Threads · schnellste Analyse · höherer Akkuverbrauch</string>
-    <string name="automix_performance">Automix-Leistung</string>
-    <string name="automix_performance_subtitle">Legt fest, wie viel CPU die Hintergrundanalyse nutzen darf</string>
-    <string name="automix_performance_warning">Höhere Leistung analysiert schneller, verbraucht aber mehr Akku.</string>
     <string name="blocking">Blockierend</string>
     <string name="blur_unfocused_lyrics">Nicht aktive Songtexte weichzeichnen</string>
     <string name="blur_unfocused_lyrics_subtitle">Hält den Fokus auf der aktuellen Zeile</string>
@@ -522,8 +507,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Bild</string>
     <string name="lyrics_share_saving">Wird gespeichert…</string>
-    <string name="lyrics_share_gradient">Verlauf</string>
-    <string name="lyrics_share_canvas">Leinwand</string>
     <string name="lyrics_share_show_logo">Brano-Logo anzeigen</string>
     <string name="lyrics_share_making_video">Video wird erstellt…</string>
     <string name="lyrics_share_title">Songtext teilen</string>
@@ -625,7 +608,6 @@
     <string name="lossless_verify_title">%1$s verifizieren</string>
     <string name="lossless_verify_failed">Verifizierung fehlgeschlagen</string>
     <string name="lossless_verify_unreachable">Verifizierungsdienst nicht erreichbar</string>
-    <string name="lossless_verify_expired_notice">%1$s-Verifizierung abgelaufen. Schalte es unter Quellen wieder ein, um verlustfrei zu hören.</string>
     <string name="lossless_verify_expired">Verifizierung abgelaufen · wieder einschalten</string>
     <string name="lossless_verified_until">Verifiziert · bis %1$s</string>
     <string name="add_to_queue">Zur Warteschlange hinzufügen</string>
@@ -643,10 +625,6 @@
         <item quantity="one">%1$d Song entfernt</item>
         <item quantity="other">%1$d Songs entfernt</item>
     </plurals>
-    <string name="automix_art_transition">Cover-Übergang</string>
-    <string name="automix_art_transition_subtitle">Blendet das Cover bei Automix sanft zwischen Titeln über.</string>
-    <string name="automix_mini_art_transition">Cover-Übergang im Mini-Player</string>
-    <string name="automix_mini_art_transition_subtitle">Zeigt Cover-Übergänge im Mini-Player während Automix.</string>
     <string name="sign_in_with_google">Mit Google anmelden</string>
     <string name="artist_signatures_builtin">Integrierter Server</string>
     <string name="artist_signatures_online">Online</string>
@@ -794,11 +772,7 @@
     <string name="all_cache_cleared">Gesamter Cache geleert</string>
     <string name="song_cache_cleared">Song-Cache geleert</string>
     <string name="image_cache_cleared">Bild-Cache geleert</string>
-    <string name="lossless_expiring_title">%1$s-Sitzung endet bald</string>
-    <string name="lossless_expiring_body">Endet in %1$d Min. Zum Verlängern tippen.</string>
-    <string name="lossless_renew_failed_body">Konnte nicht automatisch verlängert werden. Endet in %1$d Min.; zum erneuten Versuch tippen.</string>
     <string name="lossless_renewed_until">%1$s verlängert bis %2$s</string>
-    <string name="lossless_renew_failed">%1$s konnte nicht verlängert werden. Verlängere es selbst im Add-on.</string>
     <string name="direct_source_stream">Direkt von der Quelle streamen</string>
     <string name="direct_source_stream_subtitle">Ab dem ersten Ton von Quellen über YouTube abspielen, ohne Wechsel mitten im Song</string>
     <string name="start_radio">Radio starten</string>

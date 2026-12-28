@@ -126,7 +126,6 @@ import com.music.musix.data.canvas.AppleArtistArt
 import com.music.musix.data.DebugLog as Log
 import com.music.musix.data.canvas.ArtistSignature
 import com.music.musix.data.canvas.keyColors
-import com.music.musix.data.canvas.CanvasArtwork
 import com.music.musix.data.model.BrowseType
 import com.music.musix.data.model.DetailPage
 import com.music.musix.data.model.CARD_ART_PX
@@ -162,7 +161,6 @@ import com.music.musix.ui.components.trackColumnWidth
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.icons.MusiXIcons
-import com.music.musix.ui.player.CanvasArtworkPlayer
 import com.music.musix.ui.theme.ArtworkPalette
 import com.music.musix.ui.theme.rememberArtworkPalette
 import kotlin.math.roundToInt
@@ -451,33 +449,6 @@ fun DetailScreen(
     // qualifies and the badge would be decoration rather than information.
     val downloadedTint = palette.accent.takeUnless { page.browseId.startsWith("local:") }
 
-    // Animated cover art on the header, the same feature the player has.
-    // Albums only: a playlist's artwork is a collage and an artist page's is a
-    // photograph, and neither is something a label publishes a canvas for.
-    val canvasEnabled by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
-    // The credit line the header shows is the artist as far as the catalogue
-    // services are concerned. A browse card's subtitle sometimes omits it, in
-    // which case the tracks themselves know who it is.
-    val credit = page.headerLines(songs.size).first.ifBlank { songs.firstOrNull()?.artist.orEmpty() }
-    var canvas by remember(page.browseId) { mutableStateOf<CanvasArtwork?>(null) }
-    LaunchedEffect(page.browseId, page.title, credit, canvasEnabled) {
-        // An artist's clip is set below, by the lookup that finds it.
-        if (isArtist) return@LaunchedEffect
-        if (!canvasEnabled || page.type != BrowseType.ALBUM) {
-            canvas = null
-            return@LaunchedEffect
-        }
-        // As on the player: the credit fills in once the tracks load, so this
-        // can run twice. Keep a clip that is already playing if the second
-        // pass comes back empty.
-        canvas = DetailExtras.host.canvasForAlbum(page.title, credit) ?: canvas
-    }
-    // An artist's clip comes with the same Apple lookup as its photograph.
-    val artistVideo = appleArt?.videoUrl
-    LaunchedEffect(artistVideo, canvasEnabled) {
-        if (isArtist) canvas = artistVideo?.takeIf { canvasEnabled }?.let { CanvasArtwork(url = it) }
-    }
-
     // Opening the search carries the page up to it, so the field lands just
     // clear of the frosted bar with the tracks under it rather than at the foot
     // of a screen still filled with artwork. Done as an effect rather than in
@@ -530,7 +501,6 @@ fun DetailScreen(
                     PageBackground(
                         page = page,
                         palette = palette,
-                        canvas = canvas,
                         artHeight = artHeight,
                         listState = listState,
                         heroUrl = appleArt?.heroUrl,
@@ -555,7 +525,6 @@ fun DetailScreen(
                         page = page,
                         palette = palette,
                         sleeveSize = sleeveSize,
-                        canvas = canvas,
                         songs = songs,
                         onPlay = { onSongClick(songs, 0) },
                         onShuffle = { onShuffle(songs) },
@@ -864,7 +833,6 @@ private fun ReleaseHeader(
     page: DetailPage,
     palette: ArtworkPalette,
     sleeveSize: Dp,
-    canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
@@ -915,16 +883,6 @@ private fun ReleaseHeader(
                 onState = { artFailed = it is AsyncImagePainter.State.Error },
                 modifier = Modifier.matchParentSize(),
             )
-            // Animated cover art, inside the same frame. Always running:
-            // unlike the player's sleeve there is no transport here to follow,
-            // and the page is only up while it's being read.
-            canvas?.let { clip ->
-                CanvasArtworkPlayer(
-                    canvas = clip,
-                    isPlaying = true,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -1342,7 +1300,6 @@ private fun ArtistHeader(
 private fun PageBackground(
     page: DetailPage,
     palette: ArtworkPalette,
-    canvas: CanvasArtwork?,
     artHeight: Dp,
     listState: LazyListState,
     heroUrl: String? = null,
@@ -1365,18 +1322,6 @@ private fun PageBackground(
                     .matchParentSize()
                     .background(palette.elevated),
             )
-
-            // Above the still art but below the scrim, so the scrim that
-            // settles the header into the page still sits over it. Always
-            // running: unlike the player's sleeve there is no transport here
-            // to follow, and the page is only up while it's being read.
-            canvas?.let { clip ->
-                CanvasArtworkPlayer(
-                    canvas = clip,
-                    isPlaying = true,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
 
             // Ends on the page colour at full strength, so there is no edge
             // left where the artwork stops. Eased rather than run straight: a

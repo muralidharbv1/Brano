@@ -16,7 +16,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
-import com.music.musix.playback.AutoMixArtworkTuning
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.Channel
 import androidx.compose.animation.core.AnimationVector1D
@@ -180,13 +179,6 @@ internal const val ART_RETRIES = 3
 /** How long to leave it before trying a failed cover again. */
 internal const val ART_RETRY_DELAY_MS = 1_500L
 
-/**
- * How long a canvas lookup waits for the track's album name before giving up
- * on it. Long enough to cover the album lookup on a normal connection, short
- * enough not to be noticed on a track that has no album to find.
- */
-internal const val ALBUM_SETTLE_MS = 700L
-
 /** Long enough for the post-upgrade rollback cue to be noticed without lingering. */
 private const val REVERT_CUE_MS = 2_600L
 
@@ -263,17 +255,6 @@ private const val HERO_FADE_FRACTION = 0.42f
 /** Kept transparent so the cover remains edge-to-edge, while aiding icon contrast. */
 /** A modest floor while a subview replaces the hero with its artwork-derived mesh. */
 private const val SUBVIEW_STATUS_SCRIM_MIN_ALPHA = 0.40f
-
-/**
- * How often the backdrop re-reads the colours of a playing Canvas clip.
- *
- * Every three seconds, with `MESH_FADE_MS` easing each read into the last so
- * the backdrop arrives at its new colour rather than cutting to it. The read is
- * the expensive half — a texture readback off the GPU — and this is the number
- * that decides how many of them there are; the fade is the cheap half and is
- * over well inside the gap, which leaves the backdrop still for most of it.
- */
-private const val MESH_REFRESH_MS = 3_000L
 
 /** The player's side margin. Scrollable panels reach back across it. */
 internal val PLAYER_GUTTER = 30.dp
@@ -755,80 +736,9 @@ fun NowPlayingScreen(
     val hideVolumeBar by PlayerSettings.hideVolumeBar.collectAsStateWithLifecycle()
     val hideSongStatus by PlayerSettings.hideSongStatus.collectAsStateWithLifecycle()
 
-    // Animated cover art: the looping video some labels publish alongside a
-    // release, laid over the sleeve. A miss is the normal answer — see
-    // CanvasRepository, which is also where the "is this actually the right
-    // track" check lives.
-    val mixing by PlayerSettings.smartMixInProgress.collectAsStateWithLifecycle()
-    // Read once for both the capsule's segment and the glass pill on the video.
     val versionSwitchAligning by PlayerSettings.versionAlignmentInProgress.collectAsStateWithLifecycle()
     val versionSwitching = audioVersionSwitching || versionSwitchAligning
-    // AutoMix's artwork transition — see AutoMixCover.kt. An animated cover fades back to its
-    // still as a mix starts and is withheld until the incoming still has landed.
-    val coverEntry = remember(song.videoId, song.queueEntryId, queue, queueIndex) {
-        coverOccurrence(song, queue, queueIndex)
-    }
-    val artworkGate = autoMixArtworkGate()
-    // Two animated covers mixing play side by side and dissolve into each other; anything else
-    // fades the clip back to its still, which then dissolves — see AutoMixCanvas.kt.
-    val canvasPair = rememberAutoMixCanvasPair(coverEntry, queue, isPlaying, false, artworkGate)
-    val pair = canvasPair.visual?.takeIf { artworkGate.allows(it.generation) && it.contains(coverEntry) }
-    val promotedCanvas = canvasPair.promoted?.takeIf { it.incoming == coverEntry }
-    val autoMixCanvasHold = rememberAutoMixCanvasHold(coverEntry, artworkGate) && pair?.holdsLive != true
-    val canvasRetire = remember { Animatable(1f) }
-    LaunchedEffect(autoMixCanvasHold) {
-        if (autoMixCanvasHold) {
-            canvasRetire.animateTo(0f, tween(AutoMixArtworkTuning.CANVAS_RETIRE_MS, easing = FastOutSlowInEasing))
-        } else canvasRetire.snapTo(1f)
-    }
-    val canvasRetired by remember { derivedStateOf { canvasRetire.value <= 0f } }
-    // Read from draw lambdas only, so the fade does not recompose the screen.
-    val canvasAlpha: () -> Float = { canvasRetire.value }
-    val selectedCanvas = rememberCanvasArtwork(song)
-    val canvas = (
-        pair?.takeIf { it.liveOutgoing }?.pinnedClip ?: promotedCanvas?.incomingClip ?: selectedCanvas
-        )?.takeUnless { autoMixCanvasHold && canvasRetired }
-    var canvasAspect by remember(canvas) { mutableFloatStateOf(promotedCanvas?.incomingAspect ?: 0f) }
-    SideEffect { pair?.outgoingAspect = canvasAspect }
-    // Whether the clip actually has a frame on screen right now, and one of
-    // them — used to blow the sleeve out to the full-bleed hero treatment and
-    // to re-tint the backdrop off the clip's own colours rather than the
-    // still sleeve's.
-    // All five keyed on the clip rather than the song, so a switch that keeps
-    // the same clip — the common case, same title, same search — carries them
-    // through untouched: the player never re-reports a first frame, the
-    // sleeve never flashes back in under a clip that never went away, and
-    // the Spotify deck keeps its state and captured measurements instead of
-    // snapping open mid-loop. A different clip resets them with itself.
-    // A clip that was already playing as the incoming half of a live blend is on screen from its first frame here.
-    val promotedLive = promotedCanvas?.takeIf { it.liveIncoming && it.incomingClip?.url == canvas?.url } != null
-    val canvasRenderedState = remember(canvas?.url) { mutableStateOf(promotedLive) }
-    var canvasRendered by canvasRenderedState
-    RememberDisplayedAutoMixCanvas(canvasPair, coverEntry, canvas, canvasRendered)
-    var canvasFrame by remember(canvas?.url) { mutableStateOf<ImageBitmap?>(null) }
-    // How much of the still artwork the clip is covering, reported by the clip
-    // itself. Read from a draw scope rather than in composition: it moves every
-    // frame of the fade, and the still art it governs is an AsyncImage whose
-    // request is rebuilt on each pass and so would not be skipped.
-    val canvasCover = remember(canvas?.url) { mutableFloatStateOf(if (promotedLive) 1f else 0f) }
-    // v1.5's backdrop, kept behind a switch — see [PlayerSettings.legacyMeshGradient].
     val legacyMesh by PlayerSettings.legacyMeshGradient.collectAsStateWithLifecycle()
-    // The backdrop's colours, taken off the artwork's own arrangement rather
-    // than quantised out of it — see [ArtworkMesh].
-    //
-    // Only read for the backdrop that uses it. Each of these keeps a decode and
-    // a pixel readback of its own on every track change, and the two answer the
-    // same picture in two different ways, so whichever is not on screen is pure
-    // cost — the legacy path pays [rememberArtworkColors] instead.
-    // Asked of every non-Spotify clip — see CanvasArtworkPlayer's
-    // refreshFrameEveryMs. Spotify now occupies the full phone screen and has no
-    // frame-derived backdrop to re-tint; other providers retain that treatment.
-    //
-    // Often enough that the backdrop moves with the clip rather than catching up
-    // with it every few seconds. What keeps that affordable is the size of each
-    // read, not the number of them: the frame comes back at `frameCapturePx`
-    // rather than full-bleed, and is averaged on a stride off the main thread.
-    val meshRefreshMs = MESH_REFRESH_MS
 
     val scrub = rememberPlayerScrub(song.videoId, position, durationMs)
     // Read by the scrubber itself — see [PlayerScrubber.shown].
@@ -852,19 +762,6 @@ fun NowPlayingScreen(
         mutableStateOf(restoredPlayerScreen == LastPlayerScreen.LYRICS)
     }
     val queueSlide = remember { mutableFloatStateOf(0f) }
-    // Expensive, song-scoped preparation is deliberately staggered. The small
-    // backdrop decode runs after the track hand-off has settled; lyrics and
-    // queue are then composed offscreen on separate beats rather than all three
-    // competing with the song change. Opening a panel early bypasses its wait.
-    var playerPrewarmStage by remember(song.videoId) { mutableIntStateOf(0) }
-    LaunchedEffect(song.videoId) {
-        delay(600)
-        playerPrewarmStage = 1 // 128px backdrop decode + CPU blur
-        delay(650)
-        playerPrewarmStage = 2 // lyrics layout
-        delay(650)
-        playerPrewarmStage = 3 // queue layout and initial scroll
-    }
     // Whether the lyrics or queue list is actively mid-scroll. The player's own
     // swipe gestures — skip-by-drag and the dismiss band — are suppressed for
     // as long as either is true, so a scroll that grazes past a list's edge
@@ -1228,8 +1125,6 @@ fun NowPlayingScreen(
     // never fires again. Keyed on the cover there is nothing to reset: the
     // bitmap really is still loaded, so the state stays true.
     val art = rememberPlayerArtwork(remoteArt)
-    val autoMixCover = rememberAutoMixCover(coverEntry, art, artworkGate, queue)
-    val ambientEase = rememberAutoMixAmbientEase(coverEntry, artworkGate)
     // Sticky, unlike [PlayerArtwork.loaded]: the banner is the shape of the player rather
     // than a property of the track in it. Waiting on each new cover would
     // collapse the banner into a card and blow it back out on every skip —
@@ -1250,9 +1145,9 @@ fun NowPlayingScreen(
     // can land in the middle of the sleeve coming back out of a panel —
     // recomposed this whole screen to run a block that, every time after the
     // first, had nothing left to do.
-    LaunchedEffect(art, canvasRenderedState) {
+    LaunchedEffect(art) {
         if (heroSettled) return@LaunchedEffect
-        snapshotFlow { art.loaded || canvasRenderedState.value }.first { it }
+        snapshotFlow { art.loaded }.first { it }
         heroSettled = true
         lastHeroSettled = true
     }
@@ -1260,29 +1155,6 @@ fun NowPlayingScreen(
     // its opacity on exactly what is mounted here: both are decided in the same
     // composition pass, so the still art is whole again in the very frame the
     // clip goes, rather than a frame later with no artwork anywhere.
-    val heroClip = canvas?.takeIf { heroMode && !collapsePastHalf }
-    val canvasFirstPortrait = !heroMode &&
-        heroClip != null && canvasAspect > 0f && canvasAspect < 1f
-    // The clip's player, which outlives [heroClip] by the second half of a
-    // collapse: mounted from the moment the player is asked back, and let go
-    // of once the sleeve has settled into the header. Faded out by the half
-    // either way (see its `presentationAlpha`), so nothing on screen tells
-    // the two apart — but tearing a decoder and its TextureView down at the
-    // half, and building them again there on the way back, blocked the main
-    // thread in the middle of the one movement the eye was following. At rest
-    // it costs a frame nobody is watching; on the way back it rides the
-    // composition the tap already pays for.
-    //
-    // Everything it is handed is worked out for this clip rather than read off
-    // [heroClip], which has gone by the time it is still lingering: re-read
-    // off that, its last few frames would resize the view and rebuild its
-    // fade for a picture nobody can see.
-    val heroClipMounted = canvas?.takeIf {
-        heroMode && (!(lyricsOpen || queueOpen) || !collapseDone)
-    }
-    val clipPortrait = heroClipMounted != null &&
-        canvasAspect > 0f && canvasAspect < 1f
-
     // Whether the banner is the presentation at all: full-bleed is on, and there
     // is something to blow out. The collapse is deliberately *not* part of this:
     // the sleeve goes from banner to thumbnail as one movement, rather than the
@@ -1292,7 +1164,7 @@ fun NowPlayingScreen(
         targetValue = if (
             // Latched first, so a clip coming and going isn't listened for
             // once the banner has settled — see [heroSettled].
-            heroMode && (heroSettled || art.loaded || canvasRendered)
+            heroMode && (heroSettled || art.loaded)
         ) 1f else 0f,
         animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
         label = "heroCanvas",
@@ -1302,23 +1174,6 @@ fun NowPlayingScreen(
     // is nothing to show that early either.
     var heroHeight by remember { mutableStateOf(0.dp) }
     var playerBounds by remember { mutableStateOf(IntSize.Zero) }
-    // The bottom of a top-aligned, contained clip in the full-player view.
-    // Use measured pixels and the decoded display aspect, never screen constants.
-    fun canvasBottom(portrait: Boolean): Dp =
-        if (portrait && playerBounds.width > 0 && playerBounds.height > 0) {
-            val viewAspect = playerBounds.width.toFloat() / playerBounds.height
-            val videoHeight = if (canvasAspect >= viewAspect) playerBounds.width / canvasAspect
-                else playerBounds.height.toFloat()
-            with(density) { videoHeight.toDp() }
-        } else 0.dp
-    val renderedCanvasBottom = canvasBottom(canvasFirstPortrait)
-    // The same for the mounted clip — see [heroClipMounted].
-    val clipBottom = canvasBottom(clipPortrait)
-    // Match the old hero's fade height in physical pixels, not its much larger
-    // percentage of a portrait video. The mask ends at the real video bottom.
-    val clipFadeFraction = if (clipBottom > 0.dp) {
-        (heroHeight.value * HERO_FADE_FRACTION / clipBottom.value).coerceIn(0f, 1f)
-    } else 0f
     val statusBarTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
     // What sits between the status bar and the artwork: the drag strip. Read
     // in three places — the strip itself,
@@ -1643,7 +1498,6 @@ fun NowPlayingScreen(
                 label = "landscapeArtworkScale",
             )
             val versionAligning by PlayerSettings.versionAlignmentInProgress.collectAsStateWithLifecycle()
-            val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
             val panelOpen = lyricsOpen || queueOpen
 
             // Where the sleeve is drawn this frame on its way to or from the mini
@@ -1708,22 +1562,6 @@ fun NowPlayingScreen(
                             artRequest = art.request,
                             artLoaded = art.loaded,
                             onArtState = art::onState,
-                            autoMixFrames = autoMixCover.framesFor(coverEntry, artworkGate).baseUnderCanvas(pair),
-                            canvasAlpha = canvasAlpha,
-                            canvas = canvas,
-                            canvasRendered = canvasRendered,
-                            isPlaying = isPlaying,
-                            onCanvasRenderedChange = {
-                                canvasRendered = it
-                                pair?.reportOutgoing(it)
-                            },
-                            standbyCanvas = pair?.incomingClip,
-                            standbyReveal = pair?.standbyReveal,
-                            onStandbyRenderedChange = { pair?.reportIncoming(it) },
-                            freezeCanvas = pair?.takeIf { it.liveOutgoing }?.freezeOutgoing == true,
-                            // A clip decoding behind a player on its way to the
-                            // bar is work nobody sees — see [dockMoving].
-                            pausedForTransition = dockMoving,
                             sleeveShape = landscapeArtShape,
                             // Let go of on the way to the mini player, whose
                             // cover sits flat in its bar.
@@ -1831,10 +1669,6 @@ fun NowPlayingScreen(
                                     shown = shown,
                                     durationMs = durationMs,
                                     loading = versionAligning || audioVersionSwitching,
-                                    mixing = mixing && !scrub.scrubbing,
-                                    transitionWindow = transitionWindow
-                                        ?.takeIf { !scrub.scrubbing && it.end > it.start }
-                                        ?.let { it.start..it.end },
                                     onScrub = onScrub,
                                     onScrubFinished = onScrubFinished,
                                 ) {
@@ -1987,79 +1821,6 @@ fun NowPlayingScreen(
                 // queue panels must not crossfade the blurred artwork over it.
                 fullArtworkBlurContent(Modifier)
 
-                // Mount once, behind the controls. A known portrait aspect changes the
-                // invisible view to full-player bounds before its first frame is shown.
-                if (heroMode && heroHeight > 0.dp) {
-                    val standbyClip = pair?.incomingClip?.takeIf {
-                        heroClipMounted != null && (!(lyricsOpen || queueOpen) || !collapseDone)
-                    }
-                    CanvasPresentationHost(heroClipMounted, standbyClip) { clip, standby ->
-                        CanvasArtworkPlayer(
-                            canvas = clip,
-                            isPlaying = isPlaying,
-                            organicReveal = if (standby) pair?.standbyReveal else null,
-                            // Paused for the whole collapse into the queue/lyrics panel
-                            // and back, not just once it hands off to the still frame at
-                            // p >= 0.5 — see [CanvasArtworkPlayer.pausedForTransition].
-                            // And for the whole trip to or from the mini player.
-                            //
-                            // The panels asked first: a collapse a tap asked for is
-                            // paused from the tap, and this screen doesn't then listen
-                            // for the sleeve's first frame of movement as well.
-                            pausedForTransition = (
-                                if (standby) pair?.started != true
-                                else pair?.takeIf { it.liveOutgoing }?.freezeOutgoing == true
-                                ) || lyricsOpen || queueOpen || queueDragging ||
-                                collapseStarted || dockMoving,
-                            contentMode = CanvasContentMode.FIT_PORTRAIT,
-                            alignPortraitTop = clipPortrait,
-                            onAspectRatioChanged = { if (standby) pair?.incomingAspect = it else canvasAspect = it },
-                            portraitRevealBounds = playerBounds,
-                            // Gone by the half, where [heroClip] lets it go — and the
-                            // still sleeve collapsing over it takes exactly the cover
-                            // this gives up, so the two never leave a gap or a pop
-                            // between them.
-                            // And with the rest of the player as it docks: a
-                            // TextureView doesn't reliably take the fade from a
-                            // Compose layer around it.
-                            presentationAlpha = { (1f - 2f * p()).coerceIn(0f, 1f) * dockFade() * canvasAlpha() },
-                            onRenderedChanged = {
-                                if (standby) pair?.reportIncoming(it) else {
-                                    canvasRendered = it
-                                    pair?.reportOutgoing(it)
-                                }
-                            },
-                            onFrameCaptured = {
-                                if (!standby && !tabletArtworkBackdrop &&
-                                    !lyricsOpen && !queueOpen && !queueDragging
-                                ) canvasFrame = it
-                            },
-                            refreshFrameEveryMs = if (
-                                standby || tabletArtworkBackdrop || lyricsOpen || queueOpen ||
-                                queueDragging || dockMoving
-                            ) {
-                                null
-                            } else {
-                                meshRefreshMs
-                            },
-                            onCoverChanged = { if (!standby) canvasCover.floatValue = it },
-                            bottomFade = when {
-                                clipPortrait -> clipFadeFraction
-                                else -> HERO_FADE_FRACTION
-                            },
-                            bottomFadeEndPx = if (clipPortrait) with(density) { clipBottom.toPx() }
-                                else null,
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .then(
-                                    if (clipPortrait) Modifier.fillMaxSize()
-                                    else Modifier.fillMaxWidth().height(heroHeight),
-                                )
-                                ,
-                        )
-                    }
-                }
-
                 // This transparent top gradient is always present while the modal
                 // player owns the system bar. Its opacity follows the actual top-band
                 // artwork, rather than changing the status-bar glyph colour per cover.
@@ -2086,22 +1847,6 @@ fun NowPlayingScreen(
                     Brush.verticalGradient(gradientColors)
                 }
                 // Painted by the handle strip rather than laid out here — see there.
-
-                if (canvasFirstPortrait && canvasRendered) {
-                    // The image remains visible through the controls; a plain scrim
-                    // protects text and touch targets without erasing the video.
-                    Box(
-                        Modifier.matchParentSize()
-                            .graphicsLayer { alpha = canvasCover.floatValue }
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    0.40f to Color.Transparent,
-                                    1f to Color.Black.copy(alpha = 0.70f),
-                                ),
-                            ),
-                    )
-                }
 
                 // Spotify Canvas keeps its pixels sharp across the whole phone. Pure
                 Column(
@@ -2613,7 +2358,6 @@ fun NowPlayingScreen(
                                     scaleX = scale
                                     scaleY = scale
                                     translationX = swipeSettle.value * (1f - p()) * (1f - share) * t
-                                    alpha = if (heroClip != null) 1f - canvasCover.floatValue else 1f
                                     shape = dockFrame.cornerShape(sleeveCorner())
                                     clip = true
                                 }
@@ -2690,7 +2434,7 @@ fun NowPlayingScreen(
                                     .background(Color.Black.copy(alpha = 0.18f)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (!art.loaded && !canvasRendered) {
+                                if (!art.loaded) {
                                     Icon(
                                         imageVector = MusiXIcons.MusicNote,
                                         contentDescription = null,
@@ -2705,14 +2449,6 @@ fun NowPlayingScreen(
                                     )
                                 }
                             }
-                            AutoMixCover(
-                                autoMixCover.framesFor(coverEntry, artworkGate).baseUnderCanvas(pair),
-                                Modifier
-                                    .fillMaxSize()
-                                    .drawWithContent { if (art.loaded || !canvasRendered) drawContent() },
-                                blur = true,
-                                revealKey = art.request,
-                            ) { artworkModifier ->
                             AsyncImage(
                                 // Decode at the sleeve's *expanded* size, always.
                                 // Coil otherwise sizes the decode to however large
@@ -2748,48 +2484,8 @@ fun NowPlayingScreen(
                                 // or otherwise; the request stays mounted so
                                 // loading still finishes in the background and
                                 // [PlayerArtwork.loaded] still flips the moment it does.
-                                modifier = artworkModifier,
+                                modifier = Modifier.fillMaxSize(),
                             )
-                            }
-
-                            // Where the clip plays when it can't have the banner:
-                            // inside the same clip as the still art, taking the
-                            // sleeve's corners, shadow and paused shrink for free.
-                            if (!heroMode && canvas != null) {
-                                WhileShown({ !collapsePastHalf }) {
-                                    CanvasPresentationHost(canvas, pair?.incomingClip) { clip, standby ->
-                                    CanvasArtworkPlayer(
-                                        canvas = clip,
-                                        isPlaying = isPlaying,
-                                        organicReveal = if (standby) pair?.standbyReveal else null,
-                                        // The panels first: a collapse the tap asked
-                                        // for is paused from the tap, and then never
-                                        // asks after its first frame of movement.
-                                        pausedForTransition = (
-                                            if (standby) pair?.started != true
-                                            else pair?.takeIf { it.liveOutgoing }?.freezeOutgoing == true
-                                            ) || lyricsOpen || queueOpen || queueDragging ||
-                                            collapseStarted || dockMoving,
-                                        presentationAlpha = canvasAlpha,
-                                        onRenderedChanged = {
-                                            if (standby) pair?.reportIncoming(it) else {
-                                                canvasRendered = it
-                                                pair?.reportOutgoing(it)
-                                            }
-                                        },
-                                        onFrameCaptured = {
-                                            if (!standby && !tabletArtworkBackdrop && !lyricsOpen && !queueOpen) {
-                                                canvasFrame = it
-                                            }
-                                        },
-                                        refreshFrameEveryMs = if (
-                                            standby || tabletArtworkBackdrop || lyricsOpen || queueOpen || dockMoving
-                                        ) null else meshRefreshMs,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                    }
-                                }
-                            }
                         }
 
                         // The card's slot: where the sleeve sits as a card, whether or
@@ -3097,25 +2793,20 @@ fun NowPlayingScreen(
                         // panel, and doesn't then listen for the sleeve leaving the
                         // header — which is its first frame of moving.
                         val lyricsPanelVisible = lyricsOpen && collapseDone
-                        if (lyricsPanelVisible || playerPrewarmStage >= 2) {
+                        if (lyricsPanelVisible) {
                                 LyricsTranslationMotion(
                                     trigger = lyricsTranslation.transition,
                                     reduceMotion = lyricsTranslation.reduceMotion,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(top = HEADER_HEIGHT)
-                                        // Keep the prepared list measured but completely
-                                        // outside hit-testing/drawing until it is needed.
-                                        .offset {
-                                            if (lyricsPanelVisible) IntOffset.Zero else IntOffset(100_000, 0)
-                                        }
                                         // Arrives after the sleeve has finished collapsing
                                         // into the header rather than during — see
                                         // [collapseDone]. Fading lyrics in over a sleeve
                                         // still mid-collapse doubled the same movement in
                                         // two places on screen at once, and composing them
                                         // there was what made the collapse stutter.
-                                        .graphicsLayer { alpha = if (lyricsPanelVisible) panelFade.value else 0f },
+                                        .graphicsLayer { alpha = panelFade.value },
                                 ) { particleProgress ->
                                     LyricsPanel(
                                         lines = lyrics.orEmpty(),
@@ -3124,7 +2815,7 @@ fun NowPlayingScreen(
                                         playhead = lyricsPlayhead,
                                         looking = !lyricsUnavailable,
                                         isPlaying = isPlaying && position.advancing,
-                                        active = lyricsPanelVisible,
+                                        active = true,
                                         onSeekToLine = seekToLyric,
                                         controlsOpen = lyricsControlsOpen,
                                         onRevealControls = { lyricsControlsOpen = true },
@@ -3152,7 +2843,7 @@ fun NowPlayingScreen(
                             // for reading, and a control parked over the words when
                             // nobody asked for the controls is one more thing between
                             // the reader and them.
-                            val translateShown = lyricsPanelVisible && lyricsControlsOpen
+                            val translateShown = lyricsControlsOpen
                             val translateFade by animateFloatAsState(
                                 targetValue = if (translateShown) 1f else 0f,
                                 animationSpec = tween(if (translateShown) 220 else 160),
@@ -3216,27 +2907,18 @@ fun NowPlayingScreen(
                         // for that frame was a recomposition on it.
                         val queuePanelVisible = !lyricsOpen &&
                             (queueDragging || (queueOpen && queueShowing && collapseDone))
-                        if (queuePanelVisible || playerPrewarmStage >= 3) {
+                        if (queuePanelVisible) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(top = HEADER_HEIGHT)
-                                    .offset {
-                                        if (queuePanelVisible) IntOffset.Zero else IntOffset(100_000, 0)
-                                    }
                                     .graphicsLayer {
-                                        alpha = if (!queuePanelVisible) {
-                                            0f
-                                        } else if (queueDragging) {
+                                        alpha = if (queueDragging) {
                                             ((queueSlide.floatValue - 0.45f) / 0.55f).coerceIn(0f, 1f)
                                         } else {
                                             panelFade.value
                                         }
-                                        translationY = if (queuePanelVisible) {
-                                            (1f - queueSlide.floatValue) * 26.dp.toPx()
-                                        } else {
-                                            0f
-                                        }
+                                        translationY = (1f - queueSlide.floatValue) * 26.dp.toPx()
                                     },
                             ) {
                                 InlineQueue(
@@ -3339,19 +3021,10 @@ fun NowPlayingScreen(
                                 .padding(vertical = 4.dp),
                         )
                     }
-                    val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     PlayerScrubber(
                         shown = shown,
                         durationMs = durationMs,
                         loading = versionSwitching,
-                        mixing = mixing && !scrub.scrubbing,
-                        // Hidden while scrubbing: the planner is still describing
-                        // where the transition *would* be, and a marker sitting under
-                        // a finger that is moving the playhead invites reading it as
-                        // a drag target.
-                        transitionWindow = transitionWindow
-                            ?.takeIf { !scrub.scrubbing && it.end > it.start }
-                            ?.let { it.start..it.end },
                         onScrub = onScrub,
                         onScrubFinished = onScrubFinished,
                     ) {

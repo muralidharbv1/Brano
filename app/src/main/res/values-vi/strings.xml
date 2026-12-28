@@ -195,16 +195,6 @@
     <string name="blocking">Đang chặn</string>
     <string name="crossfade">Chuyển bài mượt (Crossfade)</string>
     <string name="crossfade_subtitle">Hòa quyện bài hát hiện tại vào bài tiếp theo</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_performance">Hiệu năng Automix</string>
-    <string name="automix_performance_subtitle">Đặt mức sử dụng CPU cho phân tích nền</string>
-    <string name="automix_performance_warning">Hiệu năng cao hơn phân tích nhanh hơn, nhưng có thể tốn pin hơn và làm máy ấm lên.</string>
-    <string name="automix_mode_efficient">Tiết kiệm</string>
-    <string name="automix_mode_efficient_subtitle">1 luồng · ít nóng và tốn ít pin nhất · phân tích có thể lâu hơn</string>
-    <string name="automix_mode_balanced">Cân bằng</string>
-    <string name="automix_mode_balanced_subtitle">2 luồng · mức cân bằng khuyên dùng giữa tốc độ, nhiệt độ và pin</string>
-    <string name="automix_mode_performance">Hiệu năng cao</string>
-    <string name="automix_mode_performance_subtitle">4 luồng · phân tích nhanh nhất · tỏa nhiệt và tốn pin hơn</string>
     <string name="skip_silence">Bỏ qua đoạn im lặng</string>
     <string name="skip_silence_subtitle">Cắt bớt các khoảng lặng dài hơn 1 giây</string>
     <string name="skip_silence_float_subtitle">Không khả dụng với đầu ra float 32-bit</string>
@@ -432,8 +422,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Hình ảnh</string>
     <string name="lyrics_share_saving">Đang lưu…</string>
-    <string name="lyrics_share_gradient">Chuyển sắc</string>
-    <string name="lyrics_share_canvas">Canvas</string>
     <string name="lyrics_share_show_logo">Hiện logo Brano</string>
     <string name="lyrics_share_making_video">Đang tạo video…</string>
     <string name="member_since">Thành viên từ</string>
@@ -491,10 +479,6 @@
     <string name="version_cut_fetching">đang tải</string>
     <string name="version_cut_measuring">đang phân tích</string>
     <string name="version_cut_aligned">đã khớp</string>
-    <string name="automix_enabled_subtitle">Tự động căn thời gian và hòa âm từng đoạn chuyển bài dựa trên bản nhạc. Tắt đi nếu điện thoại nóng lên hoặc nhạc bị giật lag.</string>
-    <string name="automix_disabled_subtitle">Tự động căn thời gian và hòa âm đoạn chuyển bài mà không cần thanh trượt. Hiệu năng có thể khác nhau trên các thiết bị yếu hơn.</string>
-    <string name="advanced_automix">Automix nâng cao</string>
-    <string name="advanced_automix_subtitle">Trộn nhạc như DJ: giữ nhịp khớp nhau, chuyển bài đúng phách và cắt giữa những bài không hòa hợp. Không xử lý thêm.</string>
     <string name="no_lyrics_sources_enabled">Không có. Sẽ không tải lời bài hát.</string>
     <string name="song_cache_large_subtitle">Lưu tối đa %1$s âm thanh đã tải trên ổ đĩa. Tùy chọn này có thể chiếm dung lượng đáng kể trong bộ nhớ trống của bạn.</string>
     <string name="song_cache_limit_subtitle">Lưu trữ âm thanh đã tải trên đĩa để tua nhanh và phát lại tức thì</string>
@@ -937,7 +921,6 @@
     <string name="lossless_verified_toast">Đã xác minh %1$s</string>
     <string name="lossless_verify_failed">Xác minh thất bại</string>
     <string name="lossless_verify_unreachable">Không thể kết nối dịch vụ xác minh</string>
-    <string name="lossless_verify_expired_notice">Xác minh %1$s đã hết hạn. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
     <string name="lossless_verify_expired">Xác minh đã hết hạn · bật lại</string>
     <string name="lossless_verified_until">Đã xác minh · đến %1$s</string>
     <string name="lyrics_share_video_silent">Không lấy được âm thanh của bài hát nên video này không có tiếng.</string>
@@ -946,12 +929,7 @@
     <string name="history_removed">Đã xóa khỏi lịch sử</string>
     <string name="history_remove_failed">Không thể xóa khỏi lịch sử</string>
     <string name="all_cache_cleared">Đã xóa toàn bộ bộ nhớ đệm</string>
-    <string name="lossless_expiring_title">Phiên %1$s sắp hết hạn</string>
-    <string name="lossless_expiring_body">Hết hạn sau %1$d phút. Nhấn để gia hạn.</string>
-    <string name="lossless_renew_failed_body">Không thể tự gia hạn. Hết hạn sau %1$d phút; nhấn để thử lại.</string>
     <string name="lossless_renewed_until">Đã gia hạn %1$s đến %2$s</string>
-    <string name="lossless_renew_failed">Không thể gia hạn %1$s. Hãy tự gia hạn trong tiện ích.</string>
-    <string name="lossless_channel">Phiên lossless</string>
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="youtube_music">YouTube Music</string>

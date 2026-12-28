@@ -6,41 +6,22 @@ import com.music.musix.playback.EqualizerProcessor
 import com.music.musix.playback.LoudnessProcessor
 import com.music.musix.playback.ReverbProcessor
 import com.music.musix.playback.SpatialAudioProcessor
-import com.music.musix.playback.TransitionFilterProcessor
 
 /**
- * Composite DSP chain executing MusiX's custom audio processors in their canonical sequence:
+ * Composite DSP chain executing Brano's custom audio processors in sequence:
  *
  * AudioBlock(Float32) -> SpatialAudioProcessor -> EqualizerProcessor
- *   -> ReverbProcessor -> TransitionFilterProcessor -> LoudnessProcessor -> AudioBlock(Float32)
+ *   -> ReverbProcessor -> LoudnessProcessor -> AudioBlock(Float32)
  *
  * Reverb follows the equaliser so the room hears the listener's tone, and
- * comes before the transition filter so a handoff's bass swap or sweep takes
- * the tail along with the dry sound instead of leaving it behind; before
- * loudness, too, so the limiter sees whatever energy the tail adds.
+ * before loudness so the limiter sees whatever energy the tail adds.
  *
  * Operates purely on in-place Float32 audio blocks without intermediate fixed-point quantization,
  * preserving full dynamic range and headroom.
- *
- * Loudness normalization is the last stage, and per sink on purpose: each
- * player levels the track *it* is playing, so the two sides of a crossfade are
- * each levelled for their own song — see [LoudnessProcessor]. Last because its
- * limiter has to see the signal every other stage has finished shaping.
- * That limiter is also the equaliser's: [EqualizerProcessor] only takes back
- * half of a boost, and while it is shaping the signal the limiter stays on.
- *
- * ## Staying out of the way
- *
- * Every stage here self-bypasses when its own setting is off, returning before
- * it reads a single sample rather than multiplying through by unity. With every
- * stage idle the block leaves this class byte-identical to how it arrived,
- * which is what lets [PcmBoundary]'s power-of-two scaling round-trip 16- and
- * 24-bit integers unchanged — see `PrecisionAudioSink.publishOutputExactness`.
  */
 class DspChain(
     val spatial: SpatialAudioProcessor = SpatialAudioProcessor(),
     val equalizer: EqualizerProcessor = EqualizerProcessor(),
-    val transition: TransitionFilterProcessor = TransitionFilterProcessor(),
     val loudness: LoudnessProcessor = LoudnessProcessor(),
     val reverb: ReverbProcessor = ReverbProcessor(),
 ) : FloatAudioProcessor {
@@ -53,7 +34,6 @@ class DspChain(
         spatial.configure(sampleRate, channelCount)
         equalizer.configure(sampleRate, channelCount)
         reverb.configure(sampleRate, channelCount)
-        transition.configure(sampleRate, channelCount)
         loudness.configure(sampleRate, channelCount)
     }
 
@@ -75,11 +55,10 @@ class DspChain(
                     val spatialOn = spatial.enabled
                     val eqOn = equalizer.isEnabled
                     val reverbOn = reverb.isActive
-                    val transitionOn = transition.isFiltering
                     Log.d(
                         TAG,
                         "process() #$count frames=$frames sr=$sr " +
-                            "spatial=$spatialOn eq=$eqOn reverb=$reverbOn transition=$transitionOn",
+                            "spatial=$spatialOn eq=$eqOn reverb=$reverbOn",
                     )
                 } catch (_: Throwable) {
                 }
@@ -89,9 +68,6 @@ class DspChain(
         spatial.process(block)
         equalizer.process(block)
         reverb.process(block.samples, block.sampleCount)
-        transition.process(block)
-        // The equaliser leaves its overs in place for the stages after it to
-        // see; the loudness stage's limiter is what catches whatever survives.
         loudness.holdLimiter = equalizer.isShaping
         loudness.process(block)
     }
@@ -101,7 +77,6 @@ class DspChain(
         spatial.flush()
         equalizer.flush()
         reverb.reset()
-        transition.flush()
         loudness.flush()
     }
 
@@ -110,7 +85,6 @@ class DspChain(
         spatial.reset()
         equalizer.reset()
         reverb.reset()
-        transition.reset()
         loudness.reset()
     }
 

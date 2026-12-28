@@ -80,8 +80,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import com.music.musix.ui.player.LocalMiniAutoMixArtwork
-import com.music.musix.ui.player.rememberMiniAutoMixArtwork
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -325,7 +323,6 @@ class MainActivity : AppCompatActivity() {
         PlayerDeepLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
-        com.music.musix.data.sources.LosslessRenewLink.consume(this, intent)
         // The launcher entry now lives on MainActivity. A phone that had chosen
         // an alternate icon alias keeps that old component disabled, so make
         // sure the single launcher component is enabled.
@@ -416,7 +413,6 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         PlayerDeepLink.consume(intent)
         MusicLink.consume(intent)
-        com.music.musix.data.sources.LosslessRenewLink.consume(this, intent)
     }
 }
 
@@ -3515,9 +3511,6 @@ private fun MusiXApp(
                     }
                 }
 
-                // AutoMix's artwork transition in whichever mini player is up; owned
-                // here, once, where the queue is known.
-                val miniAutoMixArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
                 val miniProgress: () -> Float = remember(player.position, player.durationMs) {
                     {
                         val d = player.durationMs
@@ -3540,7 +3533,6 @@ private fun MusiXApp(
                     // component they are stacked to imitate: the now playing
                     // controls dock into the tab bar rather than riding above it,
                     // and the pair folds together on scroll. See [GlassNavBar].
-                    CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                     GlassNavBar(
                         tabs = tabs,
                         selectedIndex = selectedTab,
@@ -3564,7 +3556,6 @@ private fun MusiXApp(
                         progress = miniProgress,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    }
                 } else Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -3585,7 +3576,6 @@ private fun MusiXApp(
                 ) {
                     QueueActionNoticeHost(queueNotice)
                     player.song?.let { song ->
-                        CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                         MiniPlayer(
                             song = song,
                             isPlaying = player.isPlaying,
@@ -3605,7 +3595,6 @@ private fun MusiXApp(
                             progress = miniProgress,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        }
                         Spacer(Modifier.height(8.dp))
                     }
                     FloatingBottomBar(

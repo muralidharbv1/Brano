@@ -228,16 +228,15 @@ object AndroidSettingsHost : SettingsHost {
         Toast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
     }
 
-    /** Songs, canvas clips, artwork, and the share and remote-artwork leftovers; downloads stay. */
+    /** Songs, artwork, and the share and remote-artwork leftovers; downloads stay. */
     override fun clearAllCache() {
         val context = appContext ?: return
         val loader = SingletonImageLoader.get(context)
         loader.memoryCache?.clear()
         AudioCache.clear {
             Thread {
-                com.music.musix.data.canvas.CanvasCache.clear()
                 loader.diskCache?.clear()
-                // Artist pages' Apple art (and its video's address) and signatures: looked up afresh next visit.
+                // Artist pages' Apple art and signatures: looked up afresh next visit.
                 com.music.musix.data.canvas.AppleArtistArtRepository.clear()
                 com.music.musix.data.canvas.ArtistSignatureRepository.clear()
                 listOf("remote_art", "shared").forEach { java.io.File(context.cacheDir, it).deleteRecursively() }

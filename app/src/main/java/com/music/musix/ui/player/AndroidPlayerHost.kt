@@ -12,11 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.music.musix.data.canvas.CanvasArtwork
-import com.music.musix.data.canvas.CanvasRepository
 import com.music.musix.data.lyrics.LyricLine
 import com.music.musix.data.lyrics.LyricsTranslation
-import com.music.musix.data.model.Song
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.LastPlayerScreen
 import com.music.musix.playback.AudioOutputStatus
@@ -49,10 +46,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     private val main = Handler(Looper.getMainLooper())
 
     override val settings: PlayerSettingsSource = object : PlayerSettingsSource {
-        override val animatedCanvas get() = AppSettings.animatedCanvas
         override val audioQualityCellular get() = AppSettings.audioQualityCellular
         override val audioQualityWifi get() = AppSettings.audioQualityWifi
-        override val canvasOverCellular get() = AppSettings.canvasOverCellular
         override val fullBleedArtwork get() = AppSettings.fullBleedArtwork
         override val hideSongStatus get() = AppSettings.hideSongStatus
         override val showQueueHistory get() = AppSettings.showQueueHistory
@@ -68,11 +63,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val reduceDynamicBlur get() = AppSettings.reduceDynamicBlur
         override val reverbEnabled get() = AppSettings.reverbEnabled
         override val showNerdStats get() = AppSettings.showNerdStats
-        override val smartAnalysis get() = AppSettings.smartAnalysis
-        override val smartFadeEnabled get() = AppSettings.smartFadeEnabled
-        override val smartMixInProgress get() = AppSettings.smartMixInProgress
-        override val smartMixBlend get() = AppSettings.smartMixBlend
-        override val smartTransitionWindow get() = AppSettings.smartTransitionWindow
         override val syncedLyrics get() = AppSettings.syncedLyrics
         override val translationLanguage get() = AppSettings.translationLanguage
         override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
@@ -81,13 +71,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override fun setLyricsOffsetMs(value: Int) = AppSettings.setLyricsOffsetMs(value)
         override fun setReverbEnabled(value: Boolean) = AppSettings.setReverbEnabled(value)
     }
-
-    override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)
-
-    override suspend fun canvasFor(song: Song): CanvasArtwork? = CanvasRepository.canvasFor(song)
-
-    @Composable
-    override fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) = AndroidCanvasVideo(spec, modifier)
 
     // Lazy, all three: the player is not the first thing the process does, and
     // none of these objects should be woken for a launch that never opens it.

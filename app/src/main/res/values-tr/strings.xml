@@ -193,16 +193,6 @@
     <string name="blocking">Engelliyor</string>
     <string name="crossfade">Çapraz geçiş</string>
     <string name="crossfade_subtitle">Bir parçayı diğerine karıştırır</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_performance">Automix performansı</string>
-    <string name="automix_performance_subtitle">Arka plan analizinin ne kadar CPU kullanabileceğini ayarlar</string>
-    <string name="automix_performance_warning">Daha yüksek performans, parçaları daha hızlı analiz eder ancak daha fazla pil kullanabilir ve telefonu ısıtabilir.</string>
-    <string name="automix_mode_efficient">Verimli</string>
-    <string name="automix_mode_efficient_subtitle">1 iş parçacığı · en düşük ısı ve pil kullanımı · analiz daha uzun sürebilir</string>
-    <string name="automix_mode_balanced">Dengeli</string>
-    <string name="automix_mode_balanced_subtitle">2 iş parçacığı · hız, ısı ve pil arasında önerilen denge</string>
-    <string name="automix_mode_performance">Performans</string>
-    <string name="automix_mode_performance_subtitle">4 iş parçacığı · en hızlı analiz · daha yüksek ısı ve pil kullanımı</string>
     <string name="skip_silence">Sessizliği atla</string>
     <string name="skip_silence_subtitle">Bir saniyeden uzun boşlukları kırp</string>
     <string name="skip_silence_float_subtitle">32 bit float çıkışta kullanılamaz</string>
@@ -439,8 +429,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Görsel</string>
     <string name="lyrics_share_saving">Kaydediliyor…</string>
-    <string name="lyrics_share_gradient">Gradyan</string>
-    <string name="lyrics_share_canvas">Tuval</string>
     <string name="lyrics_share_show_logo">Brano logosunu göster</string>
     <string name="lyrics_share_making_video">Video hazırlanıyor…</string>
     <string name="member_since">Üyelik başlangıcı</string>
@@ -493,10 +481,6 @@
     <string name="version_cut_fetching">getiriliyor</string>
     <string name="version_cut_measuring">analiz ediliyor</string>
     <string name="version_cut_aligned">hizalandı</string>
-    <string name="automix_enabled_subtitle">Her geçişin zamanlamasını ve karışımını parçaların kendisinden yapar. Telefon ısınırsa veya çalma takılırsa kapat.</string>
-    <string name="automix_disabled_subtitle">Geçişlerin zamanlamasını ve karışımını kaydırıcı olmadan otomatik olarak yapar. Performans daha yavaş cihazlarda değişebilir.</string>
-    <string name="advanced_automix">Gelişmiş Automix</string>
-    <string name="advanced_automix_subtitle">Bir DJ gibi miksler: ritimleri senkron tutar, her geçişi vuruşta yapar ve uyuşmayan şarkılar arasında keser. Ek işlem yok.</string>
     <string name="no_lyrics_sources_enabled">Yok. Sözler alınmayacak.</string>
     <string name="song_cache_large_subtitle">Diskte %1$s\'a kadar indirilen sesi tutar. Bu, boş alanının önemli bir kısmını kaplayabilir.</string>
     <string name="song_cache_limit_subtitle">Anında atlama ve tekrar dinleme için indirilen sesi diskte tutar</string>
@@ -979,7 +963,6 @@
     <string name="lossless_verified_toast">%1$s doğrulandı</string>
     <string name="lossless_verify_failed">Doğrulama başarısız</string>
     <string name="lossless_verify_unreachable">Doğrulama hizmetine ulaşılamıyor</string>
-    <string name="lossless_verify_expired_notice">%1$s doğrulamasının süresi doldu. Kayıpsız dinlemeye devam etmek için Kaynaklar\'da yeniden açın.</string>
     <string name="lossless_verify_expired">Doğrulamanın süresi doldu · yeniden açın</string>
     <string name="lossless_verified_until">Doğrulandı · %1$s tarihine kadar</string>
     <string name="lyrics_share_video_silent">Şarkının sesi alınamadı, bu yüzden bu videoda ses yok.</string>
@@ -988,12 +971,7 @@
     <string name="history_removed">Geçmişten kaldırıldı</string>
     <string name="history_remove_failed">Geçmişten kaldırılamadı</string>
     <string name="all_cache_cleared">Tüm önbellek temizlendi</string>
-    <string name="lossless_expiring_title">%1$s oturumu yakında bitiyor</string>
-    <string name="lossless_expiring_body">%1$d dk içinde bitecek. Yenilemek için dokunun.</string>
-    <string name="lossless_renew_failed_body">Otomatik yenilenemedi. %1$d dk içinde bitecek; tekrar denemek için dokunun.</string>
     <string name="lossless_renewed_until">%1$s, %2$s saatine kadar yenilendi</string>
-    <string name="lossless_renew_failed">%1$s yenilenemedi. Eklentiden kendiniz yenileyin.</string>
-    <string name="lossless_channel">Kayıpsız oturumlar</string>
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
     <string name="direct_source_stream_subtitle">YouTube\'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="youtube_music">YouTube Music</string>

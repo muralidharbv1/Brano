@@ -55,8 +55,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.R
 import com.music.musix.data.DebugLog
-import com.music.musix.data.canvas.CanvasArtwork
-import com.music.musix.data.canvas.CanvasRepository
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
@@ -108,35 +106,27 @@ internal fun AndroidLyricsShareSheet(
     // Remembered across shares: someone who takes the mark off wants it off.
     val showLogo by AppSettings.lyricsCardLogo.collectAsStateWithLifecycle()
 
-    // The song's animated cover, offered as a background when it has one. The
-    // player's own clip is in hand already; otherwise it is looked up once.
-    var canvas by remember(request) { mutableStateOf(CanvasRepository.cached(request.song)) }
-    LaunchedEffect(request) {
-        if (canvas == null) canvas = runCatching { CanvasRepository.canvasFor(request.song) }.getOrNull()
-    }
-    var onCanvas by remember(request) { mutableStateOf(false) }
     // Video — the song, the words sweeping with it — or Image: the still card.
     var asVideo by remember(request) { mutableStateOf(true) }
-    val clip: CanvasArtwork? = canvas?.takeIf { onCanvas && asVideo }
     // Synced lines carry where they are sung: the share becomes a video of
     // that stretch of the song, each line lighting up as the vocal reaches it.
     val timeline = remember(request) { shareTimeline(request.lines) }
-    // Nothing would move in a video with no vocal to follow and no clip.
-    val videoPossible = timeline != null || canvas != null
-    val isVideo = asVideo && (clip != null || timeline != null)
+    // Nothing would move in a video with no vocal to follow.
+    val videoPossible = timeline != null
+    val isVideo = asVideo && timeline != null
     // Saving runs from the tap until the file is in the gallery: the export,
     // then the copy. "Saved!" only once both are done.
     var saving by remember(request) { mutableStateOf(false) }
 
     var painter by remember(request) { mutableStateOf<LyricsCardPainter?>(null) }
-    LaunchedEffect(request, story, showLogo, onCanvas, asVideo) {
+    LaunchedEffect(request, story, showLogo, asVideo) {
         image = null
         painter = null
         failed = false
         actionFailed = false
         saved = false
         runCatching {
-            val paint = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null)
+            val paint = lyricsCardPainter(context, request, story, showLogo, transparent = false)
             image = withContext(Dispatchers.Default) { paint.render(null) }
             painter = paint
         }.onFailure {
@@ -150,15 +140,14 @@ internal fun AndroidLyricsShareSheet(
     var silent by remember(request) { mutableStateOf(false) }
     var exported by remember(request) { mutableStateOf<Pair<Any, File>?>(null) }
     suspend fun videoFile(): File? {
-        val look = listOf(clip, story, showLogo)
+        val look = listOf(story, showLogo)
         exported?.takeIf { it.first == look && it.second.exists() }?.let { return it.second }
         exporting = true
         return try {
-            // The export lays its own background — the clip, or the backdrop —
-            // so the card it is handed is always the bare one.
+            // The export lays its own backdrop so the card it is handed is always the bare one.
             val overlay = lyricsCardPainter(context, request, story, showLogo, transparent = true)
             silent = false
-            exportLyricsVideo(context, request, clip, overlay, onSilent = { silent = true })?.also { exported = look to it }
+            exportLyricsVideo(context, request, overlay, onSilent = { silent = true })?.also { exported = look to it }
         } finally {
             exporting = false
         }
@@ -183,7 +172,7 @@ internal fun AndroidLyricsShareSheet(
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
             )
 
-            // Unsynced lyrics with no Canvas have nothing to move: Image alone.
+            // Unsynced lyrics have nothing to move: Image alone.
             if (videoPossible) {
                 SegmentedControl(
                     options = listOf(
@@ -194,19 +183,6 @@ internal fun AndroidLyricsShareSheet(
                     onSelect = {
                         haptics.play(Haptic.Tap)
                         asVideo = it == 0
-                    },
-                )
-            }
-            if (asVideo && canvas != null) {
-                SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.lyrics_share_gradient),
-                        stringResource(R.string.lyrics_share_canvas),
-                    ),
-                    selectedIndex = if (onCanvas) 1 else 0,
-                    onSelect = {
-                        haptics.play(Haptic.Tap)
-                        onCanvas = it == 1
                     },
                 )
             }
@@ -236,16 +212,6 @@ internal fun AndroidLyricsShareSheet(
                 }
             } else {
                 Box(modifier = preview, contentAlignment = Alignment.Center) {
-                    if (clip != null) {
-                        // The clip live under the card, blurred and dimmed the
-                        // way the export draws it.
-                        CanvasArtworkPlayer(
-                            canvas = clip,
-                            isPlaying = true,
-                            modifier = Modifier.matchParentSize(),
-                        )
-                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = CLIP_SCRIM)))
-                    }
                     CardPreview(painter, bitmap, timeline.takeIf { isVideo }, Modifier.matchParentSize())
                     if (exporting) ExportSpinner()
                 }
@@ -470,9 +436,6 @@ private const val PREVIEW_SCREEN_SHARE = 0.3f
 
 /** A beat on the finished verse before the preview loops back to the start. */
 private const val PREVIEW_REST_MS = 1_200L
-
-/** The black over the Canvas clip in the preview: the export's 60% dim. */
-private const val CLIP_SCRIM = 0.4f
 
 /** About the blur the export draws, at the preview's size. */
 private val PREVIEW_BLUR = 10.dp

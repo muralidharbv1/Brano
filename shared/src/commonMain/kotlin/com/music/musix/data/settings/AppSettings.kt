@@ -1,7 +1,6 @@
 package com.music.musix.data.settings
 
 import com.music.musix.data.lyrics.LyricsSource
-import com.music.musix.playback.AutoMixArtworkPreferences
 import com.music.musix.playback.EqLayout
 import com.music.musix.playback.EqualizerPreset
 import com.music.musix.playback.ReverbSettings
@@ -258,13 +257,10 @@ object AppSettings {
      *
      * See [com.music.musix.playback.smart.TransitionPlanner].
      */
-    val smartFadeEnabled = MutableStateFlow(false)
 
     /** AutoMix's artwork transitions (full player, mini players), both opt-in, nested under it. */
-    val autoMixArtwork = MutableStateFlow(AutoMixArtworkPreferences())
 
     /** The CPU budget used by Beat This! and vocal analysis for Automix. */
-    val automixPerformanceMode = MutableStateFlow(AutomixPerformanceMode.BALANCED)
     val skipSilence = MutableStateFlow(false)
 
     /** Requested PCM representation at the Android AudioTrack boundary. */
@@ -477,7 +473,6 @@ object AppSettings {
      * but it is the better default, and most tracks resolve to no canvas at
      * all. See [CanvasRepository][com.music.musix.data.canvas.CanvasRepository].
      */
-    val animatedCanvas = MutableStateFlow(true)
 
     /**
      * Whether [animatedCanvas] is allowed to actually stream on a metered
@@ -493,7 +488,6 @@ object AppSettings {
      * That is the shape of the reported 8GB day: still art costs nothing
      * here and stays up regardless of this setting.
      */
-    val canvasOverCellular = MutableStateFlow(false)
 
     /**
      * Secondary artist art: an artist-signature API used only when Apple Music
@@ -692,14 +686,12 @@ object AppSettings {
      * the whole point is that seeing it means the analysis landed and did
      * something a plain crossfade could not.
      */
-    val smartMixInProgress = MutableStateFlow(false)
 
     /**
      * The Automix blend in flight — its progress and the beat it runs on — or
      * null between blends. Published by the crossfade controller every fade
      * tick; read it in draw, not in composition.
      */
-    val smartMixBlend = MutableStateFlow<MixBlend?>(null)
 
     /**
      * True while a version switch is fetching and analysing the other cut
@@ -716,7 +708,6 @@ object AppSettings {
      * nerds. Published by the crossfade controller, which is the only thing
      * that knows which two tracks the next transition is between.
      */
-    val smartAnalysis = MutableStateFlow(SmartAnalysis())
 
     /**
      * Where on the *playing* track the next transition is planned to happen, as
@@ -726,7 +717,6 @@ object AppSettings {
      * still working from a fallback window that moves as evidence arrives, and
      * a marker that slides around the bar would be worse than no marker.
      */
-    val smartTransitionWindow = MutableStateFlow<TransitionWindow?>(null)
 
     /** The ceiling that applies to a stream started right now. */
     val effectiveAudioQuality: AudioQuality
@@ -794,14 +784,7 @@ object AppSettings {
         exportDownloads.value = prefs.getBoolean(KEY_EXPORT_DOWNLOADS, false)
         exportDownloadsFolderUri.value = prefs.getString(KEY_EXPORT_DOWNLOADS_FOLDER_URI, "") ?: ""
         crossfadeSeconds.value = prefs.getInt(KEY_CROSSFADE, 0)
-        smartFadeEnabled.value = prefs.getBoolean(KEY_SMART_FADE, false)
         // The artwork transitions have no switch any more: always on.
-        autoMixArtwork.value = AutoMixArtworkPreferences(artTransition = true, miniPlayerTransition = true)
-        automixPerformanceMode.value = runCatching {
-            AutomixPerformanceMode.valueOf(
-                prefs.getString(KEY_AUTOMIX_PERFORMANCE_MODE, null) ?: AutomixPerformanceMode.BALANCED.name,
-            )
-        }.getOrDefault(AutomixPerformanceMode.BALANCED)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
         outputPcmMode.value = runCatching {
             OutputPcmMode.valueOf(
@@ -858,8 +841,6 @@ object AppSettings {
             .coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS)
         translationLanguage.value = prefs.getString(KEY_TRANSLATION_LANGUAGE, "").orEmpty()
         // Animated cover art is removed in this build.
-        animatedCanvas.value = false
-        canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, false)
         // Older builds seeded the editor with the built-in address, so a save could store it; that
         // copy is not the listener's own server and must not be shown as one.
@@ -1038,15 +1019,7 @@ object AppSettings {
         prefs.edit().putInt(KEY_CROSSFADE, value).apply()
     }
 
-    fun setSmartFadeEnabled(value: Boolean) {
-        smartFadeEnabled.value = value
-        prefs.edit().putBoolean(KEY_SMART_FADE, value).apply()
-    }
 
-    fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
-        automixPerformanceMode.value = value
-        prefs.edit().putString(KEY_AUTOMIX_PERFORMANCE_MODE, value.name).apply()
-    }
 
     fun setSkipSilence(value: Boolean) {
         skipSilence.value = value
@@ -1354,15 +1327,7 @@ object AppSettings {
         setPrioritizeSyllableSync(false)
     }
 
-    fun setAnimatedCanvas(value: Boolean) {
-        animatedCanvas.value = value
-        prefs.edit().putBoolean(KEY_ANIMATED_CANVAS, value).apply()
-    }
 
-    fun setCanvasOverCellular(value: Boolean) {
-        canvasOverCellular.value = value
-        prefs.edit().putBoolean(KEY_CANVAS_OVER_CELLULAR, value).apply()
-    }
 
     fun setSignatureApiEnabled(value: Boolean) {
         signatureApiEnabled.value = value
@@ -1693,8 +1658,6 @@ object AppSettings {
     private const val KEY_EXPORT_DOWNLOADS = "export_downloads"
     private const val KEY_LOSSLESS = "lossless_audio"
     private const val KEY_CROSSFADE = "crossfade_seconds"
-    private const val KEY_SMART_FADE = "smart_fade_enabled"
-    private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
@@ -1739,8 +1702,6 @@ object AppSettings {
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"
-    private const val KEY_ANIMATED_CANVAS = "animated_canvas"
-    private const val KEY_CANVAS_OVER_CELLULAR = "canvas_over_cellular"
     private const val KEY_SIGNATURE_API_ENABLED = "signature_api_enabled"
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"

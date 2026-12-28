@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import coil3.request.ImageRequest
 import com.music.musix.data.canvas.AppleArtistArt
 import com.music.musix.data.canvas.ArtistSignature
-import com.music.musix.data.canvas.CanvasArtwork
 import com.music.musix.data.model.Song
 import com.music.musix.data.settings.LocalMusicSort
 import com.music.musix.ui.theme.ArtworkPalette
@@ -17,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The extras [DetailScreen] draws that only the phone app's data layer can answer — Apple Music
- * artist art, handwritten signatures, animated album covers, device folders. Every default is
+ * artist art, handwritten signatures, device folders. Every default is
  * "nothing known", which is how iOS runs; Android installs the real thing at start.
  */
 interface DetailHost {
@@ -29,7 +28,6 @@ interface DetailHost {
     suspend fun signatureFor(name: String, base: String?): ArtistSignature? = null
     /** Turns a scanned signature into white ink on transparency (coil transformations are Android-only). */
     fun ImageRequest.Builder.signatureInk() {}
-    suspend fun canvasForAlbum(album: String, artist: String): CanvasArtwork? = null
     fun folderIcon(browseId: String): ImageVector? = null
     fun isLocalArtist(browseId: String): Boolean = false
 }

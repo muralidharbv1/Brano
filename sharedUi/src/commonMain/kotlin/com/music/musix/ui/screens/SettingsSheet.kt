@@ -116,7 +116,6 @@ import com.music.musix.ui.components.thumbnailBorder
 import com.music.musix.data.model.Account
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.OutputPcmMode
-import com.music.musix.data.settings.AutomixPerformanceMode
 import com.music.musix.data.settings.AudioQuality
 import com.music.musix.data.settings.DownloadQuality
 import com.music.musix.ui.player.appLanguageTag
@@ -154,14 +153,11 @@ fun SettingsScreen(
     val engineOptions = host.hasEngineOptions
     val qualityOptions = host.hasQualityOptions
     val crossfadeOption = host.hasCrossfade
-    val automixOption = host.hasAutomix
 
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
     val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
     val crossfade by AppSettings.crossfadeSeconds.collectAsStateWithLifecycle()
-    val smartFade by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
-    val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsStateWithLifecycle()
@@ -213,7 +209,6 @@ fun SettingsScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var picking by remember { mutableStateOf<QualityTarget?>(null) }
     var pickingDownloadQuality by remember { mutableStateOf(false) }
-    var pickingAutomixPerformance by remember { mutableStateOf(false) }
 
     val localMusicFolder = host.rememberLocalFolder(localMusicFolderUri)
     val exportDownloadsFolder = host.rememberExportDownloadsFolder(exportDownloadsFolderUri)
@@ -573,64 +568,18 @@ fun SettingsScreen(
                     )
                 }
             }
-            // Automix decides its own length from each pair of tracks —
-            // tempo, key, structure — so it replaces the manual slider rather
-            // than needing it set to anything first.
-            if (!smartFade) {
-                val crossfadeTitle = stringResource(Res.string.crossfade)
-                row(crossfadeTitle, "fade", "gapless", available = crossfadeOption) {
-                    BypassedByBitPerfect(bitPerfectReady) {
-                        SliderRow(
-                            icon = Icons.Rounded.Waves,
-                            title = crossfadeTitle,
-                            subtitle = stringResource(Res.string.crossfade_subtitle),
-                            value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
-                            sliderValue = crossfade.toFloat(),
-                            onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
-                        )
-                    }
-                }
-            }
-            val automixTitle = stringResource(Res.string.automix)
-            row(automixTitle, "crossfade", "smart fade", "mix", available = automixOption) {
+            val crossfadeTitle = stringResource(Res.string.crossfade)
+            row(crossfadeTitle, "fade", "gapless", available = crossfadeOption) {
                 BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = Icons.Rounded.AutoAwesome,
-                        title = automixTitle,
-                        subtitle = if (smartFade) {
-                            stringResource(Res.string.automix_enabled_subtitle)
-                        } else {
-                            stringResource(Res.string.automix_disabled_subtitle)
-                        },
-                        trailing = {
-                            Switch(
-                                checked = smartFade,
-                                onCheckedChange = AppSettings::setSmartFadeEnabled,
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color(0xFF000000),
-                                    checkedTrackColor = Color(0xFFFFFFFF),
-                                    checkedBorderColor = Color(0xFFFFFFFF),
-                                    uncheckedThumbColor = Color(0xFF9A9AA0),
-                                    uncheckedTrackColor = Color(0xFF1A1A1C),
-                                    uncheckedBorderColor = Color(0xFF333336),
-                                ),
-                            )
-                        },
-                        onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
-                    )
-                }
-            }
-            val automixPerformanceTitle = stringResource(Res.string.automix_performance)
-            row(automixPerformanceTitle, "cpu", "battery", available = automixOption) {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = Icons.Rounded.Tune,
-                        title = automixPerformanceTitle,
-                        subtitle = stringResource(Res.string.automix_performance_subtitle),
-                        value = automixPerformance.localizedLabel(),
-                        onClick = { pickingAutomixPerformance = true },
+                    SliderRow(
+                        icon = Icons.Rounded.Waves,
+                        title = crossfadeTitle,
+                        subtitle = stringResource(Res.string.crossfade_subtitle),
+                        value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
+                        sliderValue = crossfade.toFloat(),
+                        onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
+                        valueRange = 0f..12f,
+                        steps = 11,
                     )
                 }
             }
@@ -1382,21 +1331,6 @@ fun SettingsScreen(
         )
     }
 
-    if (pickingAutomixPerformance) {
-        ModalBottomSheet(
-            onDismissRequest = { pickingAutomixPerformance = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            AutomixPerformanceSheet(
-                selected = automixPerformance,
-                onSelect = { mode ->
-                    AppSettings.setAutomixPerformanceMode(mode)
-                    pickingAutomixPerformance = false
-                },
-            )
-        }
-    }
-
     // Everything in the Cached songs folder goes with it, so say so first.
     if (confirmClearSongCache) {
         AlertDialog(
@@ -1473,14 +1407,6 @@ private fun DownloadQuality.localizedLabel(): String = stringResource(
 )
 
 @Composable
-private fun AutomixPerformanceMode.localizedLabel(): String = stringResource(
-    when (this) {
-        AutomixPerformanceMode.EFFICIENT -> Res.string.automix_mode_efficient
-        AutomixPerformanceMode.BALANCED -> Res.string.automix_mode_balanced
-        AutomixPerformanceMode.PERFORMANCE -> Res.string.automix_mode_performance
-    },
-)
-
 /** Above this, the cache limit slider's subtitle warns rather than reassures. */
 private const val CACHE_WARNING_MB = 2048
 
@@ -1833,82 +1759,6 @@ private fun oneDecimal(value: Double): String {
     val tenths = (value * 10).roundToInt()
     val sign = if (tenths < 0) "-" else ""
     return "$sign${abs(tenths) / 10}.${abs(tenths) % 10}"
-}
-
-@Composable
-private fun AutomixPerformanceSheet(
-    selected: AutomixPerformanceMode,
-    onSelect: (AutomixPerformanceMode) -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        Row(
-            modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Tune,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(22.dp),
-            )
-            Spacer(Modifier.width(14.dp))
-            Column {
-                Text(
-                    text = stringResource(Res.string.automix_performance),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = stringResource(Res.string.automix_performance_warning),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
-        AutomixPerformanceMode.entries.forEach { mode ->
-            val chosen = mode == selected
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(mode)
-                    }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = mode.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = stringResource(
-                            when (mode) {
-                                AutomixPerformanceMode.EFFICIENT -> Res.string.automix_mode_efficient_subtitle
-                                AutomixPerformanceMode.BALANCED -> Res.string.automix_mode_balanced_subtitle
-                                AutomixPerformanceMode.PERFORMANCE -> Res.string.automix_mode_performance_subtitle
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (chosen) {
-                    Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(Res.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            }
-        }
-    }
 }
 
 /**

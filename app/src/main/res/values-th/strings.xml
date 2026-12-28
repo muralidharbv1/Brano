@@ -188,16 +188,6 @@
     <string name="blocking">กำลังบล็อก</string>
     <string name="crossfade">ครอสเฟด</string>
     <string name="crossfade_subtitle">ผสานเพลงหนึ่งเข้ากับเพลงถัดไป</string>
-    <string name="automix">Automix [เบต้า]</string>
-    <string name="automix_performance">ประสิทธิภาพ Automix</string>
-    <string name="automix_performance_subtitle">กำหนดปริมาณ CPU ที่ใช้วิเคราะห์ในพื้นหลัง</string>
-    <string name="automix_performance_warning">ประสิทธิภาพที่สูงขึ้นจะวิเคราะห์แทร็กได้เร็วขึ้น แต่อาจใช้แบตเตอรี่มากขึ้นและทำให้เครื่องร้อนขึ้น</string>
-    <string name="automix_mode_efficient">ประหยัด</string>
-    <string name="automix_mode_efficient_subtitle">1 เธรด · ใช้ความร้อนและแบตเตอรี่น้อยที่สุด · การวิเคราะห์อาจใช้เวลานานขึ้น</string>
-    <string name="automix_mode_balanced">สมดุล</string>
-    <string name="automix_mode_balanced_subtitle">2 เธรด · จุดสมดุลที่แนะนำระหว่างความเร็ว ความร้อน และแบตเตอรี่</string>
-    <string name="automix_mode_performance">ประสิทธิภาพสูง</string>
-    <string name="automix_mode_performance_subtitle">4 เธรด · วิเคราะห์เร็วที่สุด · ใช้ความร้อนและแบตเตอรี่มากขึ้น</string>
     <string name="skip_silence">ข้ามช่วงเงียบ</string>
     <string name="skip_silence_subtitle">ตัดช่วงเงียบที่นานกว่าหนึ่งวินาที</string>
     <string name="skip_silence_float_subtitle">ใช้ไม่ได้กับเอาต์พุตแบบ float 32 บิต</string>
@@ -424,8 +414,6 @@
     <string name="lyrics_share_video">วิดีโอ</string>
     <string name="lyrics_share_image">รูปภาพ</string>
     <string name="lyrics_share_saving">กำลังบันทึก…</string>
-    <string name="lyrics_share_gradient">ไล่ระดับสี</string>
-    <string name="lyrics_share_canvas">แคนวาส</string>
     <string name="lyrics_share_show_logo">แสดงโลโก้ Brano</string>
     <string name="lyrics_share_making_video">กำลังสร้างวิดีโอ…</string>
     <string name="member_since">สมาชิกตั้งแต่</string>
@@ -478,10 +466,6 @@
     <string name="version_cut_fetching">กำลังดึง</string>
     <string name="version_cut_measuring">กำลังวิเคราะห์</string>
     <string name="version_cut_aligned">จัดตำแหน่งแล้ว</string>
-    <string name="automix_enabled_subtitle">กำหนดจังหวะและผสานทุกช่วงเปลี่ยนเพลงจากตัวแทร็กเอง ปิดหากเครื่องร้อนหรือการเล่นกระตุก</string>
-    <string name="automix_disabled_subtitle">กำหนดจังหวะและผสานช่วงเปลี่ยนเพลงโดยอัตโนมัติ โดยไม่มีแถบเลื่อน ประสิทธิภาพอาจแตกต่างกันในอุปกรณ์ที่ช้ากว่า</string>
-    <string name="advanced_automix">Automix ขั้นสูง</string>
-    <string name="advanced_automix_subtitle">มิกซ์แบบดีเจ: รักษาจังหวะให้ตรงกัน เปลี่ยนเพลงตรงจังหวะ และตัดข้ามเพลงที่เข้ากันไม่ได้ ไม่มีการประมวลผลเพิ่ม</string>
     <string name="no_lyrics_sources_enabled">ไม่มี จะไม่มีการดึงเนื้อเพลง</string>
     <string name="song_cache_large_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์สูงสุด %1$s ซึ่งอาจใช้พื้นที่ว่างของคุณไปมาก</string>
     <string name="song_cache_limit_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์เพื่อการเลื่อนฟังและฟังซ้ำได้ทันที</string>
@@ -962,7 +946,6 @@
     <string name="lossless_verified_toast">ยืนยัน %1$s แล้ว</string>
     <string name="lossless_verify_failed">การยืนยันล้มเหลว</string>
     <string name="lossless_verify_unreachable">ไม่สามารถเชื่อมต่อบริการยืนยันได้</string>
-    <string name="lossless_verify_expired_notice">การยืนยัน %1$s หมดอายุแล้ว เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
     <string name="lossless_verify_expired">การยืนยันหมดอายุ · เปิดอีกครั้ง</string>
     <string name="lossless_verified_until">ยืนยันแล้ว · ถึง %1$s</string>
     <string name="lyrics_share_video_silent">ไม่สามารถดึงเสียงของเพลงได้ วิดีโอนี้จึงไม่มีเสียง</string>
@@ -971,12 +954,7 @@
     <string name="history_removed">ลบออกจากประวัติแล้ว</string>
     <string name="history_remove_failed">ไม่สามารถลบออกจากประวัติได้</string>
     <string name="all_cache_cleared">ล้างแคชทั้งหมดแล้ว</string>
-    <string name="lossless_expiring_title">เซสชัน %1$s ใกล้หมดอายุ</string>
-    <string name="lossless_expiring_body">หมดอายุในอีก %1$d นาที แตะเพื่อต่ออายุ</string>
-    <string name="lossless_renew_failed_body">ต่ออายุอัตโนมัติไม่สำเร็จ หมดอายุในอีก %1$d นาที แตะเพื่อลองอีกครั้ง</string>
     <string name="lossless_renewed_until">ต่ออายุ %1$s ถึง %2$s แล้ว</string>
-    <string name="lossless_renew_failed">ต่ออายุ %1$s ไม่สำเร็จ โปรดต่ออายุเองจากส่วนเสริม</string>
-    <string name="lossless_channel">เซสชันแบบไม่สูญเสีย</string>
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="direct_source_stream_subtitle">เล่นจากแหล่งที่อยู่เหนือ YouTube ตั้งแต่โน้ตแรก ไม่สลับกลางเพลง</string>
     <string name="youtube_music">YouTube Music</string>

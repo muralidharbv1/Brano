@@ -97,10 +97,8 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
 
     private val _lost = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /**
-     * Fires when a session the listener held is lost: past its end, or refused by the broker. Each platform turns
-     * the source off and says so once. Not replayed (an old loss must not be reported twice); a listener that
-     * starts after one, such as a session found expired at launch, reads [expired] — see
-     * [com.music.musix.data.sources.LosslessSource.lossesOf].
+     * Fires when a session the listener held is lost: past its end, or refused by the broker. Not replayed
+     * (an old loss must not be reported twice); a listener checking after launch reads [expired].
      */
     val lost: SharedFlow<Unit> get() = _lost
 

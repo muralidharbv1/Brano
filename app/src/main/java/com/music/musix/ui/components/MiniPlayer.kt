@@ -79,7 +79,6 @@ import com.music.musix.data.model.Song
 import com.music.musix.data.model.artworkAt
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
-import com.music.musix.ui.player.LocalMiniAutoMixArtwork
 import com.music.musix.ui.player.PlayerDock
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -283,22 +282,17 @@ fun MiniPlayer(
                         .border(0.6.dp, ART_RIM, artShape),
                 ) {
                     val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
-                    val autoMixArtwork = LocalMiniAutoMixArtwork.current
-                    if (autoMixArtwork != null) {
-                        autoMixArtwork(miniArtModel, Modifier.fillMaxSize())
-                    } else {
-                        Crossfade(
-                            targetState = miniArtModel,
-                            animationSpec = tween(200),
-                            label = "miniArtCrossfade",
-                        ) { model ->
-                            AsyncImage(
-                                model = model,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
+                    Crossfade(
+                        targetState = miniArtModel,
+                        animationSpec = tween(200),
+                        label = "miniArtCrossfade",
+                    ) { model ->
+                        AsyncImage(
+                            model = model,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     }
                 }
                 Spacer(Modifier.width(12.dp))

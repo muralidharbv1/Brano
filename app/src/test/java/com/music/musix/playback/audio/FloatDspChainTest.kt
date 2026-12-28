@@ -7,7 +7,6 @@ import com.music.musix.playback.EqualizerProcessor
 import com.music.musix.playback.ReverbSettings
 import com.music.musix.playback.PeakLimiter
 import com.music.musix.playback.SpatialAudioProcessor
-import com.music.musix.playback.TransitionFilterProcessor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,7 +20,6 @@ import kotlin.math.sqrt
  * Comprehensive verification of the Float32 DSP processors:
  * - EqualizerProcessor (FloatAudioProcessor)
  * - SpatialAudioProcessor (FloatAudioProcessor)
- * - TransitionFilterProcessor (FloatAudioProcessor)
  * - ReverbProcessor, as a stage of the chain
  * - DspChain composite pipeline
  */
@@ -251,86 +249,6 @@ class FloatDspChainTest {
         block.reset(frames)
 
         spatial.process(block)
-
-        for (i in 0 until frames * 2) {
-            assertEquals((i + 1) * 0.01f, block.samples[i], 0.0f)
-        }
-    }
-
-    // ── TransitionFilterProcessor Float32 Tests ─────────────────────────────
-
-    @Test
-    fun `transition low pass attenuates high frequency signal`() {
-        val transition = TransitionFilterProcessor()
-        transition.configure(sampleRate, 2)
-        transition.setCutoffs(lowPassHz = 500f, highPassHz = TransitionFilterProcessor.OFF_HZ)
-        transition.flush(AudioProcessor.StreamMetadata.DEFAULT)
-
-        // Feed 5 kHz sine wave
-        val frames = 1024
-        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
-        val freq = 5000.0
-        for (f in 0 until frames) {
-            val s = sin(2.0 * PI * freq * f / sampleRate).toFloat()
-            block.samples[f * 2] = s
-            block.samples[f * 2 + 1] = s
-        }
-        block.reset(frames)
-
-        transition.process(block)
-
-        // 5 kHz is 10x above 500 Hz cutoff; with 24 dB/octave it should be heavily attenuated
-        var peakOut = 0f
-        for (f in 512 until frames) {
-            val amp = abs(block.samples[f * 2])
-            if (amp > peakOut) peakOut = amp
-        }
-        assertTrue("5 kHz through 500 Hz low-pass must be attenuated (got peak $peakOut)", peakOut < 0.1f)
-    }
-
-    @Test
-    fun `transition high pass attenuates low frequency signal`() {
-        val transition = TransitionFilterProcessor()
-        transition.configure(sampleRate, 2)
-        transition.setCutoffs(lowPassHz = TransitionFilterProcessor.OPEN_HZ, highPassHz = 2000f)
-        transition.flush(AudioProcessor.StreamMetadata.DEFAULT)
-
-        // Feed 100 Hz sine wave
-        val frames = 1024
-        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
-        val freq = 100.0
-        for (f in 0 until frames) {
-            val s = sin(2.0 * PI * freq * f / sampleRate).toFloat()
-            block.samples[f * 2] = s
-            block.samples[f * 2 + 1] = s
-        }
-        block.reset(frames)
-
-        transition.process(block)
-
-        var peakOut = 0f
-        for (f in 512 until frames) {
-            val amp = abs(block.samples[f * 2])
-            if (amp > peakOut) peakOut = amp
-        }
-        assertTrue("100 Hz through 2000 Hz high-pass must be attenuated (got peak $peakOut)", peakOut < 0.1f)
-    }
-
-    @Test
-    fun `transition bypass passes samples through untouched when open`() {
-        val transition = TransitionFilterProcessor()
-        transition.configure(sampleRate, 2)
-        transition.open()
-        transition.flush(AudioProcessor.StreamMetadata.DEFAULT)
-
-        val frames = 64
-        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
-        for (i in 0 until frames * 2) {
-            block.samples[i] = (i + 1) * 0.01f
-        }
-        block.reset(frames)
-
-        transition.process(block)
 
         for (i in 0 until frames * 2) {
             assertEquals((i + 1) * 0.01f, block.samples[i], 0.0f)

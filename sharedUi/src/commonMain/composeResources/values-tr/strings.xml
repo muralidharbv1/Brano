@@ -7,8 +7,6 @@
     <string name="audio_output">Ses çıkışı</string>
     <string name="audio_output_playing">Burada çalıyor</string>
     <string name="audio_pipeline">Ses işlem hattı</string>
-    <string name="automix_analysis_status">Automix · bu şarkı: %1$s · sonraki: %2$s</string>
-    <string name="automix_not_supported_video">Automix video şarkılarında desteklenmiyor</string>
     <string name="autoplay">Otomatik oynat</string>
     <string name="autoplay_empty_description">Benzer müzikler çalmaya devam edecek</string>
     <string name="autoplay_off">AutoPlay kapalı</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Şarkı sözü ofsetini artır</string>
     <string name="instrumental">Enstrümantal</string>
     <string name="like">Beğen</string>
-    <string name="mixing">Miksleniyor</string>
     <string name="lossless">Kayıpsız</string>
     <string name="lyrics_already_in_language">Bu sözler zaten %1$s dilinde</string>
     <string name="lyrics_already_romanized">Bu sözler zaten Latin harfleri kullanıyor</string>
@@ -258,18 +255,6 @@
     <string name="artist_signatures_url">İmza API URL'si</string>
     <string name="audio_quality">Ses kalitesi</string>
     <string name="audio_quality_connection">%1$s bağlantısındayken</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Geçişlerin zamanlamasını ve karışımını kaydırıcı olmadan otomatik olarak yapar. Performans daha yavaş cihazlarda değişebilir.</string>
-    <string name="automix_enabled_subtitle">Her geçişin zamanlamasını ve karışımını parçaların kendisinden yapar. Telefon ısınırsa veya çalma takılırsa kapat.</string>
-    <string name="automix_mode_balanced">Dengeli</string>
-    <string name="automix_mode_balanced_subtitle">2 iş parçacığı · hız, ısı ve pil arasında önerilen denge</string>
-    <string name="automix_mode_efficient">Verimli</string>
-    <string name="automix_mode_efficient_subtitle">1 iş parçacığı · en düşük ısı ve pil kullanımı · analiz daha uzun sürebilir</string>
-    <string name="automix_mode_performance">Performans</string>
-    <string name="automix_mode_performance_subtitle">4 iş parçacığı · en hızlı analiz · daha yüksek ısı ve pil kullanımı</string>
-    <string name="automix_performance">Automix performansı</string>
-    <string name="automix_performance_subtitle">Arka plan analizinin ne kadar CPU kullanabileceğini ayarlar</string>
-    <string name="automix_performance_warning">Daha yüksek performans, parçaları daha hızlı analiz eder ancak daha fazla pil kullanabilir ve telefonu ısıtabilir.</string>
     <string name="blocking">Engelliyor</string>
     <string name="blur_unfocused_lyrics">Odaklanmamış şarkı sözlerini bulanıklaştır</string>
     <string name="blur_unfocused_lyrics_subtitle">Geçerli satırı vurgular</string>
@@ -522,8 +507,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Görsel</string>
     <string name="lyrics_share_saving">Kaydediliyor…</string>
-    <string name="lyrics_share_gradient">Gradyan</string>
-    <string name="lyrics_share_canvas">Tuval</string>
     <string name="lyrics_share_show_logo">Brano logosunu göster</string>
     <string name="lyrics_share_making_video">Video hazırlanıyor…</string>
     <string name="lyrics_share_title">Şarkı sözlerini paylaş</string>
@@ -625,7 +608,6 @@
     <string name="lossless_verify_title">%1$s doğrula</string>
     <string name="lossless_verify_failed">Doğrulama başarısız</string>
     <string name="lossless_verify_unreachable">Doğrulama hizmetine ulaşılamıyor</string>
-    <string name="lossless_verify_expired_notice">%1$s doğrulamasının süresi doldu. Kayıpsız dinlemeye devam etmek için Kaynaklar'da yeniden açın.</string>
     <string name="lossless_verify_expired">Doğrulamanın süresi doldu · yeniden açın</string>
     <string name="lossless_verified_until">Doğrulandı · %1$s tarihine kadar</string>
     <string name="add_to_queue">Sıraya ekle</string>
@@ -643,10 +625,6 @@
         <item quantity="one">%1$d şarkı kaldırıldı</item>
         <item quantity="other">%1$d şarkı kaldırıldı</item>
     </plurals>
-    <string name="automix_art_transition">Kapak geçişi</string>
-    <string name="automix_art_transition_subtitle">Automix sırasında parçalar arasında kapağı yumuşakça harmanlar.</string>
-    <string name="automix_mini_art_transition">Mini oynatıcı kapak geçişi</string>
-    <string name="automix_mini_art_transition_subtitle">Automix sırasında mini oynatıcıda kapak geçişlerini gösterir.</string>
     <string name="sign_in_with_google">Google ile giriş yap</string>
     <string name="artist_signatures_builtin">Yerleşik sunucu</string>
     <string name="artist_signatures_online">Çevrimiçi</string>
@@ -794,11 +772,7 @@
     <string name="all_cache_cleared">Tüm önbellek temizlendi</string>
     <string name="song_cache_cleared">Şarkı önbelleği temizlendi</string>
     <string name="image_cache_cleared">Resim önbelleği temizlendi</string>
-    <string name="lossless_expiring_title">%1$s oturumu yakında bitiyor</string>
-    <string name="lossless_expiring_body">%1$d dk içinde bitecek. Yenilemek için dokunun.</string>
-    <string name="lossless_renew_failed_body">Otomatik yenilenemedi. %1$d dk içinde bitecek; tekrar denemek için dokunun.</string>
     <string name="lossless_renewed_until">%1$s, %2$s saatine kadar yenilendi</string>
-    <string name="lossless_renew_failed">%1$s yenilenemedi. Eklentiden kendiniz yenileyin.</string>
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
     <string name="direct_source_stream_subtitle">YouTube'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="start_radio">Radyoyu başlat</string>
