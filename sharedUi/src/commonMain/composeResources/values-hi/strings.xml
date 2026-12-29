@@ -388,7 +388,7 @@
     <string name="synced_lyrics_subtitle">गाए जाने के साथ प्लेयर पर शब्दों को हाइलाइट करता है</string>
     <string name="system">सिस्टम</string>
     <string name="system_font">सिस्टम फ़ॉन्ट इस्तेमाल करें</string>
-    <string name="system_font_subtitle">SF Pro की जगह आपके डिवाइस के फ़ॉन्ट में टेक्स्ट दिखाता है</string>
+    <string name="system_font_subtitle">Google Sans और Outfit की जगह आपके डिवाइस के फ़ॉन्ट में टेक्स्ट दिखाता है</string>
     <string name="tap_to_sign_in_google">Google से साइन इन करने के लिए टैप करें</string>
     <string name="theme">थीम</string>
     <string name="translation_language">अनुवाद की भाषा</string>
@@ -755,12 +755,12 @@
     <string name="settings_section_app">ऐप</string>
     <string name="settings_section_about">जानकारी</string>
     <string name="settings_category_general">सामान्य</string>
-    <string name="settings_category_appearance_subtitle">थीम, प्लेयर, आर्टवर्क और लिरिक्स</string>
+    <string name="settings_category_appearance_subtitle">फ़ॉन्ट, कवर आर्ट और लिरिक्स</string>
     <string name="settings_category_home_subtitle">स्पीड डायल, मिक्स और कलाकार</string>
-    <string name="settings_category_playback_subtitle">साउंड क्वालिटी, सोर्स, क्रॉसफ़ेड और इक्वलाइज़र</string>
+    <string name="settings_category_playback_subtitle">सोर्स, क्वालिटी, क्रॉसफ़ेड और इक्वलाइज़र</string>
     <string name="settings_category_storage_subtitle">डाउनलोड, लोकल म्यूज़िक और कैश</string>
-    <string name="settings_category_general_subtitle">भाषा, कतार, प्लेयर और परफ़ॉर्मेंस</string>
-    <string name="settings_category_advanced_subtitle">अलाइनमेंट, बेस्ट पार्ट, आँकड़े और ऐप आइकन</string>
+    <string name="settings_category_general_subtitle">होम, कतार, प्लेयर और भाषा</string>
+    <string name="settings_category_advanced_subtitle">अलाइनमेंट, आँकड़े और ऐप आइकन</string>
     <string name="color_background">रंगीन बैकग्राउंड</string>
     <string name="color_background_subtitle">हर पेज के पीछे चल रहे गाने का हल्का रंग</string>
     <string name="splash_screen">स्प्लैश स्क्रीन</string>

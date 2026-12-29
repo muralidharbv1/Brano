@@ -388,7 +388,7 @@
     <string name="synced_lyrics_subtitle">Söylenirken oynatıcıdaki kelimeleri aydınlatır</string>
     <string name="system">Sistem</string>
     <string name="system_font">Sistem yazı tipini kullan</string>
-    <string name="system_font_subtitle">Metni SF Pro yerine cihazınızın yazı tipiyle gösterir</string>
+    <string name="system_font_subtitle">Metni Google Sans ve Outfit yerine cihazınızın yazı tipiyle gösterir</string>
     <string name="tap_to_sign_in_google">Google ile giriş yapmak için dokun</string>
     <string name="theme">Tema</string>
     <string name="translation_language">Çeviri dili</string>
@@ -755,12 +755,12 @@
     <string name="settings_section_app">Uygulama</string>
     <string name="settings_section_about">Hakkında</string>
     <string name="settings_category_general">Genel</string>
-    <string name="settings_category_appearance_subtitle">Tema, oynatıcı, kapaklar ve şarkı sözleri</string>
+    <string name="settings_category_appearance_subtitle">Yazı tipi, kapaklar ve şarkı sözleri</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixler ve sanatçılar</string>
-    <string name="settings_category_playback_subtitle">Ses kalitesi, kaynaklar, geçiş ve ekolayzır</string>
+    <string name="settings_category_playback_subtitle">Kaynaklar, kalite, geçiş ve ekolayzır</string>
     <string name="settings_category_storage_subtitle">İndirilenler, yerel müzik ve önbellek</string>
-    <string name="settings_category_general_subtitle">Dil, sıra, oynatıcı ve performans</string>
-    <string name="settings_category_advanced_subtitle">Hizalama, Best Part, istatistikler ve simge</string>
+    <string name="settings_category_general_subtitle">Ana sayfa, sıra, oynatıcı ve dil</string>
+    <string name="settings_category_advanced_subtitle">Hizalama, istatistikler ve uygulama simgesi</string>
     <string name="color_background">Renkli arka plan</string>
     <string name="color_background_subtitle">Çalan şarkıdan gelen yumuşak renk her sayfanın arkasında</string>
     <string name="splash_screen">Açılış ekranı</string>

@@ -388,7 +388,7 @@
     <string name="synced_lyrics_subtitle">Met en surbrillance les mots au fil de la chanson</string>
     <string name="system">Système</string>
     <string name="system_font">Utiliser la police du système</string>
-    <string name="system_font_subtitle">Affiche le texte avec la police de votre appareil au lieu de SF Pro</string>
+    <string name="system_font_subtitle">Affiche le texte avec la police de votre appareil au lieu de Google Sans et Outfit</string>
     <string name="tap_to_sign_in_google">Appuyez pour vous connecter avec Google</string>
     <string name="theme">Thème</string>
     <string name="translation_language">Langue de traduction</string>
@@ -755,12 +755,12 @@
     <string name="settings_section_app">Application</string>
     <string name="settings_section_about">À propos</string>
     <string name="settings_category_general">Général</string>
-    <string name="settings_category_appearance_subtitle">Thème, lecteur, pochettes et paroles</string>
+    <string name="settings_category_appearance_subtitle">Police, pochettes et paroles</string>
     <string name="settings_category_home_subtitle">Speed Dial, mix et artistes</string>
-    <string name="settings_category_playback_subtitle">Qualité audio, sources, fondu et égaliseur</string>
+    <string name="settings_category_playback_subtitle">Sources, qualité, fondu et égaliseur</string>
     <string name="settings_category_storage_subtitle">Téléchargements, musique locale et cache</string>
-    <string name="settings_category_general_subtitle">Langue, file d'attente, lecteur et performances</string>
-    <string name="settings_category_advanced_subtitle">Alignement, Best Part, statistiques et icône</string>
+    <string name="settings_category_general_subtitle">Accueil, file, lecteur et langue</string>
+    <string name="settings_category_advanced_subtitle">Alignement, statistiques et icône</string>
     <string name="color_background">Fond coloré</string>
     <string name="color_background_subtitle">Couleur douce du titre en cours derrière chaque page</string>
     <string name="splash_screen">Écran de démarrage</string>

@@ -387,7 +387,7 @@
     <string name="synced_lyrics_subtitle">隨著演唱在播放器上高亮顯示歌詞</string>
     <string name="system">跟隨系統</string>
     <string name="system_font">使用系統字型</string>
-    <string name="system_font_subtitle">以裝置的字型顯示文字，而非 SF Pro</string>
+    <string name="system_font_subtitle">以裝置的字型顯示文字，而非 Google Sans 和 Outfit</string>
     <string name="tap_to_sign_in_google">點按以使用 Google 登入</string>
     <string name="theme">主題</string>
     <string name="translation_language">翻譯語言</string>
@@ -747,12 +747,12 @@
     <string name="settings_section_app">應用程式</string>
     <string name="settings_section_about">關於</string>
     <string name="settings_category_general">一般</string>
-    <string name="settings_category_appearance_subtitle">主題、播放器、封面和歌詞</string>
+    <string name="settings_category_appearance_subtitle">字型、封面和歌詞</string>
     <string name="settings_category_home_subtitle">快速撥號、合輯和藝人</string>
-    <string name="settings_category_playback_subtitle">音質、音源、淡入淡出和等化器</string>
+    <string name="settings_category_playback_subtitle">音源、音質、淡入淡出和等化器</string>
     <string name="settings_category_storage_subtitle">下載、本機音樂和快取</string>
-    <string name="settings_category_general_subtitle">語言、佇列、播放器和效能</string>
-    <string name="settings_category_advanced_subtitle">對齊、Best Part、詳細統計和應用程式圖示</string>
+    <string name="settings_category_general_subtitle">首頁、佇列、播放器和語言</string>
+    <string name="settings_category_advanced_subtitle">對齊、詳細統計和應用程式圖示</string>
     <string name="color_background">彩色背景</string>
     <string name="color_background_subtitle">以正在播放歌曲的柔和色彩作為每個頁面的背景</string>
     <string name="splash_screen">啟動畫面</string>

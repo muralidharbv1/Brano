@@ -302,6 +302,7 @@ fun SettingsScreen(
                             icon = category.icon,
                             title = stringResource(category.title),
                             subtitle = stringResource(category.subtitle),
+                            subtitleMaxLines = 1,
                             onClick = { SettingsPages.open.value = category.name },
                         )
                     }
@@ -2024,6 +2025,7 @@ fun SettingsRow(
     icon: ImageVector? = null,
     title: String,
     subtitle: String? = null,
+    subtitleMaxLines: Int = 5,
     subtitleContent: (@Composable () -> Unit)? = null,
     value: String? = null,
     badge: String? = null,
@@ -2103,7 +2105,8 @@ fun SettingsRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 5,
+                    maxLines = subtitleMaxLines,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
