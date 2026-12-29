@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -58,10 +59,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -83,6 +84,7 @@ import com.music.musix.ui.player.PlayerDock
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
+import kotlin.math.hypot
 
 private val CARD_RADIUS = 26.dp
 private val ART_SIZE = 48.dp
@@ -114,10 +116,10 @@ private val TRACK_FILL = Color(0xFFFFFFFF)
 private val LOADING_BG = Color(0xFF1E1E20)
 private val LOADING_BORDER = Color(0xFF3A3A3C)
 private val LOADING_COUNTER_ARC = Color(0xFF5A5A5E)
-private val SKIP_PRESSED_BG = Color(0xFF242426)
+private val SKIP_PRESSED_BG = Color(0xFF28282A)
 private val INK_PRIMARY = Color(0xFFF5F5F7)
 private val INK_SECONDARY = Color(0xFF9A9AA0)
-private val SKIP_INK_IDLE = Color(0xFFE0E0E2)
+private val SKIP_INK_IDLE = Color(0xFFF0F0F2)
 
 /**
  * Solid opaque monochromatic Miniplayer.
@@ -367,6 +369,39 @@ fun MiniPlayer(
     }
 }
 
+/** Builds a filled triangle with smooth quadratic-rounded corners and zero stroke overdraw. */
+private fun roundedTrianglePath(
+    p1: Offset,
+    p2: Offset,
+    p3: Offset,
+    cornerRadius: Float,
+): Path {
+    fun pullToward(from: Offset, to: Offset, dist: Float): Offset {
+        val dx = to.x - from.x
+        val dy = to.y - from.y
+        val len = hypot(dx, dy).coerceAtLeast(0.001f)
+        val t = (dist / len).coerceAtMost(0.42f)
+        return Offset(from.x + dx * t, from.y + dy * t)
+    }
+
+    val p1a = pullToward(p1, p3, cornerRadius)
+    val p1b = pullToward(p1, p2, cornerRadius)
+    val p2a = pullToward(p2, p1, cornerRadius)
+    val p2b = pullToward(p2, p3, cornerRadius)
+    val p3a = pullToward(p3, p2, cornerRadius)
+    val p3b = pullToward(p3, p1, cornerRadius)
+
+    return Path().apply {
+        moveTo(p1a.x, p1a.y)
+        quadraticTo(p1.x, p1.y, p1b.x, p1b.y)
+        lineTo(p2a.x, p2a.y)
+        quadraticTo(p2.x, p2.y, p2b.x, p2b.y)
+        lineTo(p3a.x, p3a.y)
+        quadraticTo(p3.x, p3.y, p3b.x, p3b.y)
+        close()
+    }
+}
+
 @Composable
 private fun MiniSkipButton(
     isNext: Boolean,
@@ -377,15 +412,19 @@ private fun MiniSkipButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.84f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
         label = "miniSkipScale",
     )
     val bgColor by animateColorAsState(
         targetValue = if (pressed) SKIP_PRESSED_BG else DECK_BG,
-        animationSpec = tween(90),
+        animationSpec = tween(85),
         label = "miniSkipBg",
     )
-    val glyphColor = if (pressed) Color.White else SKIP_INK_IDLE
+    val glyphColor by animateColorAsState(
+        targetValue = if (pressed) Color.White else SKIP_INK_IDLE,
+        animationSpec = tween(85),
+        label = "miniSkipTint",
+    )
     Box(
         modifier = Modifier
             .size(SKIP_HIT_SIZE)
@@ -404,51 +443,46 @@ private fun MiniSkipButton(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(16.dp)) {
-            val w = size.width
-            val h = size.height
-            val barW = w * 0.135f
-            val barH = h * 0.72f
-            val barTop = (h - barH) / 2f
-            val cornerR = CornerRadius(barW / 2f)
-
-            val triPath = Path()
-            if (isNext) {
-                val barX = w * 0.80f
-                drawRoundRect(
-                    color = glyphColor,
-                    topLeft = Offset(barX, barTop),
-                    size = Size(barW, barH),
-                    cornerRadius = cornerR,
-                )
-                val x0 = w * 0.14f
-                val x1 = w * 0.72f
-                triPath.moveTo(x0, barTop + h * 0.04f)
-                triPath.lineTo(x1, h * 0.5f)
-                triPath.lineTo(x0, barTop + barH - h * 0.04f)
-                triPath.close()
-            } else {
-                val barX = w * 0.065f
-                drawRoundRect(
-                    color = glyphColor,
-                    topLeft = Offset(barX, barTop),
-                    size = Size(barW, barH),
-                    cornerRadius = cornerR,
-                )
-                val x0 = w * 0.86f
-                val x1 = w * 0.28f
-                triPath.moveTo(x0, barTop + h * 0.04f)
-                triPath.lineTo(x1, h * 0.5f)
-                triPath.lineTo(x0, barTop + barH - h * 0.04f)
-                triPath.close()
-            }
-            drawPath(path = triPath, color = glyphColor)
-            drawPath(
-                path = triPath,
-                color = glyphColor,
-                style = Stroke(width = w * 0.07f, join = StrokeJoin.Round, cap = StrokeCap.Round),
-            )
-        }
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .drawWithCache {
+                    val w = size.width
+                    val h = size.height
+                    val barW = w * 0.135f
+                    val barH = h * 0.68f
+                    val barTop = (h - barH) / 2f
+                    val barX = w * 0.745f
+                    val barCorner = CornerRadius(barW * 0.45f)
+                    val triPath = roundedTrianglePath(
+                        p1 = Offset(w * 0.135f, barTop + h * 0.01f),
+                        p2 = Offset(w * 0.695f, h * 0.5f),
+                        p3 = Offset(w * 0.135f, barTop + barH - h * 0.01f),
+                        cornerRadius = w * 0.115f,
+                    )
+                    onDrawBehind {
+                        if (isNext) {
+                            drawPath(path = triPath, color = glyphColor)
+                            drawRoundRect(
+                                color = glyphColor,
+                                topLeft = Offset(barX, barTop),
+                                size = Size(barW, barH),
+                                cornerRadius = barCorner,
+                            )
+                        } else {
+                            withTransform({ scale(scaleX = -1f, scaleY = 1f, pivot = center) }) {
+                                drawPath(path = triPath, color = glyphColor)
+                                drawRoundRect(
+                                    color = glyphColor,
+                                    topLeft = Offset(barX, barTop),
+                                    size = Size(barW, barH),
+                                    cornerRadius = barCorner,
+                                )
+                            }
+                        }
+                    }
+                },
+        )
     }
 }
 
@@ -462,15 +496,15 @@ private fun MiniPlayPauseButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
+        targetValue = if (pressed) 0.89f else 1f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
         label = "miniPlayScale",
     )
     AnimatedContent(
         targetState = isLoading,
         transitionSpec = {
-            (fadeIn(tween(150)) + scaleIn(initialScale = 0.78f, animationSpec = tween(160))) togetherWith
-                (fadeOut(tween(110)) + scaleOut(targetScale = 0.78f, animationSpec = tween(120)))
+            (fadeIn(tween(150)) + scaleIn(initialScale = 0.80f, animationSpec = tween(160))) togetherWith
+                (fadeOut(tween(100)) + scaleOut(targetScale = 0.80f, animationSpec = tween(110)))
         },
         label = "miniPlayLoadMorph",
     ) { loading ->
@@ -498,52 +532,51 @@ private fun MiniPlayPauseButton(
                 AnimatedContent(
                     targetState = isPlaying,
                     transitionSpec = {
-                        (fadeIn(tween(130)) + scaleIn(initialScale = 0.72f, animationSpec = tween(130))) togetherWith
-                            (fadeOut(tween(100)) + scaleOut(targetScale = 0.72f, animationSpec = tween(100)))
+                        (fadeIn(tween(120)) + scaleIn(
+                            initialScale = 0.78f,
+                            animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+                        )) togetherWith (fadeOut(tween(85)) + scaleOut(targetScale = 0.78f, animationSpec = tween(90)))
                     },
                     label = "miniPlayPauseGlyph",
                 ) { playing ->
-                    Canvas(modifier = Modifier.size(16.dp)) {
-                        val w = size.width
-                        val h = size.height
-                        if (playing) {
-                            val barW = w * 0.22f
-                            val barH = h * 0.78f
-                            val top = (h - barH) / 2f
-                            val gap = w * 0.24f
-                            val left = (w - (barW * 2f + gap)) / 2f
-                            val r = CornerRadius(barW / 2f)
-                            drawRoundRect(
-                                color = Color.Black,
-                                topLeft = Offset(left, top),
-                                size = Size(barW, barH),
-                                cornerRadius = r,
-                            )
-                            drawRoundRect(
-                                color = Color.Black,
-                                topLeft = Offset(left + barW + gap, top),
-                                size = Size(barW, barH),
-                                cornerRadius = r,
-                            )
-                        } else {
-                            val path = Path().apply {
-                                val left = w * 0.24f
-                                val right = w * 0.86f
-                                val top = h * 0.14f
-                                val bottom = h * 0.86f
-                                moveTo(left, top)
-                                lineTo(right, h * 0.5f)
-                                lineTo(left, bottom)
-                                close()
-                            }
-                            drawPath(path = path, color = Color.Black)
-                            drawPath(
-                                path = path,
-                                color = Color.Black,
-                                style = Stroke(width = w * 0.09f, join = StrokeJoin.Round, cap = StrokeCap.Round),
-                            )
-                        }
-                    }
+                    Box(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .drawWithCache {
+                                val w = size.width
+                                val h = size.height
+                                val barW = w * 0.23f
+                                val barH = h * 0.68f
+                                val top = (h - barH) / 2f
+                                val gap = w * 0.20f
+                                val left = (w - (barW * 2f + gap)) / 2f
+                                val barCorner = CornerRadius(barW * 0.42f)
+                                val playPath = roundedTrianglePath(
+                                    p1 = Offset(w * 0.26f, h * 0.13f),
+                                    p2 = Offset(w * 0.87f, h * 0.5f),
+                                    p3 = Offset(w * 0.26f, h * 0.87f),
+                                    cornerRadius = w * 0.145f,
+                                )
+                                onDrawBehind {
+                                    if (playing) {
+                                        drawRoundRect(
+                                            color = Color.Black,
+                                            topLeft = Offset(left, top),
+                                            size = Size(barW, barH),
+                                            cornerRadius = barCorner,
+                                        )
+                                        drawRoundRect(
+                                            color = Color.Black,
+                                            topLeft = Offset(left + barW + gap, top),
+                                            size = Size(barW, barH),
+                                            cornerRadius = barCorner,
+                                        )
+                                    } else {
+                                        drawPath(path = playPath, color = Color.Black)
+                                    }
+                                }
+                            },
+                    )
                 }
             }
         }

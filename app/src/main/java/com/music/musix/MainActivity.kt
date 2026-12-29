@@ -2424,6 +2424,10 @@ private fun MusiXApp(
     // so they can never disagree about what is on top.
     val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() ||
         selectedMoodGenre != null || selectedTab != TAB_HOME
+    val settingsInStack = AppRoute.Settings in navigator
+    LaunchedEffect(settingsInStack) {
+        if (!settingsInStack) com.music.musix.ui.screens.SettingsPages.reset()
+    }
     val goBack: () -> Unit = {
         // A settings category closes before Settings itself does, as a pushed page would.
         val onSettings = route == AppRoute.Settings
@@ -3469,7 +3473,10 @@ private fun MusiXApp(
                                     if (signedIn) {
                                         viewModel.loadChannels()
                                         showAccountSelector = true
-                                    } else navigator.push(AppRoute.Settings)
+                                    } else {
+                                        com.music.musix.ui.screens.SettingsPages.reset()
+                                        navigator.push(AppRoute.Settings)
+                                    }
                                 },
                                 onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
                             )
@@ -4621,6 +4628,7 @@ private fun MusiXApp(
                 },
                 onOpenSettings = {
                     showAccountSelector = false
+                    com.music.musix.ui.screens.SettingsPages.reset()
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { showAccountSelector = false },

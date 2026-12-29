@@ -2389,6 +2389,11 @@ private val SETTINGS_SECTIONS: List<Pair<StringResource, List<SettingsCategory>>
 object SettingsPages {
     val open = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
+    /** Always return to the Settings homepage. */
+    fun reset() {
+        open.value = null
+    }
+
     /** Back from a category to the front page; false when the front page is already showing. */
     fun closePage(): Boolean {
         if (open.value == null) return false
