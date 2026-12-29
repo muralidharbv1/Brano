@@ -390,7 +390,7 @@
     <string name="synced_lyrics_subtitle">Podświetla słowa na odtwarzaczu w miarę ich śpiewania</string>
     <string name="system">System</string>
     <string name="system_font">Użyj czcionki systemowej</string>
-    <string name="system_font_subtitle">Wyświetla tekst czcionką urządzenia zamiast SF Pro</string>
+    <string name="system_font_subtitle">Wyświetla tekst czcionką urządzenia zamiast Google Sans i Outfit</string>
     <string name="tap_to_sign_in_google">Stuknij, aby zalogować się z kontem Google</string>
     <string name="theme">Motyw</string>
     <string name="translation_language">Język tłumaczenia</string>
@@ -769,12 +769,12 @@
     <string name="settings_section_app">Aplikacja</string>
     <string name="settings_section_about">Informacje</string>
     <string name="settings_category_general">Ogólne</string>
-    <string name="settings_category_appearance_subtitle">Motyw, odtwarzacz, okładki i teksty</string>
+    <string name="settings_category_appearance_subtitle">Czcionka, okładki i teksty</string>
     <string name="settings_category_home_subtitle">Speed Dial, miksy i wykonawcy</string>
-    <string name="settings_category_playback_subtitle">Jakość dźwięku, źródła, przenikanie i korektor</string>
+    <string name="settings_category_playback_subtitle">Źródła, jakość, przenikanie i korektor</string>
     <string name="settings_category_storage_subtitle">Pobrane, muzyka lokalna i pamięć podręczna</string>
-    <string name="settings_category_general_subtitle">Język, kolejka, odtwarzacz i wydajność</string>
-    <string name="settings_category_advanced_subtitle">Wyrównanie, Best Part, statystyki i ikona</string>
+    <string name="settings_category_general_subtitle">Główna, kolejka, odtwarzacz i język</string>
+    <string name="settings_category_advanced_subtitle">Wyrównanie, statystyki i ikona aplikacji</string>
     <string name="color_background">Kolorowe tło</string>
     <string name="color_background_subtitle">Delikatny kolor odtwarzanego utworu za każdą stroną</string>
     <string name="splash_screen">Ekran powitalny</string>

@@ -387,7 +387,7 @@
     <string name="synced_lyrics_subtitle">Menyorot kata-kata di pemutar saat dinyanyikan</string>
     <string name="system">Sistem</string>
     <string name="system_font">Gunakan font sistem</string>
-    <string name="system_font_subtitle">Menampilkan teks dengan font perangkat Anda, bukan SF Pro</string>
+    <string name="system_font_subtitle">Menampilkan teks dengan font perangkat Anda, bukan Google Sans dan Outfit</string>
     <string name="tap_to_sign_in_google">Ketuk untuk masuk dengan Google</string>
     <string name="theme">Tema</string>
     <string name="translation_language">Bahasa terjemahan</string>
@@ -747,12 +747,12 @@
     <string name="settings_section_app">Aplikasi</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_category_general">Umum</string>
-    <string name="settings_category_appearance_subtitle">Tema, pemutar, sampul dan lirik</string>
+    <string name="settings_category_appearance_subtitle">Font, sampul dan lirik</string>
     <string name="settings_category_home_subtitle">Speed Dial, mix dan artis</string>
-    <string name="settings_category_playback_subtitle">Kualitas suara, sumber, crossfade dan equalizer</string>
+    <string name="settings_category_playback_subtitle">Sumber, kualitas, crossfade dan equalizer</string>
     <string name="settings_category_storage_subtitle">Unduhan, musik lokal dan cache</string>
-    <string name="settings_category_general_subtitle">Bahasa, antrean, pemutar dan performa</string>
-    <string name="settings_category_advanced_subtitle">Penyelarasan, Best Part, statistik dan ikon</string>
+    <string name="settings_category_general_subtitle">Beranda, antrean, pemutar dan bahasa</string>
+    <string name="settings_category_advanced_subtitle">Penyelarasan, statistik dan ikon aplikasi</string>
     <string name="color_background">Latar berwarna</string>
     <string name="color_background_subtitle">Warna lembut dari lagu yang diputar di balik setiap halaman</string>
     <string name="splash_screen">Layar pembuka</string>

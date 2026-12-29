@@ -390,7 +390,7 @@
     <string name="synced_lyrics_subtitle">Подсвечивает слова в плеере по мере исполнения</string>
     <string name="system">Системная</string>
     <string name="system_font">Системный шрифт</string>
-    <string name="system_font_subtitle">Показывает текст шрифтом устройства вместо SF Pro</string>
+    <string name="system_font_subtitle">Показывает текст шрифтом устройства вместо Google Sans и Outfit</string>
     <string name="tap_to_sign_in_google">Нажмите, чтобы войти через Google</string>
     <string name="theme">Тема</string>
     <string name="translation_language">Язык перевода</string>
@@ -767,12 +767,12 @@
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_category_general">Общие</string>
-    <string name="settings_category_appearance_subtitle">Тема, плеер, обложки и тексты</string>
+    <string name="settings_category_appearance_subtitle">Шрифт, обложки и тексты</string>
     <string name="settings_category_home_subtitle">Speed Dial, миксы и исполнители</string>
-    <string name="settings_category_playback_subtitle">Качество звука, источники, кроссфейд и эквалайзер</string>
+    <string name="settings_category_playback_subtitle">Источники, качество, кроссфейд и эквалайзер</string>
     <string name="settings_category_storage_subtitle">Загрузки, локальная музыка и кэш</string>
-    <string name="settings_category_general_subtitle">Язык, очередь, плеер и производительность</string>
-    <string name="settings_category_advanced_subtitle">Синхронизация, Best Part, статистика и значок</string>
+    <string name="settings_category_general_subtitle">Главная, очередь, плеер и язык</string>
+    <string name="settings_category_advanced_subtitle">Синхронизация, статистика и значок</string>
     <string name="color_background">Цветной фон</string>
     <string name="color_background_subtitle">Мягкий цвет текущего трека за каждой страницей</string>
     <string name="splash_screen">Заставка</string>

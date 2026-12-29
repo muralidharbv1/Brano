@@ -388,7 +388,7 @@
     <string name="synced_lyrics_subtitle">Ilumina las palabras mientras se cantan</string>
     <string name="system">Sistema</string>
     <string name="system_font">Usar fuente del sistema</string>
-    <string name="system_font_subtitle">Muestra el texto con la fuente de tu dispositivo en lugar de SF Pro</string>
+    <string name="system_font_subtitle">Muestra el texto con la fuente de tu dispositivo en lugar de Google Sans y Outfit</string>
     <string name="tap_to_sign_in_google">Toca para iniciar sesión con Google</string>
     <string name="theme">Tema</string>
     <string name="translation_language">Idioma de traducción</string>
@@ -755,12 +755,12 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_category_general">General</string>
-    <string name="settings_category_appearance_subtitle">Tema, reproductor, portadas y letras</string>
+    <string name="settings_category_appearance_subtitle">Fuente, portadas y letras</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixes y artistas</string>
-    <string name="settings_category_playback_subtitle">Calidad de sonido, fuentes, fundido y ecualizador</string>
+    <string name="settings_category_playback_subtitle">Fuentes, calidad, fundido y ecualizador</string>
     <string name="settings_category_storage_subtitle">Descargas, música local y caché</string>
-    <string name="settings_category_general_subtitle">Idioma, cola, reproductor y rendimiento</string>
-    <string name="settings_category_advanced_subtitle">Alineación, Best Part, estadísticas e icono</string>
+    <string name="settings_category_general_subtitle">Inicio, cola, reproductor e idioma</string>
+    <string name="settings_category_advanced_subtitle">Alineación, estadísticas e icono de app</string>
     <string name="color_background">Fondo de color</string>
     <string name="color_background_subtitle">Color suave de la canción que suena detrás de cada página</string>
     <string name="splash_screen">Pantalla de inicio</string>
