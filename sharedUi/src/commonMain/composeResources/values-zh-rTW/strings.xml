@@ -7,8 +7,6 @@
     <string name="audio_output">音訊輸出</string>
     <string name="audio_output_playing">正在這裡播放</string>
     <string name="audio_pipeline">音訊處理鏈</string>
-    <string name="automix_analysis_status">自動混音 · 當前歌曲：%1$s · 下一首：%2$s</string>
-    <string name="automix_not_supported_video">影片類歌曲不支援 Automix</string>
     <string name="autoplay">自動播放</string>
     <string name="autoplay_empty_description">相似音樂將繼續播放</string>
     <string name="autoplay_off">AutoPlay 已關閉</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">增加歌詞偏移</string>
     <string name="instrumental">純音樂</string>
     <string name="like">喜歡</string>
-    <string name="mixing">混音中</string>
     <string name="lossless">無損</string>
     <string name="lyrics_already_in_language">歌詞已經是%1$s</string>
     <string name="lyrics_already_romanized">這些歌詞已經是拉丁字母</string>
@@ -257,18 +254,6 @@
     <string name="artist_signatures_url">簽名 API 網址</string>
     <string name="audio_quality">音訊質量</string>
     <string name="audio_quality_connection">使用 %1$s 時</string>
-    <string name="automix">Automix [測試版]</string>
-    <string name="automix_disabled_subtitle">自動把控過渡的時機與混合效果，無需手動調節。在效能較弱的裝置上效果可能有所不同。</string>
-    <string name="automix_enabled_subtitle">根據曲目本身自動把控每次過渡的時機與混合效果。如果手機發熱或播放卡頓，請將其關閉。</string>
-    <string name="automix_mode_balanced">均衡</string>
-    <string name="automix_mode_balanced_subtitle">2 個執行緒 · 推薦的平衡方案</string>
-    <string name="automix_mode_efficient">省電</string>
-    <string name="automix_mode_efficient_subtitle">1 個執行緒 · 發熱和耗電最低 · 分析耗時較長</string>
-    <string name="automix_mode_performance">高效能</string>
-    <string name="automix_mode_performance_subtitle">4 個執行緒 · 分析最快 · 發熱和耗電較高</string>
-    <string name="automix_performance">Automix 效能</string>
-    <string name="automix_performance_subtitle">設定後臺分析可使用的 CPU 上限</string>
-    <string name="automix_performance_warning">效能越高分析越快，但可能會更耗電並使裝置發熱。</string>
     <string name="blocking">正在阻止</string>
     <string name="blur_unfocused_lyrics">虛化非焦點歌詞</string>
     <string name="blur_unfocused_lyrics_subtitle">突出顯示當前歌詞行</string>
@@ -517,8 +502,6 @@
     <string name="lyrics_share_video">影片</string>
     <string name="lyrics_share_image">圖片</string>
     <string name="lyrics_share_saving">儲存中…</string>
-    <string name="lyrics_share_gradient">漸層</string>
-    <string name="lyrics_share_canvas">畫布</string>
     <string name="lyrics_share_show_logo">顯示 Brano 標誌</string>
     <string name="lyrics_share_making_video">正在製作影片…</string>
     <string name="lyrics_share_title">分享歌詞</string>
@@ -620,7 +603,6 @@
     <string name="lossless_verify_title">驗證 %1$s</string>
     <string name="lossless_verify_failed">驗證失敗</string>
     <string name="lossless_verify_unreachable">無法連線驗證服務</string>
-    <string name="lossless_verify_expired_notice">%1$s 驗證已過期。請在「來源」中重新開啟以繼續無損播放。</string>
     <string name="lossless_verify_expired">驗證已過期 · 請重新開啟</string>
     <string name="lossless_verified_until">已驗證 · 有效期至 %1$s</string>
     <string name="add_to_queue">新增到播放佇列</string>
@@ -637,10 +619,6 @@
     <plurals name="queue_removed_count">
         <item quantity="other">已移除 %1$d 首歌曲</item>
     </plurals>
-    <string name="automix_art_transition">封面轉場</string>
-    <string name="automix_art_transition_subtitle">在 Automix 期間平滑融合曲目之間的封面。</string>
-    <string name="automix_mini_art_transition">迷你播放器封面轉場</string>
-    <string name="automix_mini_art_transition_subtitle">在 Automix 期間於迷你播放器中顯示封面轉場。</string>
     <string name="sign_in_with_google">使用 Google 登入</string>
     <string name="artist_signatures_builtin">內建伺服器</string>
     <string name="artist_signatures_online">線上</string>
@@ -734,8 +712,6 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-    <string name="hide_ai_songs">隱藏 AI 生成的歌曲</string>
-    <string name="hide_ai_songs_subtitle">將 AiSList 封鎖清單 (AiSList, aisloplist.com, CC BY-NC 4.0) 中頻道的歌曲排除在首頁、搜尋和電台之外</string>
     <string name="remove_from_history">從紀錄中移除</string>
     <string name="history_removed">已從紀錄中移除</string>
     <string name="history_remove_failed">無法從紀錄中移除</string>
@@ -788,11 +764,7 @@
     <string name="all_cache_cleared">已清除所有快取</string>
     <string name="song_cache_cleared">歌曲快取已清除</string>
     <string name="image_cache_cleared">圖片快取已清除</string>
-    <string name="lossless_expiring_title">%1$s 工作階段即將到期</string>
-    <string name="lossless_expiring_body">%1$d 分鐘後到期。輕按以續期。</string>
-    <string name="lossless_renew_failed_body">無法自動續期。%1$d 分鐘後到期；輕按重試。</string>
     <string name="lossless_renewed_until">%1$s 已續期至 %2$s</string>
-    <string name="lossless_renew_failed">無法續期 %1$s。請在附加元件中自行續期。</string>
     <string name="direct_source_stream">直接從音源播放</string>
     <string name="direct_source_stream_subtitle">從第一個音符起就用排在 YouTube 之上的音源播放，不會在歌曲中途切換</string>
     <string name="start_radio">開啟電臺</string>
@@ -812,7 +784,7 @@
     <string name="delete_playlist">刪除播放列表</string>
     <string name="bit_perfect_output">位元完美輸出</string>
     <string name="bit_perfect_bypassed_footer">位元完美輸出已就緒，因此變灰的設定會被略過，也不會要求 Dolby Atmos 版本。中斷 DAC 連線或關閉此模式後，它們會恢復運作。</string>
-    <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、Automix、播放速度和 Brano 的音量都會被略過。</string>
+    <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、播放速度和 Brano 的音量都會被略過。</string>
     <string name="bit_perfect_mode_off_subtitle">音訊會經過 Android 的混音器和 Brano 的音效。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 會以每首曲目本身的取樣率和位元深度開啟 DAC，不進行混音或重新取樣。</string>

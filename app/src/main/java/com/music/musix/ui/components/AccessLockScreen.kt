@@ -87,7 +87,7 @@ fun AccessLockScreen(
             is RemoteAccessLock.State.Checking -> {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(
-                        color = Color(0xFFE53935),
+                        color = Color.White,
                         strokeWidth = 3.dp,
                         modifier = Modifier.size(34.dp),
                     )
@@ -108,13 +108,13 @@ fun AccessLockScreen(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(CircleShape)
-                            .background(Color(0x28E53935)),
+                            .background(Color.White.copy(alpha = 0.10f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = if (state.offline) Icons.Rounded.WifiOff else Icons.Rounded.Lock,
                             contentDescription = null,
-                            tint = Color(0xFFE53935),
+                            tint = Color.White,
                             modifier = Modifier.size(30.dp),
                         )
                     }
@@ -136,9 +136,9 @@ fun AccessLockScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF121215))
-                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color(0xFF121212))
+                            .border(0.8.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(20.dp))
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -159,7 +159,7 @@ fun AccessLockScreen(
                             Text("Device ID", color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp)
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(10.dp))
                                     .clickable {
                                         clipboard.setText(AnnotatedString(deviceId))
                                         Toast.makeText(context, "Device ID copied", Toast.LENGTH_SHORT).show()
@@ -195,12 +195,12 @@ fun AccessLockScreen(
                     Button(
                         onClick = onRetry,
                         enabled = !checking,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE53935),
-                            contentColor = Color.White,
+                            containerColor = Color.White,
+                            contentColor = Color.Black,
                         ),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
                     ) {
                         if (checking) {
                             CircularProgressIndicator(

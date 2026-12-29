@@ -308,7 +308,7 @@ internal fun DrawScope.brandMark(pen: Pen, painter: Painter?, right: Float, base
 @Composable
 internal fun rememberPen(): Pen {
     val resolver = androidx.compose.ui.platform.LocalFontFamilyResolver.current
-    val family = com.music.musix.ui.theme.SFProDisplay
+    val family = com.music.musix.ui.theme.InterfaceFontFamily
     return androidx.compose.runtime.remember(resolver, family) {
         Pen(TextMeasurer(resolver, Density(1f), LayoutDirection.Ltr), family)
     }

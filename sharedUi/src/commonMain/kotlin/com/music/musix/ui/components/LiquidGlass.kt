@@ -89,8 +89,8 @@ private const val GLASS_RESOLUTION_SCALE = 0.33f
  * against a dark page — it is the same near-black the page is. The glass gets
  * its edge from [Highlight], and this is that edge for everything that does not.
  */
-val GLASS_EDGE_WIDTH = 0.5.dp
-val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
+val GLASS_EDGE_WIDTH = 0.8.dp
+val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.12f)
 
 @Composable
 fun glassEdgeColor(): Color =
@@ -100,60 +100,26 @@ fun glassEdgeColor(): Color =
         GLASS_EDGE_COLOR
     }
 
-/**
- * Icon and label colour for content sitting on a glass surface.
- *
- * Glass shows whatever is behind it rather than the theme's surface colour, so
- * the usual onSurface greys have nothing dependable to sit against. Pure black
- * or white off the theme's luminance is the only tint that holds against
- * arbitrary artwork, and it is what Echo's own glass nav bar uses.
- */
 @Composable
 fun glassContentColor(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color(0xFFF5F5F7)
 
-/**
- * Selected-tab indicator colour for a glass surface: white in both themes.
- *
- * In light theme that is the inverse of [glassContentColor], a bright lift
- * behind a dark glyph. In dark theme it is a lighter step of the bar's own
- * white-tinted glass (see [glassBarTint]) rather than a black scrim pressed
- * into it — the selected tab is raised out of the bar, as on iOS, not sunk.
- */
 @Composable
 fun glassIndicatorColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color.White.copy(alpha = 0.5f)
+        Color.Black.copy(alpha = 0.10f)
     } else {
         Color.White.copy(alpha = DARK_INDICATOR_OPACITY)
     }
 
-/**
- * The surface tint the navigation bar's glass is drawn with.
- *
- * In dark theme the default near-black tint makes the bar a darker hole in a
- * dark page, with nothing to say where its edge is. A faint white instead
- * gives it the frosted grey of iOS's bar, which reads as glass over black.
- * Light theme keeps the default.
- */
 @Composable
 fun glassBarTint(): Color? =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) null else Color.White.copy(alpha = DARK_BAR_OPACITY)
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) null else Color(0xFF141414).copy(alpha = DARK_BAR_OPACITY)
 
-/** How white the nav bar's glass is in dark theme — see [glassBarTint]. */
-private const val DARK_BAR_OPACITY = 0.09f
+private const val DARK_BAR_OPACITY = 0.62f
 
-/** The selected tab's pill in dark theme, a step whiter than the bar. */
-private const val DARK_INDICATOR_OPACITY = 0.14f
+private const val DARK_INDICATOR_OPACITY = 0.16f
 
-/**
- * A lightweight visual match for liquid glass over a stable background.
- *
- * This keeps the same translucent tint, directional highlight and hairline as
- * [liquidGlass], but intentionally performs no backdrop capture, blur, lens
- * refraction or shadow rendering. When Liquid Glass is disabled or unsupported,
- * [fallbackColor] preserves the control's existing filled appearance.
- */
 @Composable
 fun Modifier.lightweightLiquidGlass(
     shape: CornerBasedShape,

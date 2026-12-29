@@ -7,8 +7,6 @@
     <string name="audio_output">Đầu ra âm thanh</string>
     <string name="audio_output_playing">Đang phát tại đây</string>
     <string name="audio_pipeline">Chuỗi xử lý âm thanh</string>
-    <string name="automix_analysis_status">Automix · bài này: %1$s · tiếp theo: %2$s</string>
-    <string name="automix_not_supported_video">Automix không được hỗ trợ trên các bài hát dạng video</string>
     <string name="autoplay">Tự động phát (AutoPlay)</string>
     <string name="autoplay_empty_description">Nhạc tương tự sẽ tiếp tục được phát</string>
     <string name="autoplay_off">Tắt tự động phát</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Tăng độ lệch lời bài hát</string>
     <string name="instrumental">Nhạc không lời</string>
     <string name="like">Thích</string>
-    <string name="mixing">Đang mix</string>
     <string name="lossless">Lossless</string>
     <string name="lyrics_already_in_language">Lời bài hát này đã được hiển thị bằng %1$s</string>
     <string name="lyrics_already_romanized">Lời bài hát này đã dùng ký tự Latinh</string>
@@ -257,18 +254,6 @@
     <string name="artist_signatures_url">URL API chữ ký</string>
     <string name="audio_quality">Chất lượng âm thanh</string>
     <string name="audio_quality_connection">Khi kết nối %1$s</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Tự động căn thời gian và hòa âm đoạn chuyển bài mà không cần thanh trượt. Hiệu năng có thể khác nhau trên các thiết bị yếu hơn.</string>
-    <string name="automix_enabled_subtitle">Tự động căn thời gian và hòa âm từng đoạn chuyển bài dựa trên bản nhạc. Tắt đi nếu điện thoại nóng lên hoặc nhạc bị giật lag.</string>
-    <string name="automix_mode_balanced">Cân bằng</string>
-    <string name="automix_mode_balanced_subtitle">2 luồng · mức cân bằng khuyên dùng giữa tốc độ, nhiệt độ và pin</string>
-    <string name="automix_mode_efficient">Tiết kiệm</string>
-    <string name="automix_mode_efficient_subtitle">1 luồng · ít nóng và tốn ít pin nhất · phân tích có thể lâu hơn</string>
-    <string name="automix_mode_performance">Hiệu năng cao</string>
-    <string name="automix_mode_performance_subtitle">4 luồng · phân tích nhanh nhất · tỏa nhiệt và tốn pin hơn</string>
-    <string name="automix_performance">Hiệu năng Automix</string>
-    <string name="automix_performance_subtitle">Đặt mức sử dụng CPU cho phân tích nền</string>
-    <string name="automix_performance_warning">Hiệu năng cao hơn phân tích nhanh hơn, nhưng có thể tốn pin hơn và làm máy ấm lên.</string>
     <string name="blocking">Đang chặn</string>
     <string name="blur_unfocused_lyrics">Làm mờ lời không tập trung</string>
     <string name="blur_unfocused_lyrics_subtitle">Tập trung vào câu hát hiện tại</string>
@@ -517,8 +502,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Hình ảnh</string>
     <string name="lyrics_share_saving">Đang lưu…</string>
-    <string name="lyrics_share_gradient">Chuyển sắc</string>
-    <string name="lyrics_share_canvas">Canvas</string>
     <string name="lyrics_share_show_logo">Hiện logo Brano</string>
     <string name="lyrics_share_making_video">Đang tạo video…</string>
     <string name="lyrics_share_title">Chia sẻ lời bài hát</string>
@@ -620,7 +603,6 @@
     <string name="lossless_verify_title">Xác minh %1$s</string>
     <string name="lossless_verify_failed">Xác minh thất bại</string>
     <string name="lossless_verify_unreachable">Không thể kết nối dịch vụ xác minh</string>
-    <string name="lossless_verify_expired_notice">Xác minh %1$s đã hết hạn. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
     <string name="lossless_verify_expired">Xác minh đã hết hạn · bật lại</string>
     <string name="lossless_verified_until">Đã xác minh · đến %1$s</string>
     <string name="add_to_queue">Thêm vào hàng đợi</string>
@@ -637,10 +619,6 @@
     <plurals name="queue_removed_count">
         <item quantity="other">Đã xóa %1$d bài hát</item>
     </plurals>
-    <string name="automix_art_transition">Chuyển ảnh bìa</string>
-    <string name="automix_art_transition_subtitle">Hòa trộn mượt ảnh bìa giữa các bài hát khi dùng Automix.</string>
-    <string name="automix_mini_art_transition">Chuyển ảnh bìa trình phát nhỏ</string>
-    <string name="automix_mini_art_transition_subtitle">Hiển thị hiệu ứng chuyển ảnh bìa trong trình phát nhỏ khi dùng Automix.</string>
     <string name="sign_in_with_google">Đăng nhập bằng Google</string>
     <string name="artist_signatures_builtin">Máy chủ tích hợp</string>
     <string name="artist_signatures_online">Trực tuyến</string>
@@ -734,8 +712,6 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d bài hát</item>
     </plurals>
-    <string name="hide_ai_songs">Ẩn bài hát do AI tạo</string>
-    <string name="hide_ai_songs_subtitle">Loại bài hát từ các kênh trong danh sách chặn AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) khỏi Trang chủ, tìm kiếm và radio</string>
     <string name="remove_from_history">Xóa khỏi lịch sử</string>
     <string name="history_removed">Đã xóa khỏi lịch sử</string>
     <string name="history_remove_failed">Không thể xóa khỏi lịch sử</string>
@@ -788,11 +764,7 @@
     <string name="all_cache_cleared">Đã xóa toàn bộ bộ nhớ đệm</string>
     <string name="song_cache_cleared">Đã xóa bộ nhớ đệm bài hát</string>
     <string name="image_cache_cleared">Đã xóa bộ nhớ đệm hình ảnh</string>
-    <string name="lossless_expiring_title">Phiên %1$s sắp hết hạn</string>
-    <string name="lossless_expiring_body">Hết hạn sau %1$d phút. Nhấn để gia hạn.</string>
-    <string name="lossless_renew_failed_body">Không thể tự gia hạn. Hết hạn sau %1$d phút; nhấn để thử lại.</string>
     <string name="lossless_renewed_until">Đã gia hạn %1$s đến %2$s</string>
-    <string name="lossless_renew_failed">Không thể gia hạn %1$s. Hãy tự gia hạn trong tiện ích.</string>
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="start_radio">Phát radio</string>
@@ -812,7 +784,7 @@
     <string name="delete_playlist">Xóa danh sách phát</string>
     <string name="bit_perfect_output">Đầu ra bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Đầu ra bit-perfect đã sẵn sàng nên các cài đặt bị làm mờ sẽ được bỏ qua và các phiên bản Dolby Atmos không được yêu cầu. Chúng hoạt động lại khi ngắt kết nối DAC hoặc tắt chế độ này.</string>
-    <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, Automix, tốc độ phát và âm lượng của Brano được bỏ qua.</string>
+    <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, tốc độ phát và âm lượng của Brano được bỏ qua.</string>
     <string name="bit_perfect_mode_off_subtitle">Âm thanh đi qua bộ trộn của Android và các hiệu ứng của Brano.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 mở DAC ở tần số và độ sâu bit của từng bản nhạc, không trộn và không lấy mẫu lại.</string>

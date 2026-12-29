@@ -24,7 +24,6 @@ import com.music.musix.data.lyrics.LyricsTranslation
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.musix.ui.player.AndroidPlayerHost
 import com.music.musix.ui.player.PlayerPlatform
-import com.music.musix.data.canvas.CanvasCache
 import com.music.musix.playback.AudioCache
 import com.music.musix.playback.LastPlayed
 import com.music.musix.playback.MusicLink
@@ -41,7 +40,6 @@ import com.music.musix.download.Downloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okio.Path.Companion.toOkioPath
 import kotlin.concurrent.thread
 
 class MusiXApplication : Application(), SingletonImageLoader.Factory {
@@ -50,18 +48,24 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         AppIcon.ensureEnabled(this)
-        com.music.musix.ui.theme.SFProDisplay = androidx.compose.ui.text.font.FontFamily(
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_regular, androidx.compose.ui.text.font.FontWeight.W400),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_medium, androidx.compose.ui.text.font.FontWeight.W500),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_semibold, androidx.compose.ui.text.font.FontWeight.W600),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_bold, androidx.compose.ui.text.font.FontWeight.W700),
-            androidx.compose.ui.text.font.Font(R.font.sf_pro_display_heavy, androidx.compose.ui.text.font.FontWeight.W800),
+        com.music.musix.ui.theme.HeadingFontFamily = androidx.compose.ui.text.font.FontFamily(
+            androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W400),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_medium, androidx.compose.ui.text.font.FontWeight.W500),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_semibold, androidx.compose.ui.text.font.FontWeight.W600),
+            androidx.compose.ui.text.font.Font(R.font.google_sans_bold, androidx.compose.ui.text.font.FontWeight.W700),
+        )
+        com.music.musix.ui.theme.InterfaceFontFamily = androidx.compose.ui.text.font.FontFamily(
+            androidx.compose.ui.text.font.Font(R.font.outfit_regular, androidx.compose.ui.text.font.FontWeight.W400),
+            androidx.compose.ui.text.font.Font(R.font.outfit_medium, androidx.compose.ui.text.font.FontWeight.W500),
+            androidx.compose.ui.text.font.Font(R.font.outfit_semibold, androidx.compose.ui.text.font.FontWeight.W600),
+            androidx.compose.ui.text.font.Font(R.font.outfit_bold, androidx.compose.ui.text.font.FontWeight.W700),
         )
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
         // Cover files left by an earlier run; the provider rebuilds any it needs.
-        com.music.musix.data.local.LocalArtwork.prune(java.io.File(cacheDir, "artcache"))        PlayerPlatform.install(AndroidPlayerHost(this))
+        com.music.musix.data.local.LocalArtwork.prune(java.io.File(cacheDir, "artcache"))
+        PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.musix.ui.AppUi.install(com.music.musix.ui.AndroidAppUiHost)
         com.music.musix.ui.screens.DetailExtras.host = com.music.musix.ui.AndroidDetailHost
         com.music.musix.ui.AndroidSettingsHost.install(this)
@@ -69,9 +73,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         // The shared data layer (lyrics, the YouTube Music client) logs to
         // logcat on debug builds only, as the app's own DebugLog always has.
         if (BuildConfig.DEBUG) {
-            com.music.musix.playback.smart.AnalysisLog.install { message, error ->
-                android.util.Log.w("MusiXAnalysis", message, error)
-            }
             DebugLog.sink = DebugLog.Sink { level, tag, message, error ->
                 when (level) {
                     'D' -> android.util.Log.d(tag, message, error)
@@ -87,7 +88,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         migrateScriptOnlyAppLocale()
         registerShortcuts()
         LyricsTranslation.cacheDir = cacheDir.toOkioPath()
-        com.music.musix.data.aifilter.AiSongs.warmUp()
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
         authStore = AuthStore(this)
@@ -116,22 +116,8 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                 }
             }
             SourceRegistry.init(AndroidSourcesHost(this))
-            com.music.musix.data.sources.LosslessSource.watchExpiry(CoroutineScope(Dispatchers.Main)) { provider ->
-                android.widget.Toast.makeText(
-                    this,
-                    getString(R.string.lossless_verify_expired_notice, provider.label),
-                    android.widget.Toast.LENGTH_LONG,
-                ).show()
-            }
-            // Renews a session before it ends even with the app closed; a failure is a notification.
-            com.music.musix.data.sources.LosslessReminderAlarms.install(this, CoroutineScope(Dispatchers.Main))
+            SourceRegistry.onSourcesChanged = { com.music.musix.playback.DirectSourceGate.clearMissed() }
             AndroidStreamHooks.initInnerTubeX(this)
-            // Its own directory: canvas clips are looping video, not audio, and
-            // belong in a cache AudioCache's own limit and eviction policy were
-            // never sized for. See CanvasCache's doc for why this one exists at
-            // all — it is the fix for canvas clips re-fetching the same few
-            // seconds of video from the network on every loop.
-            CanvasCache.init(this)
         }
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
@@ -194,8 +180,6 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
                 loader.diskCache?.clear()
             }
         }
-        // The public "apps open right now" count; see Presence.
-        com.music.musix.data.presence.AndroidPresence.install(this)
         backgroundInit.join()
     }
 

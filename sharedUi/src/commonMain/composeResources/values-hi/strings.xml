@@ -7,8 +7,6 @@
     <string name="audio_output">ऑडियो आउटपुट</string>
     <string name="audio_output_playing">यहाँ चल रहा है</string>
     <string name="audio_pipeline">ऑडियो पाइपलाइन</string>
-    <string name="automix_analysis_status">ऑटोमिक्स · यह गाना: %1$s · अगला: %2$s</string>
-    <string name="automix_not_supported_video">वीडियो गानों पर Automix समर्थित नहीं है</string>
     <string name="autoplay">ऑटोप्ले</string>
     <string name="autoplay_empty_description">मिलता-जुलता संगीत चलता रहेगा</string>
     <string name="autoplay_off">ऑटोप्ले बंद</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">लिरिक्स ऑफ़सेट बढ़ाएँ</string>
     <string name="instrumental">इंस्ट्रूमेंटल</string>
     <string name="like">पसंद</string>
-    <string name="mixing">मिक्सिंग</string>
     <string name="lossless">लॉसलेस</string>
     <string name="lyrics_already_in_language">ये लिरिक्स पहले से %1$s में हैं</string>
     <string name="lyrics_already_romanized">ये लिरिक्स पहले से लैटिन अक्षरों में हैं</string>
@@ -258,18 +255,6 @@
     <string name="artist_signatures_url">हस्ताक्षर API URL</string>
     <string name="audio_quality">ऑडियो क्वालिटी</string>
     <string name="audio_quality_connection">%1$s पर रहते हुए</string>
-    <string name="automix">ऑटोमिक्स [BETA]</string>
-    <string name="automix_disabled_subtitle">बिना स्लाइडर के, ट्रांज़िशन का समय और मिश्रण अपने आप तय करता है। धीमे डिवाइस पर परफ़ॉर्मेंस अलग हो सकती है।</string>
-    <string name="automix_enabled_subtitle">ट्रैक्स से खुद हर ट्रांज़िशन का समय और मिश्रण तय करता है। फ़ोन गर्म होने या प्लेबैक अटकने पर इसे बंद कर दें।</string>
-    <string name="automix_mode_balanced">संतुलित</string>
-    <string name="automix_mode_balanced_subtitle">2 थ्रेड्स · गति और बैटरी का अनुशंसित संतुलन</string>
-    <string name="automix_mode_efficient">कुशल</string>
-    <string name="automix_mode_efficient_subtitle">1 थ्रेड · न्यूनतम बैटरी और ताप</string>
-    <string name="automix_mode_performance">उच्च प्रदर्शन</string>
-    <string name="automix_mode_performance_subtitle">4 थ्रेड्स · सबसे तेज़ विश्लेषण · अधिक बैटरी उपयोग</string>
-    <string name="automix_performance">Automix प्रदर्शन</string>
-    <string name="automix_performance_subtitle">तय करें कि बैकग्राउंड विश्लेषण कितना CPU उपयोग कर सकता है</string>
-    <string name="automix_performance_warning">उच्च प्रदर्शन तेजी से विश्लेषण करता है लेकिन अधिक बैटरी की खपत करता है।</string>
     <string name="blocking">रोक रहा है</string>
     <string name="blur_unfocused_lyrics">अकेंद्रित बोल धुंधले करें</string>
     <string name="blur_unfocused_lyrics_subtitle">वर्तमान पंक्ति पर ध्यान केंद्रित रखता है</string>
@@ -522,8 +507,6 @@
     <string name="lyrics_share_video">वीडियो</string>
     <string name="lyrics_share_image">छवि</string>
     <string name="lyrics_share_saving">सहेजा जा रहा है…</string>
-    <string name="lyrics_share_gradient">ग्रेडिएंट</string>
-    <string name="lyrics_share_canvas">कैनवास</string>
     <string name="lyrics_share_show_logo">Brano लोगो दिखाएँ</string>
     <string name="lyrics_share_making_video">वीडियो बनाया जा रहा है…</string>
     <string name="lyrics_share_title">गाने के शब्द साझा करें</string>
@@ -625,7 +608,6 @@
     <string name="lossless_verify_title">%1$s सत्यापित करें</string>
     <string name="lossless_verify_failed">सत्यापन विफल</string>
     <string name="lossless_verify_unreachable">सत्यापन सेवा उपलब्ध नहीं</string>
-    <string name="lossless_verify_expired_notice">%1$s का सत्यापन समाप्त हो गया। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
     <string name="lossless_verify_expired">सत्यापन समाप्त · फिर से चालू करें</string>
     <string name="lossless_verified_until">सत्यापित · %1$s तक</string>
     <string name="add_to_queue">कतार में जोड़ें</string>
@@ -643,10 +625,6 @@
         <item quantity="one">%1$d गाना हटाया गया</item>
         <item quantity="other">%1$d गाने हटाए गए</item>
     </plurals>
-    <string name="automix_art_transition">आर्ट ट्रांज़िशन</string>
-    <string name="automix_art_transition_subtitle">Automix के दौरान ट्रैक के बीच कवर आर्ट को सहज रूप से मिलाता है।</string>
-    <string name="automix_mini_art_transition">मिनी-प्लेयर आर्ट ट्रांज़िशन</string>
-    <string name="automix_mini_art_transition_subtitle">Automix के दौरान मिनी-प्लेयर में आर्टवर्क ट्रांज़िशन दिखाता है।</string>
     <string name="sign_in_with_google">Google से साइन इन करें</string>
     <string name="artist_signatures_builtin">बिल्ट-इन सर्वर</string>
     <string name="artist_signatures_online">ऑनलाइन</string>
@@ -742,8 +720,6 @@
         <item quantity="one">%1$d गाना</item>
         <item quantity="other">%1$d गाने</item>
     </plurals>
-    <string name="hide_ai_songs">AI से बने गाने छिपाएँ</string>
-    <string name="hide_ai_songs_subtitle">AiSList ब्लॉकलिस्ट के चैनलों के गाने (AiSList, aisloplist.com, CC BY-NC 4.0) होम, सर्च और रेडियो से बाहर रखता है</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
     <string name="history_removed">इतिहास से हटाया गया</string>
     <string name="history_remove_failed">इतिहास से हटाया नहीं जा सका</string>
@@ -796,11 +772,7 @@
     <string name="all_cache_cleared">सारा कैश साफ़ किया गया</string>
     <string name="song_cache_cleared">गाना कैश साफ़ किया गया</string>
     <string name="image_cache_cleared">इमेज कैश साफ़ किया गया</string>
-    <string name="lossless_expiring_title">%1$s सत्र जल्द खत्म होगा</string>
-    <string name="lossless_expiring_body">%1$d मिनट में खत्म होगा। नवीनीकरण के लिए टैप करें।</string>
-    <string name="lossless_renew_failed_body">अपने आप नवीनीकरण नहीं हो सका। %1$d मिनट में खत्म होगा; फिर कोशिश करने के लिए टैप करें।</string>
     <string name="lossless_renewed_until">%1$s का %2$s तक नवीनीकरण हुआ</string>
-    <string name="lossless_renew_failed">%1$s का नवीनीकरण नहीं हो सका। ऐडऑन से खुद नवीनीकरण करें।</string>
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="start_radio">रेडियो शुरू करें</string>
@@ -820,7 +792,7 @@
     <string name="delete_playlist">प्लेलिस्ट मिटाएं</string>
     <string name="bit_perfect_output">बिट-परफ़ेक्ट आउटपुट</string>
     <string name="bit_perfect_bypassed_footer">बिट-परफ़ेक्ट आउटपुट तैयार है, इसलिए धुंधली सेटिंग्स बायपास हैं और Dolby Atmos वर्शन नहीं माँगे जाते। DAC डिस्कनेक्ट होने या मोड बंद होने पर ये फिर से काम करेंगी।</string>
-    <string name="bit_perfect_sheet_warning">ट्रैक को बिना बदलाव DAC पर भेजता है। इक्वलाइज़र, लाउडनेस नॉर्मलाइज़ेशन, क्रॉसफ़ेड, ऑटोमिक्स, प्लेबैक स्पीड और Brano का वॉल्यूम बायपास हो जाते हैं।</string>
+    <string name="bit_perfect_sheet_warning">ट्रैक को बिना बदलाव DAC पर भेजता है। इक्वलाइज़र, लाउडनेस नॉर्मलाइज़ेशन, क्रॉसफ़ेड, प्लेबैक स्पीड और Brano का वॉल्यूम बायपास हो जाते हैं।</string>
     <string name="bit_perfect_mode_off_subtitle">ऑडियो Android के मिक्सर और Brano के इफ़ेक्ट से होकर जाता है।</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 हर ट्रैक के अपने रेट और बिट डेप्थ पर DAC खोलता है, बिना मिक्सिंग या रीसैंपलिंग के।</string>

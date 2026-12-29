@@ -1,11 +1,8 @@
 package com.music.musix
 
 import com.music.musix.ui.addsongs.AddSongsDialog
-import com.music.musix.data.model.ROW_ART_PX
-import com.music.musix.data.model.artworkAt
 import android.Manifest
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -13,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,7 +32,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -53,29 +48,21 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Upgrade
 import androidx.compose.material3.DropdownMenu
@@ -93,8 +80,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import com.music.musix.ui.player.LocalMiniAutoMixArtwork
-import com.music.musix.ui.player.rememberMiniAutoMixArtwork
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -114,7 +99,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -122,8 +106,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -157,7 +139,6 @@ import kotlinx.coroutines.withContext
 import com.music.musix.data.model.durationMillis
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.LibrarySort
-import com.music.musix.data.settings.ThemeMode
 import com.music.musix.ui.components.ClearDownloadsHistoryAlert
 import com.music.musix.ui.components.AccountProfileSelector
 import com.music.musix.ui.components.DacVolumeHud
@@ -177,13 +158,11 @@ import com.music.musix.ui.screens.SignatureApiEditor
 import com.music.musix.ui.screens.SettingsScreen
 import com.music.musix.ui.screens.SourceEditorAlert
 import com.music.musix.ui.screens.SourcesScreen
-import com.music.musix.data.sources.TrackMatcher
 import com.music.musix.playback.AudioCache
 import com.music.musix.playback.LinkRequest
 import com.music.musix.playback.MusicLink
 import com.music.musix.playback.OriginalVersion
 import com.music.musix.playback.PlayerDeepLink
-import com.music.musix.playback.QueueBuilder
 import com.music.musix.playback.QueueCoordinator
 import com.music.musix.playback.QueueCoordinator.asQueueEntry
 import com.music.musix.playback.QueueShuffle
@@ -191,19 +170,13 @@ import com.music.musix.playback.QueueSource
 import com.music.musix.playback.cast.CastController
 import com.music.musix.data.model.QueueTier
 import com.music.musix.playback.autoplayEnabledFor
-import com.music.musix.playback.autoplaySectionStart
-import com.music.musix.playback.beginRadioQueue
-import com.music.musix.playback.commitRadioQueue
-import com.music.musix.playback.fromAutoplay
 import com.music.musix.playback.canRevertToOriginal
 import com.music.musix.playback.hasYouTubeOriginal
-import com.music.musix.playback.loadAutoplayTracks
 import com.music.musix.playback.playSongs
 import com.music.musix.playback.playBoundedContext
 import com.music.musix.playback.contextEntryKey
 import com.music.musix.playback.toMediaItem
 import com.music.musix.playback.toSong
-import com.music.musix.playback.toDirectYouTubeMediaItem
 import com.music.musix.playback.toggleAutoplay
 import com.music.musix.playback.toggleShuffle
 import com.music.musix.playback.upgradeQuality
@@ -282,19 +255,13 @@ import com.music.musix.ui.player.PLAYER_PULL_FLING_VELOCITY
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.Density
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
-import com.music.musix.ui.components.MiniPlayerPull
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.layout.onSizeChanged
 import com.music.musix.ui.player.LocalPlayerDock
@@ -356,7 +323,6 @@ class MainActivity : AppCompatActivity() {
         PlayerDeepLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
-        com.music.musix.data.sources.LosslessRenewLink.consume(this, intent)
         // The launcher entry now lives on MainActivity. A phone that had chosen
         // an alternate icon alias keeps that old component disabled, so make
         // sure the single launcher component is enabled.
@@ -447,7 +413,6 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         PlayerDeepLink.consume(intent)
         MusicLink.consume(intent)
-        com.music.musix.data.sources.LosslessRenewLink.consume(this, intent)
     }
 }
 
@@ -929,10 +894,13 @@ private fun MusiXApp(
     /** The one play/pause every surface presses. */
     val togglePlayPause: () -> Unit = {
         controller?.let { c ->
-            if (c.isPlaying) {
-                c.pause()
-            } else {
-                c.play()
+            when {
+                c.playbackState == Player.STATE_ENDED -> {
+                    c.seekTo(0L)
+                    c.play()
+                }
+                c.isPlaying || c.playWhenReady -> c.pause()
+                else -> c.play()
             }
         }
     }
@@ -2459,6 +2427,10 @@ private fun MusiXApp(
     // so they can never disagree about what is on top.
     val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() ||
         selectedMoodGenre != null || selectedTab != TAB_HOME
+    val settingsInStack = AppRoute.Settings in navigator
+    LaunchedEffect(settingsInStack) {
+        if (!settingsInStack) com.music.musix.ui.screens.SettingsPages.reset()
+    }
     val goBack: () -> Unit = {
         // A settings category closes before Settings itself does, as a pushed page would.
         val onSettings = route == AppRoute.Settings
@@ -3504,7 +3476,10 @@ private fun MusiXApp(
                                     if (signedIn) {
                                         viewModel.loadChannels()
                                         showAccountSelector = true
-                                    } else navigator.push(AppRoute.Settings)
+                                    } else {
+                                        com.music.musix.ui.screens.SettingsPages.reset()
+                                        navigator.push(AppRoute.Settings)
+                                    }
                                 },
                                 onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
                             )
@@ -3546,22 +3521,28 @@ private fun MusiXApp(
                     }
                 }
 
-                // AutoMix's artwork transition in whichever mini player is up; owned
-                // here, once, where the queue is known.
-                val miniAutoMixArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
+                val miniProgress: () -> Float = remember(player.position, player.durationMs) {
+                    {
+                        val d = player.durationMs
+                        if (d > 0L) (player.position.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
+                    }
+                }
                 if (glassActive) Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
-                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height }
+                        .graphicsLayer {
+                            val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
+                            alpha = (1f - (open / 0.38f)).coerceIn(0f, 1f)
+                        },
                 ) {
                     QueueActionNoticeHost(queueNotice)
                     // Liquid glass replaces the two stacked bars with the single
                     // component they are stacked to imitate: the now playing
                     // controls dock into the tab bar rather than riding above it,
                     // and the pair folds together on scroll. See [GlassNavBar].
-                    CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                     GlassNavBar(
                         tabs = tabs,
                         selectedIndex = selectedTab,
@@ -3580,11 +3561,11 @@ private fun MusiXApp(
                         } else {
                             playerSheetMotion::open
                         },
-                                                                        dock = activeDock,
+                        dock = activeDock,
                         pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                        progress = miniProgress,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    }
                 } else Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -3596,12 +3577,15 @@ private fun MusiXApp(
                         // already been bounded by the time it is applied.
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
-                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height }
+                        .graphicsLayer {
+                            val open = if (reducePlayerMotion) 0f else playerDock.openFraction()
+                            alpha = (1f - (open / 0.38f)).coerceIn(0f, 1f)
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     QueueActionNoticeHost(queueNotice)
                     player.song?.let { song ->
-                        CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                         MiniPlayer(
                             song = song,
                             isPlaying = player.isPlaying,
@@ -3616,11 +3600,11 @@ private fun MusiXApp(
                             } else {
                                 playerSheetMotion::open
                             },
-                                                                                    dock = activeDock,
+                            dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                            progress = miniProgress,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        }
                         Spacer(Modifier.height(8.dp))
                     }
                     FloatingBottomBar(
@@ -3730,9 +3714,8 @@ private fun MusiXApp(
                 }
                 Box(
                     Modifier
-                        // Where the app is holding the player, if it is — see
-                        // [PlayerSheetMotion.contentOffsetPx]. Placement only.
-                        .offset { IntOffset(0, playerSheetMotion.contentOffsetPx()) }
+                        // GPU-only sub-pixel translation — zero layout passes per frame.
+                        .graphicsLayer { translationY = playerSheetMotion.contentTranslationY() }
                         // The dim behind the player, from the window's top to
                         // its bottom whatever the player's offset, and as deep
                         // as the player is open.
@@ -3746,7 +3729,7 @@ private fun MusiXApp(
                                 val top = playerSheetMotion.position().takeUnless { it.isNaN() } ?: 0f
                                 drawRect(
                                     color = Color.Black.copy(alpha = PLAYER_SCRIM_ALPHA * open),
-                                    topLeft = Offset(0f, -top.toInt().toFloat()),
+                                    topLeft = Offset(0f, -top),
                                     size = Size(size.width, size.height),
                                 )
                             }
@@ -4648,6 +4631,7 @@ private fun MusiXApp(
                 },
                 onOpenSettings = {
                     showAccountSelector = false
+                    com.music.musix.ui.screens.SettingsPages.reset()
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { showAccountSelector = false },

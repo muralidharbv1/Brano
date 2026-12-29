@@ -19,7 +19,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 
@@ -135,6 +134,11 @@ object DirectSourceGate {
      */
     private val missed = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > KEPT
+    }
+
+    /** Clears remembered misses when sources change or the user asks for an upgrade. */
+    fun clearMissed() {
+        synchronized(missed) { missed.clear() }
     }
 
     /**

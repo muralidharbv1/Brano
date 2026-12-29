@@ -89,6 +89,9 @@ object SourceRegistry {
         override var jioSaavnOptInDone = false
     }
 
+    /** Optional hook invoked after persisted source configuration changes. */
+    var onSourcesChanged: (() -> Unit)? = null
+
     private var initialised = false
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -361,6 +364,7 @@ object SourceRegistry {
             .forEach { it.release() }
         if (persist && initialised) {
             host.storedSources = json.encodeToString(ListSerializer(SourceConfig.serializer()), next)
+            onSourcesChanged?.invoke()
         }
     }
 

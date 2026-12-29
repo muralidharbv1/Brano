@@ -180,7 +180,6 @@
     <string name="blocking">חוסם</string>
     <string name="crossfade">מעבר הדרגתי</string>
     <string name="crossfade_subtitle">ממזג רצועה אחת לתוך הבאה</string>
-    <string name="automix">Automix [BETA]</string>
     <string name="skip_silence">דילוג על שקט</string>
     <string name="skip_silence_subtitle">קיצוץ הפסקות ארוכות משנייה</string>
     <string name="skip_silence_float_subtitle">לא זמין בפלט float של 32 סיביות</string>
@@ -372,8 +371,6 @@
     <string name="lyrics_share_video">וידאו</string>
     <string name="lyrics_share_image">תמונה</string>
     <string name="lyrics_share_saving">שומר…</string>
-    <string name="lyrics_share_gradient">מעבר צבעים</string>
-    <string name="lyrics_share_canvas">קנבס</string>
     <string name="lyrics_share_show_logo">הצג את הלוגו של Brano</string>
     <string name="lyrics_share_making_video">יוצר את הסרטון…</string>
     <string name="member_since">חבר מאז</string>
@@ -425,10 +422,6 @@
     <string name="version_cut_fetching">מביא</string>
     <string name="version_cut_measuring">מנתח</string>
     <string name="version_cut_aligned">מיושר</string>
-    <string name="automix_enabled_subtitle">מתזמן ומשלב כל מעבר מהרצועות עצמן. כבה זאת אם הטלפון מתחמם או ההפעלה מגמגמת.</string>
-    <string name="automix_disabled_subtitle">מתזמן ומשלב מעברים באופן אוטומטי, ללא מחוון. הביצועים עשויים להשתנות במכשירים איטיים.</string>
-    <string name="advanced_automix">Automix מתקדם</string>
-    <string name="advanced_automix_subtitle">מערבב כמו די-ג׳יי: שומר על הקצב מסונכרן, מבצע כל מעבר על הפעמה וחותך בין שירים שלא מתמזגים. ללא עיבוד נוסף.</string>
     <string name="no_lyrics_sources_enabled">אין. מילים לא יורדו.</string>
     <string name="song_cache_large_subtitle">שומר עד %1$s של שמע שהורד בכונן. זה יכול לתפוס נתח משמעותי מהמקום הפנוי שלך.</string>
     <string name="song_cache_limit_subtitle">שומר שמע שהורד בכונן לחיפוש מיידי ולהשמעות חוזרות</string>
@@ -511,25 +504,6 @@
     <string name="addon_url_description">הדבק את כתובת ה-URL של התוסף — תיקיית שורש או manifest.json.</string>
 
     <string name="advanced_options">אפשרויות מתקדמות</string>
-
-    <string name="automix_mode_balanced">מאוזן</string>
-
-    <string name="automix_mode_balanced_subtitle">2 תהליכונים · איזון מומלץ בין מהירות לסוללה</string>
-
-    <string name="automix_mode_efficient">חסכוני</string>
-
-    <string name="automix_mode_efficient_subtitle">תהליכון 1 · צריכת סוללה וחימום מינימליים</string>
-
-    <string name="automix_mode_performance">ביצועים</string>
-
-    <string name="automix_mode_performance_subtitle">4 תהליכונים · ניתוח מהיר ביותר · שימוש מוגבר בסוללה</string>
-
-    <string name="automix_performance">ביצועי Automix</string>
-
-    <string name="automix_performance_subtitle">מגדיר כמה מעבד הניתוח ברקע יכול לצרוך</string>
-
-    <string name="automix_performance_warning">ביצועים גבוהים מנתחים מהר יותר, אך צורכים יותר סוללה.</string>
-
     <string name="blur_unfocused_lyrics">טשטש מילים שאינן בפוקוס</string>
 
     <string name="blur_unfocused_lyrics_subtitle">שומר על המיקוד בשורה הנוכחית</string>
@@ -1021,7 +995,6 @@
     <string name="lossless_verified_toast">%1$s אומת</string>
     <string name="lossless_verify_failed">האימות נכשל</string>
     <string name="lossless_verify_unreachable">שירות האימות אינו זמין</string>
-    <string name="lossless_verify_expired_notice">האימות של %1$s פג. הפעילו אותו שוב במקורות כדי להמשיך באיכות ללא אובדן.</string>
     <string name="lossless_verify_expired">האימות פג · הפעילו שוב</string>
     <string name="lossless_verified_until">אומת · עד %1$s</string>
     <string name="lyrics_share_video_silent">לא ניתן היה להשיג את האודיו של השיר, ולכן לסרטון הזה אין צליל.</string>
@@ -1030,12 +1003,7 @@
     <string name="history_removed">הוסר מההיסטוריה</string>
     <string name="history_remove_failed">לא ניתן להסיר מההיסטוריה</string>
     <string name="all_cache_cleared">כל המטמון נוקה</string>
-    <string name="lossless_expiring_title">הסשן של %1$s מסתיים בקרוב</string>
-    <string name="lossless_expiring_body">מסתיים בעוד %1$d דק׳. הקישו לחידוש.</string>
-    <string name="lossless_renew_failed_body">לא ניתן היה לחדש אוטומטית. מסתיים בעוד %1$d דק׳; הקישו כדי לנסות שוב.</string>
     <string name="lossless_renewed_until">%1$s חודש עד %2$s</string>
-    <string name="lossless_renew_failed">לא ניתן היה לחדש את %1$s. חדשו בעצמכם מהתוסף.</string>
-    <string name="lossless_channel">סשנים ללא אובדן</string>
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="youtube_music">YouTube Music</string>

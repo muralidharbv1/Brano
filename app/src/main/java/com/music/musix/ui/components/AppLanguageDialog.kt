@@ -35,9 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.R
-import com.music.musix.data.settings.AppSettings
 import java.util.Locale
 
 /** Language tag paired with its display-name string.

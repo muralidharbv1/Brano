@@ -180,7 +180,6 @@
     <string name="blocking">Bloquant</string>
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_subtitle">Fait fondre une piste dans la suivante</string>
-    <string name="automix">Automix [BÊTA]</string>
     <string name="skip_silence">Ignorer les silences</string>
     <string name="skip_silence_subtitle">Coupe les silences de plus d\'une seconde</string>
     <string name="skip_silence_float_subtitle">Indisponible avec la sortie flottante 32 bits</string>
@@ -412,8 +411,6 @@
     <string name="lyrics_share_video">Vidéo</string>
     <string name="lyrics_share_image">Image</string>
     <string name="lyrics_share_saving">Enregistrement…</string>
-    <string name="lyrics_share_gradient">Dégradé</string>
-    <string name="lyrics_share_canvas">Toile</string>
     <string name="lyrics_share_show_logo">Afficher le logo Brano</string>
     <string name="lyrics_share_making_video">Création de la vidéo…</string>
     <string name="member_since">Membre depuis</string>
@@ -465,10 +462,6 @@
     <string name="version_cut_fetching">récupération</string>
     <string name="version_cut_measuring">analyse</string>
     <string name="version_cut_aligned">aligné</string>
-    <string name="automix_enabled_subtitle">Chronomètre et mélange chaque transition à partir des morceaux eux-mêmes. Désactivez-le si le téléphone chauffe ou si la lecture saccade.</string>
-    <string name="automix_disabled_subtitle">Chronomètre et mélange les transitions automatiquement, sans curseur. Les performances peuvent varier sur les appareils plus lents.</string>
-    <string name="advanced_automix">Automix avancé</string>
-    <string name="advanced_automix_subtitle">Mixe comme un DJ : garde les temps calés, place chaque changement sur le temps et coupe entre les morceaux qui ne se mélangent pas. Aucun traitement supplémentaire.</string>
     <string name="no_lyrics_sources_enabled">Aucune. Les paroles ne seront pas récupérées.</string>
     <string name="song_cache_large_subtitle">Conserve jusqu\'à %1$s d\'audio téléchargé sur le disque. Cela peut occuper une part importante de votre espace libre.</string>
     <string name="song_cache_limit_subtitle">Conserve l\'audio téléchargé sur le disque pour une recherche instantanée et de nouvelles écoutes</string>
@@ -510,25 +503,6 @@
     <string name="addon_url_description">Collez l\'URL de l\'extension — racine ou manifest.json. Brano lira ce qu\'il peut rechercher et diffuser.</string>
 
     <string name="advanced_options">Options avancées</string>
-
-    <string name="automix_mode_balanced">Équilibré</string>
-
-    <string name="automix_mode_balanced_subtitle">2 threads · équilibre recommandé entre vitesse, chauffe et batterie</string>
-
-    <string name="automix_mode_efficient">Économe</string>
-
-    <string name="automix_mode_efficient_subtitle">1 thread · chauffe et batterie minimales · analyse plus longue</string>
-
-    <string name="automix_mode_performance">Performance</string>
-
-    <string name="automix_mode_performance_subtitle">4 threads · analyse la plus rapide · chauffe et batterie accrues</string>
-
-    <string name="automix_performance">Performance d\'Automix</string>
-
-    <string name="automix_performance_subtitle">Définit la quantité de CPU allouée à l\'analyse en arrière-plan</string>
-
-    <string name="automix_performance_warning">Une performance plus élevée analyse plus vite mais utilise plus de batterie.</string>
-
     <string name="blur_unfocused_lyrics">Flouter les paroles non actives</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Garde l\'attention sur la ligne actuelle</string>
@@ -1020,7 +994,6 @@
     <string name="lossless_verified_toast">%1$s vérifié</string>
     <string name="lossless_verify_failed">Échec de la vérification</string>
     <string name="lossless_verify_unreachable">Service de vérification injoignable</string>
-    <string name="lossless_verify_expired_notice">La vérification de %1$s a expiré. Réactivez-le dans Sources pour garder le sans perte.</string>
     <string name="lossless_verify_expired">Vérification expirée · réactivez-le</string>
     <string name="lossless_verified_until">Vérifié · jusqu\'au %1$s</string>
     <string name="lyrics_share_video_silent">Impossible de récupérer l’audio du titre, cette vidéo est donc sans son.</string>
@@ -1029,12 +1002,7 @@
     <string name="history_removed">Retiré de l\'historique</string>
     <string name="history_remove_failed">Impossible de retirer de l\'historique</string>
     <string name="all_cache_cleared">Tout le cache a été vidé</string>
-    <string name="lossless_expiring_title">La session %1$s se termine bientôt</string>
-    <string name="lossless_expiring_body">Se termine dans %1$d min. Touchez pour la renouveler.</string>
-    <string name="lossless_renew_failed_body">Renouvellement automatique impossible. Se termine dans %1$d min ; touchez pour réessayer.</string>
     <string name="lossless_renewed_until">%1$s renouvelé jusqu’à %2$s</string>
-    <string name="lossless_renew_failed">Impossible de renouveler %1$s. Renouvelez-le vous-même depuis le module.</string>
-    <string name="lossless_channel">Sessions sans perte</string>
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="youtube_music">YouTube Music</string>

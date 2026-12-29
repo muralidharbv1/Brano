@@ -733,9 +733,9 @@ fun LuckyDiceFace(dice: LuckyDice, dark: Boolean, modifier: Modifier = Modifier)
 private class DiceWash(val color: Color, val x: Float, val y: Float, val radius: Float, val alpha: Float)
 
 private val DICE_WASHES = listOf(
-    DiceWash(Color(0xFFFA5A72), 0f, 0.15f, 0.62f, 0.26f),
-    DiceWash(Color(0xFF8B5CF6), 1f, 0.85f, 0.68f, 0.26f),
-    DiceWash(Color(0xFF38BDF8), 1f, 0.1f, 0.5f, 0.18f),
+    DiceWash(Color(0xFFFFFFFF), 0f, 0.15f, 0.62f, 0.14f),
+    DiceWash(Color(0xFFCCCCCC), 1f, 0.85f, 0.68f, 0.12f),
+    DiceWash(Color(0xFF888888), 1f, 0.1f, 0.5f, 0.10f),
 )
 
 private class DiceLook(val ground: Color, val unlit: Color, val lit: Color, val glow: Float, val washStrength: Float)

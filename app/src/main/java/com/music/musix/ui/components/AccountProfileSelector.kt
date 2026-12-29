@@ -41,10 +41,7 @@ import coil3.compose.AsyncImage
 import com.music.musix.R
 import com.music.musix.auth.GoogleAccountSession
 import com.music.musix.auth.YouTubeProfile
-import com.music.musix.data.settings.AppSettings
 import com.music.musix.sharedui.resources.Res
-import org.jetbrains.compose.resources.painterResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Shared compact selector for every visible YouTube account avatar, and the

@@ -7,8 +7,6 @@
     <string name="audio_output">Аудиовыход</string>
     <string name="audio_output_playing">Воспроизводится здесь</string>
     <string name="audio_pipeline">Аудиоконвейер</string>
-    <string name="automix_analysis_status">Автомикс · эта песня: %1$s · следующая: %2$s</string>
-    <string name="automix_not_supported_video">Automix не поддерживается для видео-треков</string>
     <string name="autoplay">Автовоспроизведение</string>
     <string name="autoplay_empty_description">Похожая музыка будет продолжать играть</string>
     <string name="autoplay_off">Автовоспроизведение выключено</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Увеличить смещение текста</string>
     <string name="instrumental">Инструментал</string>
     <string name="like">Нравится</string>
-    <string name="mixing">Сведение</string>
     <string name="lossless">Без потерь</string>
     <string name="lyrics_already_in_language">Текст уже на языке %1$s</string>
     <string name="lyrics_already_romanized">Этот текст уже написан латиницей</string>
@@ -260,18 +257,6 @@
     <string name="artist_signatures_url">URL API подписей</string>
     <string name="audio_quality">Качество звука</string>
     <string name="audio_quality_connection">Через %1$s</string>
-    <string name="automix">Автомикс [БЕТА]</string>
-    <string name="automix_disabled_subtitle">Автоматически рассчитывает время и смешивает переходы без ползунка. Производительность может отличаться на медленных устройствах.</string>
-    <string name="automix_enabled_subtitle">Рассчитывает время и смешивает каждый переход на основе самих треков. Отключите, если телефон нагревается или воспроизведение прерывается.</string>
-    <string name="automix_mode_balanced">Сбалансированный</string>
-    <string name="automix_mode_balanced_subtitle">2 потока · рекомендуемый баланс скорости и батареи</string>
-    <string name="automix_mode_efficient">Энергосберегающий</string>
-    <string name="automix_mode_efficient_subtitle">1 поток · минимальный нагрев и расход батареи</string>
-    <string name="automix_mode_performance">Производительный</string>
-    <string name="automix_mode_performance_subtitle">4 потока · самый быстрый анализ · выше нагрев и расход</string>
-    <string name="automix_performance">Производительность Automix</string>
-    <string name="automix_performance_subtitle">Определяет нагрузку на процессор при фоновом анализе</string>
-    <string name="automix_performance_warning">Высокая производительность быстрее анализирует треки, но сильнее садит батарею.</string>
     <string name="blocking">Блокирует</string>
     <string name="blur_unfocused_lyrics">Размывать неактивные строки</string>
     <string name="blur_unfocused_lyrics_subtitle">Акцентирует внимание на текущей строке</string>
@@ -529,8 +514,6 @@
     <string name="lyrics_share_video">Видео</string>
     <string name="lyrics_share_image">Изображение</string>
     <string name="lyrics_share_saving">Сохранение…</string>
-    <string name="lyrics_share_gradient">Градиент</string>
-    <string name="lyrics_share_canvas">Холст</string>
     <string name="lyrics_share_show_logo">Показать логотип Brano</string>
     <string name="lyrics_share_making_video">Создаём видео…</string>
     <string name="lyrics_share_title">Поделиться текстом</string>
@@ -632,7 +615,6 @@
     <string name="lossless_verify_title">Подтвердить %1$s</string>
     <string name="lossless_verify_failed">Не удалось подтвердить</string>
     <string name="lossless_verify_unreachable">Сервис подтверждения недоступен</string>
-    <string name="lossless_verify_expired_notice">Срок подтверждения %1$s истёк. Включите его снова в разделе «Источники», чтобы слушать без потерь.</string>
     <string name="lossless_verify_expired">Подтверждение истекло · включите снова</string>
     <string name="lossless_verified_until">Подтверждено · до %1$s</string>
     <string name="add_to_queue">Добавить в очередь</string>
@@ -652,10 +634,6 @@
         <item quantity="many">Удалено %1$d треков</item>
         <item quantity="other">Удалено %1$d трека</item>
     </plurals>
-    <string name="automix_art_transition">Переход обложек</string>
-    <string name="automix_art_transition_subtitle">Плавно смешивает обложки между треками во время Automix.</string>
-    <string name="automix_mini_art_transition">Переход обложек в мини-плеере</string>
-    <string name="automix_mini_art_transition_subtitle">Показывает переходы обложек в мини-плеере во время Automix.</string>
     <string name="sign_in_with_google">Войти через Google</string>
     <string name="artist_signatures_builtin">Встроенный сервер</string>
     <string name="artist_signatures_online">В сети</string>
@@ -754,8 +732,6 @@
         <item quantity="many">%1$d песен</item>
         <item quantity="other">%1$d песни</item>
     </plurals>
-    <string name="hide_ai_songs">Скрывать песни, созданные ИИ</string>
-    <string name="hide_ai_songs_subtitle">Убирает из главной, поиска и радио песни каналов из чёрного списка AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="remove_from_history">Удалить из истории</string>
     <string name="history_removed">Удалено из истории</string>
     <string name="history_remove_failed">Не удалось удалить из истории</string>
@@ -808,11 +784,7 @@
     <string name="all_cache_cleared">Весь кеш очищен</string>
     <string name="song_cache_cleared">Кэш песен очищен</string>
     <string name="image_cache_cleared">Кэш изображений очищен</string>
-    <string name="lossless_expiring_title">Сессия %1$s скоро закончится</string>
-    <string name="lossless_expiring_body">Закончится через %1$d мин. Нажмите, чтобы продлить.</string>
-    <string name="lossless_renew_failed_body">Не удалось продлить автоматически. Закончится через %1$d мин; нажмите, чтобы повторить.</string>
     <string name="lossless_renewed_until">%1$s продлён до %2$s</string>
-    <string name="lossless_renew_failed">Не удалось продлить %1$s. Продлите вручную в дополнении.</string>
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="start_radio">Запустить радио</string>
@@ -832,7 +804,7 @@
     <string name="delete_playlist">Удалить плейлист</string>
     <string name="bit_perfect_output">Вывод bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Вывод bit-perfect готов, поэтому затенённые настройки не применяются, а версии Dolby Atmos не запрашиваются. Они снова заработают, когда ЦАП будет отключён или режим выключен.</string>
-    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Brano не применяются.</string>
+    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, скорость воспроизведения и громкость Brano не применяются.</string>
     <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Brano.</string>
     <string name="bit_perfect_mode_usb_android">USB-ЦАП</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 открывает ЦАП с частотой и разрядностью каждого трека, без микширования и передискретизации.</string>

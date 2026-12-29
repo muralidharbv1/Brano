@@ -4,7 +4,6 @@ import com.music.musix.data.YtMusicRepository
 import com.music.musix.data.model.QueueTier
 import com.music.musix.data.model.Song
 import com.music.musix.playback.QueueCoordinator.asQueueEntry
-import kotlinx.coroutines.CancellationException
 
 /** Most AutoPlay-suggested tracks kept queued ahead of the current one at once. */
 const val MAX_QUEUED_AUTOPLAY = 10

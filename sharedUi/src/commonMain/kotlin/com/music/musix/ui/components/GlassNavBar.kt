@@ -9,18 +9,18 @@
 
 package com.music.musix.ui.components
 
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import com.music.musix.ui.player.PlayerPlatform
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,12 +40,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import org.jetbrains.compose.resources.stringResource
@@ -57,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.music.musix.data.model.ROW_ART_PX
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.data.model.Song
 import com.music.musix.data.model.artworkAt
 import com.music.musix.ui.components.floatingtabbar.FloatingTabBar
@@ -66,7 +71,9 @@ import com.music.musix.ui.components.floatingtabbar.FloatingTabBarScrollConnecti
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
-import com.music.musix.ui.player.LocalMiniAutoMixArtwork
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 
 /**
  * The liquid glass navigation bar: the iOS 26 shape where the now playing
@@ -104,32 +111,23 @@ fun GlassNavBar(
     dock: PlayerDock? = null,
     /** Dragging the bar's player up into the full player. */
     pull: MiniPlayerPull? = null,
+    /** Live playback fraction (0f..1f), read strictly inside draw so ticks never recompose. */
+    progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Held for the same reason [tabs] is. The glass factory below closes over
     // this shape, and a fresh RoundedCornerShape each pass means a fresh factory
     // lambda, which the tab bar sees as a changed argument and recomposes on.
-    val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val pillShape = remember { RoundedCornerShape(28.dp) }
+    val itemShape = remember { RoundedCornerShape(22.dp) }
     val contentColor = glassContentColor()
     val selectedColor = contentColor
-    val unselectedColor = contentColor.copy(alpha = 0.65f)
+    val unselectedColor = contentColor.copy(alpha = 0.56f)
     val haptics = rememberHaptics()
 
-    // The tab content lambdas below are captured once per contentKey and held
-    // until it changes, so a click handler that reached back to this call's
-    // `onTabSelected` would go stale the moment anything it closes over moved.
-    // Held through a state that is always current instead, which also keeps the
-    // handler out of the key.
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
-
-    // Search is the odd one out when collapsed: a circle of its own at the end
-    // of the row. It is the last tab in MusiX's order, which is where the
-    // shape wants it anyway. Expanded, it is folded back into the pill, so the
-    // five tabs share one row instead of squeezing four beside a circle.
     val standaloneIndex = tabs.lastIndex
 
-    // A factory, not a value — see the note in FloatingTabBar's header. Each of
-    // the three surfaces gets its own glass modifier and so its own shape cache.
     val barTint = glassBarTint()
     val glassSurface: @Composable () -> Modifier = { Modifier.liquidGlass(shape = pillShape, surfaceTint = barTint) }
 
@@ -139,7 +137,7 @@ fun GlassNavBar(
         modifier = modifier
             .windowInsetsPadding(floatingBarInsets)
             .padding(horizontal = BAR_GUTTER)
-            .padding(bottom = 2.dp)
+            .padding(bottom = 6.dp)
             .fillMaxWidth(),
         tabBarContentModifier = glassSurface,
         inlineAccessory = song?.let { current ->
@@ -154,8 +152,9 @@ fun GlassNavBar(
                     onNext = onNext,
                     onPrevious = onPrevious,
                     onExpand = onExpand,
-                                                            dock = dock,
+                    dock = dock,
                     pull = pull,
+                    progress = null,
                     modifier = accessoryModifier.then(glassSurface()),
                 )
             }
@@ -172,43 +171,34 @@ fun GlassNavBar(
                     onNext = onNext,
                     onPrevious = onPrevious,
                     onExpand = onExpand,
-                                                            dock = dock,
+                    dock = dock,
                     pull = pull,
+                    progress = progress,
                     modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
                 )
             }
         },
-        // Transparent: the glass surface underneath is the background, and a
-        // colour over it would be the thing you saw instead of the backdrop.
         colors = FloatingTabBarDefaults.colors(
             backgroundColor = Color.Transparent,
             accessoryBackgroundColor = Color.Transparent,
             indicatorColor = glassIndicatorColor(),
         ),
-        // Flat, because the glass is not. Every surface here already draws its
-        // own [Shadow.Default] as part of the backdrop pass, and the library's
-        // Modifier.shadow on top of that is a second offscreen layer and a
-        // second shadow render for each of them — three at rest, six mid-fold,
-        // paying twice for a shadow you can only see once.
+        shapes = FloatingTabBarDefaults.shapes(
+            tabBarShape = pillShape,
+            tabShape = itemShape,
+            standaloneTabShape = itemShape,
+            accessoryShape = RoundedCornerShape(26.dp),
+        ),
         elevations = FloatingTabBarDefaults.elevations(
             inlineElevation = 0.dp,
             expandedElevation = 0.dp,
         ),
-        // Expanded, this is meant to be the plain [FloatingBottomBar] with a
-        // different material — same outer width, same pill inset, same tab
-        // padding, same 25dp glyph — so the two bars measure identically and the
-        // toggle changes the surface rather than the layout. The horizontal tab
-        // padding is gone with it: the tabs divide the pill by weight now, the
-        // way the plain bar's do, so a per-tab horizontal padding would only
-        // inset the ripple.
         sizes = FloatingTabBarDefaults.sizes(
             tabBarContentPadding = PaddingValues(PILL_INSET),
             tabExpandedContentPadding = PaddingValues(vertical = TAB_VERTICAL_PADDING),
         ),
-        // Held too: this is declared `Any?`, so a fresh list every pass is a
-        // changed argument by identity and defeats skipping on its own.
-        contentKey = remember(selectedIndex, tabs, contentColor) {
-            listOf(selectedIndex, tabs, contentColor)
+        contentKey = remember(selectedIndex, tabs, contentColor, selectedColor) {
+            listOf(selectedIndex, tabs, contentColor, selectedColor)
         },
         mergeStandaloneWhenExpanded = true,
     ) {
@@ -224,7 +214,7 @@ fun GlassNavBar(
                     imageVector = tab.icon,
                     contentDescription = tab.label,
                     tint = tint,
-                    modifier = Modifier.size(25.dp),
+                    modifier = Modifier.size(24.dp),
                 )
             }
             val title = @Composable {
@@ -276,6 +266,7 @@ private fun GlassNowPlaying(
     onExpand: () -> Unit,
     dock: PlayerDock?,
     pull: MiniPlayerPull?,
+    progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberHaptics()
@@ -295,7 +286,7 @@ private fun GlassNowPlaying(
     // Half the size rather than a percent so the player, flying its artwork
     // into this cover as it closes, can round off into the same radius it
     // lands on — see [playerDockArt].
-    val artCorner = if (isInline) artSize / 2 else 10.dp
+    val artCorner = if (isInline) artSize / 2 else 14.dp
     val glyphSlot = if (isInline) 32.dp else 44.dp
     val glyphSize = if (isInline) 24.dp else 36.dp
     // What a track swipe moves: the cover and the lines beside it, not the bar.
@@ -333,6 +324,57 @@ private fun GlassNowPlaying(
                 scaleY = pressScale
             }
             .then(modifier)
+            .then(
+                if (!isInline && progress != null) {
+                    val latestProgress by rememberUpdatedState(progress)
+                    val smoothProgress = remember { Animatable(0f) }
+                    LaunchedEffect(song.videoId) { smoothProgress.snapTo(0f) }
+                    LaunchedEffect(song.videoId, isLoading, isPlaying) {
+                        if (isLoading) return@LaunchedEffect
+                        snapshotFlow { latestProgress().coerceIn(0f, 1f) }
+                            .distinctUntilChanged()
+                            .collectLatest { target ->
+                                val delta = abs(target - smoothProgress.value)
+                                if (delta < 0.0005f) return@collectLatest
+                                val isJump = delta >= 0.03f
+                                val dur = if (isJump) 1250 else 220
+                                val ease = if (isJump) {
+                                    androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                                } else {
+                                    LinearEasing
+                                }
+                                smoothProgress.animateTo(target, tween(dur, easing = ease))
+                            }
+                    }
+                    Modifier.drawWithContent {
+                        drawContent()
+                        val inset = 22.dp.toPx()
+                        val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
+                        if (trackWidth > 0f) {
+                            val barH = 2.dp.toPx()
+                            val y = size.height - barH - 2.5.dp.toPx()
+                            val radius = CornerRadius(barH / 2f)
+                            drawRoundRect(
+                                color = Color.White.copy(alpha = 0.12f),
+                                topLeft = Offset(inset, y),
+                                size = Size(trackWidth, barH),
+                                cornerRadius = radius,
+                            )
+                            val fraction = smoothProgress.value.coerceIn(0f, 1f)
+                            if (fraction > 0f) {
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.92f),
+                                    topLeft = Offset(inset, y),
+                                    size = Size((trackWidth * fraction).coerceAtLeast(barH), barH),
+                                    cornerRadius = radius,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .clickable(
                 interactionSource = pressSource,
                 indication = null,
@@ -354,6 +396,7 @@ private fun GlassNowPlaying(
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .then(Modifier.graphicsLayer { clip = true })
                     .miniPlayerSwipeContent(swipe),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -367,9 +410,7 @@ private fun GlassNowPlaying(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     val miniArtModel = song.thumbnailUrl?.artworkAt(ROW_ART_PX)
-                    // AutoMix's artwork transition, where the host provides it.
-                    val autoMixArtwork = LocalMiniAutoMixArtwork.current
-                    if (autoMixArtwork != null) autoMixArtwork(miniArtModel, Modifier.matchParentSize()) else AsyncImage(
+                    AsyncImage(
                         model = miniArtModel,
                         contentDescription = null,
                         // A music video's frame is 16:9: cropped to the square, as every other cover is.

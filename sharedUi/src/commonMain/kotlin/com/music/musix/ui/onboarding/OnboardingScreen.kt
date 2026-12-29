@@ -438,8 +438,6 @@ private const val NAME_LIMIT = 40
 
 /** The account page keeps leaning into YouTube's red while it moves. */
 private val ConnectPalettes = listOf(
-    MeshPalette(listOf(Color(0xFFFF1E3C), Color(0xFFC2185B), Color(0xFFFF8F3D), Color(0xFF4A1C8C))),
-    MeshPalette(listOf(Color(0xFFE53935), Color(0xFFFF6E40), Color(0xFFAD1457), Color(0xFF311B92))),
-    MeshPalette(listOf(Color(0xFFFF3D00), Color(0xFFD81B60), Color(0xFF8E24AA), Color(0xFFB71C1C))),
-    MeshPalette(listOf(Color(0xFFF50057), Color(0xFFFF9100), Color(0xFFC51162), Color(0xFF4527A0))),
+    MeshPalette(listOf(Color(0xFF333333), Color(0xFF1A1A1A), Color(0xFF444444), Color(0xFF0A0A0A))),
+    MeshPalette(listOf(Color(0xFF282828), Color(0xFF141414), Color(0xFF3A3A3A), Color(0xFF000000))),
 )

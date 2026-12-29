@@ -137,20 +137,29 @@ fun ExploreScreen(
 @Composable
 private fun MoodSectionHeader(title: String) {
     Column(Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 14.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(width = 3.5.dp, height = 18.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+            Spacer(Modifier.size(10.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = .1f)),
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
         )
     }
 }
@@ -280,35 +289,32 @@ private fun BoxScope.MoodCover(url: String?, spec: MoodCoverSpec, scale: Float, 
  * hues alike land as the muted washes Spotify's browse tiles use.
  */
 private fun moodTint(item: MoodGenre): Color {
-    val base = item.stripeColor?.let { Color(it.toInt()) } ?: fallbackMoodColor(item.title)
-    fun lift(c: Float) = (c + (170f / 255f - c) * .45f).coerceIn(40f / 255f, 220f / 255f)
-    return Color(lift(base.red), lift(base.green), lift(base.blue))
+    val luma = fallbackMoodLuma(item.title)
+    return Color(luma, luma, luma)
 }
 
-/** For a button that came without YouTube's colour: muted, never neon. */
-private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() and Int.MAX_VALUE) % 8) {
-    0 -> Color(0xFFCC6A55)
-    1 -> Color(0xFFC07A92)
-    2 -> Color(0xFF9C8AC0)
-    3 -> Color(0xFF8090C8)
-    4 -> Color(0xFFD0A060)
-    5 -> Color(0xFF6A88B0)
-    6 -> Color(0xFF7AAED0)
-    else -> Color(0xFF86B890)
+/** Subtle neutral grayscale depth steps so browse tiles feel tactile with zero color. */
+private fun fallbackMoodLuma(title: String): Float = when ((title.hashCode() and Int.MAX_VALUE) % 6) {
+    0 -> 0.19f
+    1 -> 0.22f
+    2 -> 0.17f
+    3 -> 0.24f
+    4 -> 0.20f
+    else -> 0.16f
 }
 
-/** The dark ground the tint is washed over. */
-private val MOOD_TILE = Color(0xFF121214)
+/** Pure matte obsidian ground for every browse tile. */
+private val MOOD_TILE = Color(0xFF0E0E10)
 
 /** Gap between mood cards, in both directions. */
-private val MOOD_SPACING = 10.dp
+private val MOOD_SPACING = 12.dp
 
 /** Space after a section's last row, before the next header. */
-private val MOOD_SECTION_GAP = 22.dp
+private val MOOD_SECTION_GAP = 26.dp
 
-private val MOOD_CARD_SHAPE = RoundedCornerShape(14.dp)
+private val MOOD_CARD_SHAPE = RoundedCornerShape(20.dp)
 
-private val MOOD_COVER_SHAPE = RoundedCornerShape(8.dp)
+private val MOOD_COVER_SHAPE = RoundedCornerShape(12.dp)
 
 private val MOOD_TITLE_PADDING = 14.dp
 

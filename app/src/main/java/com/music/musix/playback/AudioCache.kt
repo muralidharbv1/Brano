@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.SystemClock
 import com.music.musix.R
 import com.music.musix.data.TrackLog
-import com.music.musix.playback.smart.AutomixAnalysisSource
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
@@ -17,7 +16,6 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheKeyFactory
-import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.ContentMetadataMutations
 import androidx.media3.datasource.cache.SimpleCache
@@ -47,7 +45,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.coroutineContext
 
 /**
  * On-disk cache of the audio itself, and the read-ahead that fills it.
@@ -974,35 +971,11 @@ object AudioCache {
     private const val MATCHING_SCHEMA = 2
     private const val ALT_SUFFIX = "#alt"
 
-    /**
-     * Direct Source Stream's half of [heldByYouTube]: whether this open skips
-     * the cache because the entry holds YouTube's Opus from an earlier play.
-     *
-     * [CacheDataSource] serves bytes on disk without asking the resolver, so the
-     * Opus would play in place of the source's copy and nothing would say so.
-     * Reading past the cache instead sends the open to the resolver, which
-     * plays the source; the YouTube copy is left untouched for when the setting
-     * is off (or offline). The source's bytes aren't cached for that track:
-     * writing them into an entry YouTube started would mix two files.
-     * A track pinned to YouTube ([StreamChoice] without a substitute) keeps
-     * reading its own entry.
-     */
-    private fun skipsCacheForDirect(uri: Uri): Boolean {
-        if (uri.scheme != "MusiX" || uri.authority != "watch") return false
-        val videoId = uri.getQueryParameter("v") ?: return false
-        // A rendition of its own (an upgrade, a revert) and Automix's Opus
-        // each have their own entry.
-        if (QualityUpgrade.cacheTag(uri) != null ||
-            AutomixAnalysisSource.requestsYouTubeOpus(
-                uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
-            )
-        ) {
-            return false
-        }
-        if (!DirectSourceGate.isActive()) return false
-        if (StreamChoice.of(videoId) != null && !StreamChoice.isSubstitute(videoId)) return false
-        return heldByYouTube(cacheKeyOf(uri)) && !isOffline()
-    }
+    const val YOUTUBE_OPUS_PARAMETER = "youtube_opus"
+
+    fun youTubeOpusUri(videoId: String): String = "musix://watch?v=$videoId&$YOUTUBE_OPUS_PARAMETER=1"
+
+    fun isYouTubeOpusUri(uri: Uri): Boolean = uri.getQueryParameter(YOUTUBE_OPUS_PARAMETER) == "1"
 
     /**
      * Wraps [upstream] so everything played is written to disk on the way
@@ -1035,7 +1008,7 @@ object AudioCache {
      */
     fun opusShareSource(videoId: String): Pair<DataSource.Factory, Uri>? {
         val upstream = upstreamFactory ?: return null
-        return upstream to Uri.parse(AutomixAnalysisSource.opusUri(videoId))
+        return upstream to Uri.parse(youTubeOpusUri(videoId))
     }
 
     private var job: Job? = null
@@ -1422,7 +1395,7 @@ object AudioCache {
      */
     private fun alignmentPrefixBytes(videoId: String): Long {
         val watch = Uri.parse("musix://watch?v=$videoId")
-        val opus = Uri.parse(AutomixAnalysisSource.opusUri(videoId))
+        val opus = Uri.parse(youTubeOpusUri(videoId))
         val renditions = renditionsOf(watch)
         val sameSource = renditions
             .filter { !it.key.endsWith("#alt") }

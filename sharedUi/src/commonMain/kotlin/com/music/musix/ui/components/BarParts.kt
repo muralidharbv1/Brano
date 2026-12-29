@@ -1,61 +1,34 @@
 package com.music.musix.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -66,21 +39,12 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.music.musix.data.model.ROW_ART_PX
-import com.music.musix.data.model.Song
-import com.music.musix.data.model.artworkAt
-import com.music.musix.ui.components.thumbnailBorder
 import com.music.musix.ui.haptics.Haptic
 import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -266,6 +230,7 @@ fun Modifier.miniPlayerGestures(
                 slideJob[0]?.cancel()
                 var dragged = slopped.position.x - down.position.x
                 slide.x = dragged
+                slide.alpha = 1f
                 // Read before consuming: a consumed change reports no movement.
                 val finished = drag(pointer) { change ->
                     dragged += change.positionChange().x
@@ -276,21 +241,35 @@ fun Modifier.miniPlayerGestures(
                 val crossed = finished && abs(dragged) > threshold
                 if (!crossed) {
                     slideJob[0] = scope.launch {
-                        slide.settleTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                        launch { slide.settleX(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)) }
+                        launch { slide.settleAlpha(1f, tween(140)) }
                     }
                     return@awaitEachGesture
                 }
-                // Let go past the threshold: one tick for the track change,
-                // the content flies out, the track changes, and the next one
-                // slides in from the far side.
+                // Let go past the threshold: one tick, smooth fade-out glide,
+                // switch track while hidden, then glide cleanly into place.
                 haptics.play(Haptic.Tick)
                 val next = dragged < 0f
-                val exit = if (next) -size.width.toFloat() else size.width.toFloat()
+                val exitOffset = if (next) -size.width * 0.32f else size.width * 0.32f
+                val enterOffset = if (next) size.width * 0.22f else -size.width * 0.22f
                 slideJob[0] = scope.launch {
-                    slide.settleTo(exit, tween(150, easing = FastOutSlowInEasing))
+                    val exitJob = launch {
+                        slide.settleX(exitOffset, tween(115, easing = FastOutSlowInEasing))
+                    }
+                    val fadeOutJob = launch {
+                        slide.settleAlpha(0f, tween(115, easing = FastOutSlowInEasing))
+                    }
+                    exitJob.join()
+                    fadeOutJob.join()
                     if (next) currentOnNext() else currentOnPrevious()
-                    slide.x = -exit * 0.55f
-                    slide.settleTo(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow))
+                    slide.x = enterOffset
+                    slide.alpha = 0f
+                    launch {
+                        slide.settleX(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
+                    }
+                    launch {
+                        slide.settleAlpha(1f, tween(170, easing = FastOutSlowInEasing))
+                    }
                 }
                 return@awaitEachGesture
             }
@@ -337,33 +316,35 @@ fun Modifier.miniPlayerGestures(
 }
 
 /**
- * A track swipe's sideways travel, held by the bar so its contents can move
- * instead of it: the cover, the title and the artist slide out and the next
- * track's slide in, while the bar itself and its transport buttons stay put.
- *
- * Read through [x] at draw time only — never in composition — so a swipe costs
- * one layer property per frame and no recomposition at all.
+ * A track swipe's sideways travel and opacity, read strictly at draw time so
+ * swipes never trigger recompositions.
  */
 @Stable
 class MiniPlayerSwipeState {
     private val offset = mutableFloatStateOf(0f)
+    private val opacity = mutableFloatStateOf(1f)
 
-    /**
-     * Where the bar's content is, in pixels. Read at draw time, and written
-     * straight off the finger — a plain float state rather than an
-     * [Animatable], because a thumb that moves on every frame cannot wait on
-     * an animation queue.
-     */
     var x: Float
         get() = offset.floatValue
         internal set(value) {
             offset.floatValue = value
         }
 
-    /** Glides from where the content is now to [target] under [spec]. */
-    internal suspend fun settleTo(target: Float, spec: AnimationSpec<Float>) {
+    var alpha: Float
+        get() = opacity.floatValue
+        internal set(value) {
+            opacity.floatValue = value
+        }
+
+    internal suspend fun settleX(target: Float, spec: AnimationSpec<Float>) {
         animate(initialValue = x, targetValue = target, animationSpec = spec) { value, _ ->
             x = value
+        }
+    }
+
+    internal suspend fun settleAlpha(target: Float, spec: AnimationSpec<Float>) {
+        animate(initialValue = alpha, targetValue = target, animationSpec = spec) { value, _ ->
+            alpha = value
         }
     }
 }
@@ -373,22 +354,16 @@ class MiniPlayerSwipeState {
 fun rememberMiniPlayerSwipeState(): MiniPlayerSwipeState = remember { MiniPlayerSwipeState() }
 
 /**
- * The half of the bar a track swipe moves — the cover and the two lines beside
- * it — laid over the bar's own, which no longer travels. Fades as it goes, out
- * to a little past its own width, so nothing is left hanging at the pill's
- * edge; a layer property per frame, no recomposition.
+ * The swiping track-identity region inside the MiniPlayer — clipped by the
+ * parent so cover/text never bleed over the transport buttons.
  */
 fun Modifier.miniPlayerSwipeContent(swipe: MiniPlayerSwipeState?): Modifier =
     if (swipe == null) {
         this
     } else {
-        // Translation and nothing else. An alpha or a scale on this layer put
-        // the cover and both lines into an offscreen buffer that was rebuilt on
-        // every frame of the drag, which is what still stalled under the thumb.
-        // A transform alone is a property the renderer applies to the layer it
-        // already has.
         graphicsLayer {
             translationX = swipe.x
+            alpha = swipe.alpha
         }
     }
 

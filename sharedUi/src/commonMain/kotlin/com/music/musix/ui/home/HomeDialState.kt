@@ -7,7 +7,6 @@ package com.music.musix.ui.home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.data.YtMusicRepository
@@ -20,7 +19,6 @@ import com.music.musix.data.home.SpeedDial
 import com.music.musix.data.home.dialId
 import com.music.musix.data.home.dialKind
 import com.music.musix.data.home.historyCovers
-import com.music.musix.data.home.toShelfItem
 import com.music.musix.data.model.HomeShelf
 import com.music.musix.data.model.LibraryPage
 import com.music.musix.data.model.ShelfItem

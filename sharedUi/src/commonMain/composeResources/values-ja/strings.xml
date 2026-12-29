@@ -7,8 +7,6 @@
     <string name="audio_output">オーディオ出力</string>
     <string name="audio_output_playing">ここで再生中</string>
     <string name="audio_pipeline">オーディオパイプライン</string>
-    <string name="automix_analysis_status">オートミックス · この曲：%1$s · 次：%2$s</string>
-    <string name="automix_not_supported_video">動画の曲では Automix はサポートされていません</string>
     <string name="autoplay">自動再生</string>
     <string name="autoplay_empty_description">似た曲が引き続き再生されます</string>
     <string name="autoplay_off">AutoPlay: オフ</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">歌詞オフセットを増やす</string>
     <string name="instrumental">インストゥルメンタル</string>
     <string name="like">高評価</string>
-    <string name="mixing">ミキシング</string>
     <string name="lossless">ロスレス</string>
     <string name="lyrics_already_in_language">この歌詞はすでに%1$sです</string>
     <string name="lyrics_already_romanized">この歌詞はすでにラテン文字です</string>
@@ -257,18 +254,6 @@
     <string name="artist_signatures_url">署名APIのURL</string>
     <string name="audio_quality">音質</string>
     <string name="audio_quality_connection">%1$s接続時</string>
-    <string name="automix">オートミックス [BETA]</string>
-    <string name="automix_disabled_subtitle">スライダーなしで切り替えのタイミングとブレンドを自動的に計算します。低スペック端末ではパフォーマンスが変わることがあります。</string>
-    <string name="automix_enabled_subtitle">トラック自体からすべての切り替えのタイミングとブレンドを計算します。端末が熱くなったり再生が途切れたりする場合はオフにしてください。</string>
-    <string name="automix_mode_balanced">バランス</string>
-    <string name="automix_mode_balanced_subtitle">2 スレッド · 速度、発熱、バッテリーのバランスを推奨</string>
-    <string name="automix_mode_efficient">省電力</string>
-    <string name="automix_mode_efficient_subtitle">1 スレッド · 最低限の発熱とバッテリー消費 · 分析に時間がかかる場合があります</string>
-    <string name="automix_mode_performance">高パフォーマンス</string>
-    <string name="automix_mode_performance_subtitle">4 スレッド · 最速分析 · 発熱とバッテリー消費が高くなります</string>
-    <string name="automix_performance">Automix パフォーマンス</string>
-    <string name="automix_performance_subtitle">バックグラウンド分析で使用できる CPU 使用量を設定します</string>
-    <string name="automix_performance_warning">高いパフォーマンスを設定すると分析が速くなりますが、バッテリーを多く消費し端末が温かくなる可能性があります。</string>
     <string name="blocking">ブロック中</string>
     <string name="blur_unfocused_lyrics">フォーカスされていない歌詞をぼかす</string>
     <string name="blur_unfocused_lyrics_subtitle">現在の行をハイライトします</string>
@@ -517,8 +502,6 @@
     <string name="lyrics_share_video">動画</string>
     <string name="lyrics_share_image">画像</string>
     <string name="lyrics_share_saving">保存中…</string>
-    <string name="lyrics_share_gradient">グラデーション</string>
-    <string name="lyrics_share_canvas">キャンバス</string>
     <string name="lyrics_share_show_logo">Branoのロゴを表示</string>
     <string name="lyrics_share_making_video">動画を作成中…</string>
     <string name="lyrics_share_title">歌詞を共有</string>
@@ -620,7 +603,6 @@
     <string name="lossless_verify_title">%1$sを確認</string>
     <string name="lossless_verify_failed">確認に失敗しました</string>
     <string name="lossless_verify_unreachable">確認サービスに接続できません</string>
-    <string name="lossless_verify_expired_notice">%1$sの確認の有効期限が切れました。ロスレスを続けるには、ソースで再度オンにしてください。</string>
     <string name="lossless_verify_expired">確認の有効期限切れ · もう一度オンにしてください</string>
     <string name="lossless_verified_until">確認済み · %1$sまで</string>
     <string name="add_to_queue">再生キューに追加</string>
@@ -637,10 +619,6 @@
     <plurals name="queue_removed_count">
         <item quantity="other">%1$d曲を削除しました</item>
     </plurals>
-    <string name="automix_art_transition">アートの切り替え</string>
-    <string name="automix_art_transition_subtitle">Automix中、トラック間でカバーアートを滑らかにブレンドします。</string>
-    <string name="automix_mini_art_transition">ミニプレーヤーのアート切り替え</string>
-    <string name="automix_mini_art_transition_subtitle">Automix中、ミニプレーヤーでもアートワークの切り替えを表示します。</string>
     <string name="sign_in_with_google">Googleでログイン</string>
     <string name="artist_signatures_builtin">内蔵サーバー</string>
     <string name="artist_signatures_online">オンライン</string>
@@ -734,8 +712,6 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d曲</item>
     </plurals>
-    <string name="hide_ai_songs">AI生成の曲を非表示</string>
-    <string name="hide_ai_songs_subtitle">AiSList ブロックリストのチャンネルの曲 (AiSList, aisloplist.com, CC BY-NC 4.0) をホーム、検索、ラジオから除外します</string>
     <string name="remove_from_history">履歴から削除</string>
     <string name="history_removed">履歴から削除しました</string>
     <string name="history_remove_failed">履歴から削除できませんでした</string>
@@ -788,11 +764,7 @@
     <string name="all_cache_cleared">すべてのキャッシュを削除しました</string>
     <string name="song_cache_cleared">曲のキャッシュを削除しました</string>
     <string name="image_cache_cleared">画像のキャッシュを削除しました</string>
-    <string name="lossless_expiring_title">%1$s のセッションがまもなく終了</string>
-    <string name="lossless_expiring_body">あと %1$d 分で終了します。タップして更新。</string>
-    <string name="lossless_renew_failed_body">自動で更新できませんでした。あと %1$d 分で終了します。タップして再試行。</string>
     <string name="lossless_renewed_until">%1$s を %2$s まで更新しました</string>
-    <string name="lossless_renew_failed">%1$s を更新できませんでした。アドオンから自分で更新してください。</string>
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="direct_source_stream_subtitle">YouTube より上位のソースから最初の一音で再生し、曲の途中で切り替えません</string>
     <string name="start_radio">ラジオを開始</string>
@@ -812,7 +784,7 @@
     <string name="delete_playlist">プレイリストを削除</string>
     <string name="bit_perfect_output">ビットパーフェクト出力</string>
     <string name="bit_perfect_bypassed_footer">ビットパーフェクト出力の準備ができているため、淡色表示の設定はバイパスされ、Dolby Atmos 版はリクエストされません。DAC を取り外すかモードをオフにすると、再び機能します。</string>
-    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Brano の音量はバイパスされます。</string>
+    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、再生速度、Brano の音量はバイパスされます。</string>
     <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Brano のエフェクトを通ります。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 が各トラックのサンプルレートとビット深度で DAC を開きます。ミキシングやリサンプリングは行いません。</string>

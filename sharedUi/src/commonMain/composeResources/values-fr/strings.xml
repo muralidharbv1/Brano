@@ -7,8 +7,6 @@
     <string name="audio_output">Sortie audio</string>
     <string name="audio_output_playing">Lecture ici</string>
     <string name="audio_pipeline">Chaîne audio</string>
-    <string name="automix_analysis_status">Automix · cette chanson : %1$s · suivante : %2$s</string>
-    <string name="automix_not_supported_video">Automix non pris en charge sur les morceaux vidéo</string>
     <string name="autoplay">Lecture automatique</string>
     <string name="autoplay_empty_description">De la musique similaire continuera d'être lue</string>
     <string name="autoplay_off">AutoPlay désactivé</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Augmenter le décalage des paroles</string>
     <string name="instrumental">Instrumental</string>
     <string name="like">J'aime</string>
-    <string name="mixing">Mixage</string>
     <string name="lossless">Sans perte</string>
     <string name="lyrics_already_in_language">Ces paroles sont déjà en %1$s</string>
     <string name="lyrics_already_romanized">Ces paroles utilisent déjà l'alphabet latin</string>
@@ -258,18 +255,6 @@
     <string name="artist_signatures_url">URL de l'API de signatures</string>
     <string name="audio_quality">Qualité audio</string>
     <string name="audio_quality_connection">En %1$s</string>
-    <string name="automix">Automix [BÊTA]</string>
-    <string name="automix_disabled_subtitle">Chronomètre et mélange les transitions automatiquement, sans curseur. Les performances peuvent varier sur les appareils plus lents.</string>
-    <string name="automix_enabled_subtitle">Chronomètre et mélange chaque transition à partir des morceaux eux-mêmes. Désactivez-le si le téléphone chauffe ou si la lecture saccade.</string>
-    <string name="automix_mode_balanced">Équilibré</string>
-    <string name="automix_mode_balanced_subtitle">2 threads · équilibre recommandé entre vitesse, chauffe et batterie</string>
-    <string name="automix_mode_efficient">Économe</string>
-    <string name="automix_mode_efficient_subtitle">1 thread · chauffe et batterie minimales · analyse plus longue</string>
-    <string name="automix_mode_performance">Performance</string>
-    <string name="automix_mode_performance_subtitle">4 threads · analyse la plus rapide · chauffe et batterie accrues</string>
-    <string name="automix_performance">Performance d'Automix</string>
-    <string name="automix_performance_subtitle">Définit la quantité de CPU allouée à l'analyse en arrière-plan</string>
-    <string name="automix_performance_warning">Une performance plus élevée analyse plus vite mais utilise plus de batterie.</string>
     <string name="blocking">Bloquant</string>
     <string name="blur_unfocused_lyrics">Flouter les paroles non actives</string>
     <string name="blur_unfocused_lyrics_subtitle">Garde l'attention sur la ligne actuelle</string>
@@ -522,8 +507,6 @@
     <string name="lyrics_share_video">Vidéo</string>
     <string name="lyrics_share_image">Image</string>
     <string name="lyrics_share_saving">Enregistrement…</string>
-    <string name="lyrics_share_gradient">Dégradé</string>
-    <string name="lyrics_share_canvas">Toile</string>
     <string name="lyrics_share_show_logo">Afficher le logo Brano</string>
     <string name="lyrics_share_making_video">Création de la vidéo…</string>
     <string name="lyrics_share_title">Partager les paroles</string>
@@ -625,7 +608,6 @@
     <string name="lossless_verify_title">Vérifier %1$s</string>
     <string name="lossless_verify_failed">Échec de la vérification</string>
     <string name="lossless_verify_unreachable">Service de vérification injoignable</string>
-    <string name="lossless_verify_expired_notice">La vérification de %1$s a expiré. Réactivez-le dans Sources pour garder le sans perte.</string>
     <string name="lossless_verify_expired">Vérification expirée · réactivez-le</string>
     <string name="lossless_verified_until">Vérifié · jusqu'au %1$s</string>
     <string name="add_to_queue">Ajouter à la file d'attente</string>
@@ -643,10 +625,6 @@
         <item quantity="one">%1$d titre retiré</item>
         <item quantity="other">%1$d titres retirés</item>
     </plurals>
-    <string name="automix_art_transition">Transition de pochette</string>
-    <string name="automix_art_transition_subtitle">Fond en douceur la pochette entre les titres pendant Automix.</string>
-    <string name="automix_mini_art_transition">Transition de pochette du mini-lecteur</string>
-    <string name="automix_mini_art_transition_subtitle">Affiche les transitions de pochette dans le mini-lecteur pendant Automix.</string>
     <string name="sign_in_with_google">Se connecter avec Google</string>
     <string name="artist_signatures_builtin">Serveur intégré</string>
     <string name="artist_signatures_online">En ligne</string>
@@ -742,8 +720,6 @@
         <item quantity="one">%1$d chanson</item>
         <item quantity="other">%1$d chansons</item>
     </plurals>
-    <string name="hide_ai_songs">Masquer les titres générés par IA</string>
-    <string name="hide_ai_songs_subtitle">Écarte de l’accueil, de la recherche et de la radio les titres des chaînes de la liste de blocage AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="remove_from_history">Retirer de l'historique</string>
     <string name="history_removed">Retiré de l'historique</string>
     <string name="history_remove_failed">Impossible de retirer de l'historique</string>
@@ -796,11 +772,7 @@
     <string name="all_cache_cleared">Tout le cache a été vidé</string>
     <string name="song_cache_cleared">Cache des chansons vidé</string>
     <string name="image_cache_cleared">Cache des images vidé</string>
-    <string name="lossless_expiring_title">La session %1$s se termine bientôt</string>
-    <string name="lossless_expiring_body">Se termine dans %1$d min. Touchez pour la renouveler.</string>
-    <string name="lossless_renew_failed_body">Renouvellement automatique impossible. Se termine dans %1$d min ; touchez pour réessayer.</string>
     <string name="lossless_renewed_until">%1$s renouvelé jusqu’à %2$s</string>
-    <string name="lossless_renew_failed">Impossible de renouveler %1$s. Renouvelez-le vous-même depuis le module.</string>
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="start_radio">Lancer la radio</string>
@@ -820,7 +792,7 @@
     <string name="delete_playlist">Supprimer la playlist</string>
     <string name="bit_perfect_output">Sortie bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">La sortie bit-perfect est prête : les réglages grisés sont donc contournés et les versions Dolby Atmos ne sont pas demandées. Ils fonctionnent à nouveau quand le DAC est débranché ou que le mode est désactivé.</string>
-    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L'égaliseur, la normalisation du volume, le fondu enchaîné, Automix, la vitesse de lecture et le volume de Brano sont contournés.</string>
+    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L'égaliseur, la normalisation du volume, le fondu enchaîné, la vitesse de lecture et le volume de Brano sont contournés.</string>
     <string name="bit_perfect_mode_off_subtitle">Le son passe par le mixeur d'Android et les effets de Brano.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 ouvre le DAC à la fréquence et à la profondeur de bits de chaque morceau, sans mixage ni rééchantillonnage.</string>

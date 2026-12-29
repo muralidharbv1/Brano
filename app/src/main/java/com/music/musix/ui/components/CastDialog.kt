@@ -224,7 +224,7 @@ private fun CastActionRow(label: String, onClick: () -> Unit) {
                 fontSize = 15.sp,
                 fontWeight = FontWeight.W600,
             ),
-            color = Color(0xFFFF6B63),
+            color = Color(0xFFE5E5E7),
         )
     }
 }

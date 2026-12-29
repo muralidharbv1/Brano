@@ -5,17 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
-import com.music.musix.data.canvas.CanvasArtwork
 import com.music.musix.data.lyrics.LyricLine
 import com.music.musix.data.lyrics.LyricsSource
 import com.music.musix.data.model.Song
-import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.AudioQuality
-import com.music.musix.playback.AutoMixArtworkPreferences
 import com.music.musix.data.settings.LastPlayerScreen
-import com.music.musix.data.settings.SmartAnalysis
-import com.music.musix.data.settings.MixBlend
-import com.music.musix.data.settings.TransitionWindow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -24,23 +18,12 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The player itself — its layout, its gestures, its animations, the lyric sheet
  * and the queue — is one piece of code for the phone and the desktop alike.
- * What differs is underneath it: where settings are kept, how a looping clip is
- * decoded, what an audio output is. Each
- * application answers those once, here, and installs its answer with
+ * What differs is underneath it: where settings are kept, what an audio output
+ * is. Each application answers those once, here, and installs its answer with
  * [PlayerPlatform.install] before the player is first drawn.
  */
 interface PlayerHost {
     val settings: PlayerSettingsSource
-
-    /** A Canvas already settled for [song], without a lookup. */
-    fun cachedCanvas(song: Song): CanvasArtwork?
-
-    /** Looks a Canvas up for [song]; null is the normal answer. */
-    suspend fun canvasFor(song: Song): CanvasArtwork?
-
-    /** The looping clip over the cover, decoded however this platform decodes video. */
-    @Composable
-    fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier)
 
     /** The system output level the player's volume bar drives, if it drives one. */
     val volume: SystemVolume
@@ -142,10 +125,8 @@ object PlayerPlatform {
 
 /** The settings the player reads, named and typed as the phone's AppSettings has them. */
 interface PlayerSettingsSource {
-    val animatedCanvas: StateFlow<Boolean>
     val audioQualityCellular: StateFlow<AudioQuality>
     val audioQualityWifi: StateFlow<AudioQuality>
-    val canvasOverCellular: StateFlow<Boolean>
     val fullBleedArtwork: StateFlow<Boolean>
     val hideSongStatus: StateFlow<Boolean>
     val showQueueHistory: StateFlow<Boolean>
@@ -166,18 +147,9 @@ interface PlayerSettingsSource {
      */
     val reverbEnabled: StateFlow<Boolean>
     val showNerdStats: StateFlow<Boolean>
-    val smartAnalysis: StateFlow<SmartAnalysis>
-    val smartFadeEnabled: StateFlow<Boolean>
-    /** True only while an analysed Automix transition is audibly mixing two tracks. */
-    val smartMixInProgress: StateFlow<Boolean>
-    /** The Automix blend in flight, for the scrubber's beat glow; null between blends. */
-    val smartMixBlend: StateFlow<MixBlend?>
-    val smartTransitionWindow: StateFlow<TransitionWindow?>
     val syncedLyrics: StateFlow<Boolean>
     val translationLanguage: StateFlow<String>
     val versionAlignmentInProgress: StateFlow<Boolean>
-    /** AutoMix's artwork transitions, both opt-in under AutoMix itself. */
-    val autoMixArtwork: StateFlow<AutoMixArtworkPreferences> get() = AppSettings.autoMixArtwork
 
     fun setLastPlayerScreen(value: LastPlayerScreen)
     fun setLyricsOffsetMs(value: Int)
@@ -233,89 +205,6 @@ sealed interface LyricsRomanizationResult {
     data object AlreadyRomanized : LyricsRomanizationResult
     data object Unavailable : LyricsRomanizationResult
 }
-
-/** How a clip fills the bounds supplied by its caller. */
-enum class CanvasContentMode {
-    CROP,
-    FIT_PORTRAIT,
-}
-
-/**
- * An AutoMix reveal laid over a clip: the clip is cut through the organic mask as [progress] (the
- * eased 0..1 reveal, read in drawing) climbs, hidden at 0 and whole at 1. [generation] seeds the
- * mask, so the clip and the stills of one mix share a pattern.
- */
-class CanvasOrganicReveal(val generation: Long, val progress: () -> Float)
-
-/** Everything [CanvasArtworkPlayer] is asked, handed to the platform's decoder as one value. */
-class CanvasVideoSpec(
-    val canvas: CanvasArtwork,
-    val isPlaying: Boolean,
-    val contentMode: CanvasContentMode,
-    val alignPortraitTop: Boolean,
-    val onAspectRatioChanged: (Float) -> Unit,
-    val portraitRevealBounds: IntSize,
-    val presentationAlpha: () -> Float,
-    val onRenderedChanged: (Boolean) -> Unit,
-    val onFrameCaptured: (ImageBitmap) -> Unit,
-    val refreshFrameEveryMs: Long?,
-    val frameCapturePx: Int,
-    val onCoverChanged: (Float) -> Unit,
-    val bottomFade: Float,
-    val bottomFadeEndPx: Float?,
-    val pausedForTransition: Boolean,
-    val organicReveal: CanvasOrganicReveal? = null,
-)
-
-/**
- * The looping video that plays over a track's cover art — see
- * [PlayerHost.CanvasVideo] for the decoder behind it on each platform.
- */
-@Composable
-fun CanvasArtworkPlayer(
-    canvas: CanvasArtwork,
-    isPlaying: Boolean,
-    modifier: Modifier = Modifier,
-    contentMode: CanvasContentMode = CanvasContentMode.CROP,
-    alignPortraitTop: Boolean = false,
-    onAspectRatioChanged: (Float) -> Unit = {},
-    portraitRevealBounds: IntSize = IntSize.Zero,
-    presentationAlpha: () -> Float = { 1f },
-    onRenderedChanged: (Boolean) -> Unit = {},
-    onFrameCaptured: (ImageBitmap) -> Unit = {},
-    refreshFrameEveryMs: Long? = null,
-    frameCapturePx: Int = CANVAS_FRAME_CAPTURE_PX,
-    onCoverChanged: (Float) -> Unit = {},
-    bottomFade: Float = 0f,
-    bottomFadeEndPx: Float? = null,
-    pausedForTransition: Boolean = false,
-    organicReveal: CanvasOrganicReveal? = null,
-) {
-    PlayerPlatform.host.CanvasVideo(
-        CanvasVideoSpec(
-            canvas = canvas,
-            isPlaying = isPlaying,
-            contentMode = contentMode,
-            alignPortraitTop = alignPortraitTop,
-            onAspectRatioChanged = onAspectRatioChanged,
-            portraitRevealBounds = portraitRevealBounds,
-            presentationAlpha = presentationAlpha,
-            onRenderedChanged = onRenderedChanged,
-            onFrameCaptured = onFrameCaptured,
-            refreshFrameEveryMs = refreshFrameEveryMs,
-            frameCapturePx = frameCapturePx,
-            onCoverChanged = onCoverChanged,
-            bottomFade = bottomFade,
-            bottomFadeEndPx = bottomFadeEndPx,
-            pausedForTransition = pausedForTransition,
-            organicReveal = organicReveal,
-        ),
-        modifier,
-    )
-}
-
-/** The longest edge of a frame handed to [CanvasArtworkPlayer]'s onFrameCaptured. */
-const val CANVAS_FRAME_CAPTURE_PX = 128
 
 /** Media3's repeat modes, by value, so the transport can speak them without Media3. */
 object RepeatModes {

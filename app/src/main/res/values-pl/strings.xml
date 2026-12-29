@@ -176,7 +176,6 @@
     <string name="blocking">Blokowanie</string>
     <string name="crossfade">Przenikanie</string>
     <string name="crossfade_subtitle">Płynne przejścia między utworami</string>
-    <string name="automix">Automix [BETA]</string>
     <string name="skip_silence">Pomiń ciszę</string>
     <string name="skip_silence_subtitle">Przycinanie przerw dłuższych niż sekunda</string>
     <string name="skip_silence_float_subtitle">Niedostępne przy 32-bitowym wyjściu float</string>
@@ -368,8 +367,6 @@
     <string name="lyrics_share_video">Wideo</string>
     <string name="lyrics_share_image">Obraz</string>
     <string name="lyrics_share_saving">Zapisywanie…</string>
-    <string name="lyrics_share_gradient">Gradient</string>
-    <string name="lyrics_share_canvas">Płótno</string>
     <string name="lyrics_share_show_logo">Pokaż logo Brano</string>
     <string name="lyrics_share_making_video">Tworzenie wideo…</string>
     <string name="member_since">Członek od</string>
@@ -421,10 +418,6 @@
     <string name="version_cut_fetching">pobieranie</string>
     <string name="version_cut_measuring">analiza</string>
     <string name="version_cut_aligned">wyrównano</string>
-    <string name="automix_enabled_subtitle">Dostosowuje czas i miesza przejścia każdego z utworów. Wyłącz, jeżeli urządzenie się grzeje lub muzyka przycina.</string>
-    <string name="automix_disabled_subtitle">Dostosowuje czas i miesza przejścia automatycznie, bez suwaka. Wydajność może różnić się na wolniejszych urządzeniach.</string>
-    <string name="advanced_automix">Zaawansowany Automix</string>
-    <string name="advanced_automix_subtitle">Miksuje jak DJ: utrzymuje zgrane bity, każdą zmianę robi w rytm i tnie między utworami, które do siebie nie pasują. Bez dodatkowego przetwarzania.</string>
     <string name="no_lyrics_sources_enabled">Brak. Teksty nie zostaną pobrane.</string>
     <string name="song_cache_large_subtitle">Zachowuje maksymalnie %1$s pobranego dźwięku na dysku. To może zająć znaczną część wolnego miejsca.</string>
     <string name="song_cache_limit_subtitle">Trzyma pobrany dźwięk na dysku do natychmiastowego przeglądania i odtwarzania</string>
@@ -533,25 +526,6 @@
     <string name="addon_url_description">Wklej adres URL wtyczki — katalog główny lub manifest.json.</string>
 
     <string name="advanced_options">Opcje zaawansowane i eksperymentalne</string>
-
-    <string name="automix_mode_balanced">Zrównoważony</string>
-
-    <string name="automix_mode_balanced_subtitle">2 wątki · zalecana równowaga szybkości i baterii</string>
-
-    <string name="automix_mode_efficient">Oszczędny</string>
-
-    <string name="automix_mode_efficient_subtitle">1 wątek · najmniejsze zużycie baterii · dłuższa analiza</string>
-
-    <string name="automix_mode_performance">Wydajność</string>
-
-    <string name="automix_mode_performance_subtitle">4 wątki · najszybsza analiza · większe zużycie baterii</string>
-
-    <string name="automix_performance">Wydajność Automix</string>
-
-    <string name="automix_performance_subtitle">Określa, ile procesora może używać analiza w tle</string>
-
-    <string name="automix_performance_warning">Wyższa wydajność szybciej analizuje utwory, ale zużywa więcej baterii.</string>
-
     <string name="blur_unfocused_lyrics">Rozmywaj nieaktywne wersy</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Utrzymuje skupienie na bieżącej linii</string>
@@ -1045,7 +1019,6 @@
     <string name="lossless_verified_toast">Zweryfikowano %1$s</string>
     <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
     <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>
-    <string name="lossless_verify_expired_notice">Weryfikacja %1$s wygasła. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
     <string name="lossless_verify_expired">Weryfikacja wygasła · włącz ponownie</string>
     <string name="lossless_verified_until">Zweryfikowano · do %1$s</string>
     <string name="lyrics_share_video_silent">Nie udało się pobrać dźwięku utworu, więc ten film jest bez dźwięku.</string>
@@ -1054,12 +1027,7 @@
     <string name="history_removed">Usunięto z historii</string>
     <string name="history_remove_failed">Nie udało się usunąć z historii</string>
     <string name="all_cache_cleared">Cała pamięć podręczna została wyczyszczona</string>
-    <string name="lossless_expiring_title">Sesja %1$s wkrótce wygaśnie</string>
-    <string name="lossless_expiring_body">Wygaśnie za %1$d min. Dotknij, aby odnowić.</string>
-    <string name="lossless_renew_failed_body">Nie udało się odnowić automatycznie. Wygaśnie za %1$d min; dotknij, aby spróbować ponownie.</string>
     <string name="lossless_renewed_until">Odnowiono %1$s do %2$s</string>
-    <string name="lossless_renew_failed">Nie udało się odnowić %1$s. Odnów ręcznie w dodatku.</string>
-    <string name="lossless_channel">Sesje bezstratne</string>
     <string name="direct_source_stream">Strumień prosto ze źródła</string>
     <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
     <string name="youtube_music">YouTube Music</string>

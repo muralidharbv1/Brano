@@ -7,8 +7,6 @@
     <string name="audio_output">Keluaran audio</string>
     <string name="audio_output_playing">Diputar di sini</string>
     <string name="audio_pipeline">Jalur audio</string>
-    <string name="automix_analysis_status">Automix · lagu ini: %1$s · berikutnya: %2$s</string>
-    <string name="automix_not_supported_video">Automix tidak didukung pada lagu video</string>
     <string name="autoplay">Putar otomatis</string>
     <string name="autoplay_empty_description">Musik serupa akan terus diputar</string>
     <string name="autoplay_off">AutoPlay nonaktif</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Tambah offset lirik</string>
     <string name="instrumental">Instrumental</string>
     <string name="like">Suka</string>
-    <string name="mixing">Pencampuran</string>
     <string name="lossless">Lossless</string>
     <string name="lyrics_already_in_language">Lirik ini sudah dalam %1$s</string>
     <string name="lyrics_already_romanized">Lirik ini sudah memakai huruf Latin</string>
@@ -257,18 +254,6 @@
     <string name="artist_signatures_url">URL API tanda tangan</string>
     <string name="audio_quality">Kualitas audio</string>
     <string name="audio_quality_connection">Saat %1$s</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Mengatur waktu dan memadukan transisi secara otomatis, tanpa penggeser. Performa dapat bervariasi pada perangkat yang lebih lambat.</string>
-    <string name="automix_enabled_subtitle">Mengatur waktu dan memadukan setiap transisi dari trek itu sendiri. Nonaktifkan jika ponsel menjadi panas atau pemutaran tersendat.</string>
-    <string name="automix_mode_balanced">Seimbang</string>
-    <string name="automix_mode_balanced_subtitle">2 thread · keseimbangan kecepatan dan baterai yang disarankan</string>
-    <string name="automix_mode_efficient">Efisien</string>
-    <string name="automix_mode_efficient_subtitle">1 thread · panas dan penggunaan baterai terendah</string>
-    <string name="automix_mode_performance">Performa</string>
-    <string name="automix_mode_performance_subtitle">4 thread · analisis tercepat · penggunaan baterai lebih tinggi</string>
-    <string name="automix_performance">Performa Automix</string>
-    <string name="automix_performance_subtitle">Mengatur seberapa banyak CPU yang dapat digunakan analisis latar belakang</string>
-    <string name="automix_performance_warning">Performa lebih tinggi menganalisis lebih cepat tetapi menggunakan lebih banyak baterai.</string>
     <string name="blocking">Memblokir</string>
     <string name="blur_unfocused_lyrics">Buramkan lirik yang tidak aktif</string>
     <string name="blur_unfocused_lyrics_subtitle">Menjaga fokus pada baris saat ini</string>
@@ -517,8 +502,6 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Gambar</string>
     <string name="lyrics_share_saving">Menyimpan…</string>
-    <string name="lyrics_share_gradient">Gradien</string>
-    <string name="lyrics_share_canvas">Kanvas</string>
     <string name="lyrics_share_show_logo">Tampilkan logo Brano</string>
     <string name="lyrics_share_making_video">Membuat video…</string>
     <string name="lyrics_share_title">Bagikan lirik</string>
@@ -620,7 +603,6 @@
     <string name="lossless_verify_title">Verifikasi %1$s</string>
     <string name="lossless_verify_failed">Verifikasi gagal</string>
     <string name="lossless_verify_unreachable">Layanan verifikasi tidak dapat dijangkau</string>
-    <string name="lossless_verify_expired_notice">Verifikasi %1$s kedaluwarsa. Nyalakan lagi di Sumber agar tetap lossless.</string>
     <string name="lossless_verify_expired">Verifikasi kedaluwarsa · nyalakan lagi</string>
     <string name="lossless_verified_until">Terverifikasi · hingga %1$s</string>
     <string name="add_to_queue">Tambahkan ke antrean</string>
@@ -637,10 +619,6 @@
     <plurals name="queue_removed_count">
         <item quantity="other">%1$d lagu dihapus</item>
     </plurals>
-    <string name="automix_art_transition">Transisi sampul</string>
-    <string name="automix_art_transition_subtitle">Memadukan sampul antar lagu dengan halus saat Automix.</string>
-    <string name="automix_mini_art_transition">Transisi sampul mini player</string>
-    <string name="automix_mini_art_transition_subtitle">Menampilkan transisi sampul di mini player saat Automix.</string>
     <string name="sign_in_with_google">Masuk dengan Google</string>
     <string name="artist_signatures_builtin">Server bawaan</string>
     <string name="artist_signatures_online">Online</string>
@@ -734,8 +712,6 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d lagu</item>
     </plurals>
-    <string name="hide_ai_songs">Sembunyikan lagu buatan AI</string>
-    <string name="hide_ai_songs_subtitle">Menjauhkan lagu dari channel di daftar blokir AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) dari Beranda, penelusuran, dan radio</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="history_removed">Dihapus dari riwayat</string>
     <string name="history_remove_failed">Tidak dapat menghapus dari riwayat</string>
@@ -788,11 +764,7 @@
     <string name="all_cache_cleared">Semua cache dibersihkan</string>
     <string name="song_cache_cleared">Cache lagu dibersihkan</string>
     <string name="image_cache_cleared">Cache gambar dibersihkan</string>
-    <string name="lossless_expiring_title">Sesi %1$s segera berakhir</string>
-    <string name="lossless_expiring_body">Berakhir dalam %1$d mnt. Ketuk untuk memperpanjang.</string>
-    <string name="lossless_renew_failed_body">Tidak bisa diperpanjang otomatis. Berakhir dalam %1$d mnt; ketuk untuk mencoba lagi.</string>
     <string name="lossless_renewed_until">%1$s diperpanjang hingga %2$s</string>
-    <string name="lossless_renew_failed">Tidak bisa memperpanjang %1$s. Perpanjang sendiri dari addon.</string>
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="start_radio">Mulai radio</string>
@@ -812,7 +784,7 @@
     <string name="delete_playlist">Hapus playlist</string>
     <string name="bit_perfect_output">Output bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Output bit-perfect sudah siap, jadi pengaturan yang redup dilewati dan versi Dolby Atmos tidak diminta. Semuanya berfungsi lagi saat DAC dilepas atau mode dimatikan.</string>
-    <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, Automix, kecepatan putar, dan volume Brano dilewati.</string>
+    <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, kecepatan putar, dan volume Brano dilewati.</string>
     <string name="bit_perfect_mode_off_subtitle">Audio melewati mixer Android dan efek Brano.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 membuka DAC pada rate dan kedalaman bit masing-masing trek, tanpa mixing atau resampling.</string>

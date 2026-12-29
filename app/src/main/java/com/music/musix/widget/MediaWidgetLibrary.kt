@@ -50,8 +50,8 @@ class MediaWidgetLibrary : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         for (id in ids) {
-            lastBody.remove(id)
             lastArt.remove(id)
+            MediaWidget.forgetLayout(id)
         }
     }
 
@@ -87,32 +87,31 @@ class MediaWidgetLibrary : AppWidgetProvider() {
             val snapshot = MediaWidgetSnapshot.load(context)
             val liked = LikedWidgetSongs.load(context).take(TILES.size)
             val key = snapshot.artworkUrl
-            val bodyRadius = context.resources.getDimension(R.dimen.widget_corner_radius)
             for (id in ids) {
                 val g = geometry(context, manager, id, hasLiked = liked.isNotEmpty())
                 val cachedArt = key?.let { MediaWidgetArt.peekTile(it, g.artPx, g.artRadius) }
-                val cachedBody = key?.let { MediaWidgetArt.peekPill(it, g.widthPx, g.heightPx, bodyRadius) }
                 val cachedTiles = liked.map { MediaWidgetArt.peekTile(it.videoId, g.tilePx, g.tileRadius) }
-                // Controls first, with what this instance last showed — a RemoteViews
-                // replaces the whole tree. See MediaWidget.render.
+                val allCached = (key == null || cachedArt != null) && cachedTiles.all { it != null }
+                if (allCached) {
+                    if (key == null) lastArt.remove(id)
+                    manager.push(id, views(context, id, g.tall, snapshot, liked, cachedArt, cachedTiles))
+                    continue
+                }
                 manager.push(
                     id,
-                    views(context, g.tall, snapshot, liked, cachedArt ?: lastArt[id], cachedBody ?: lastBody[id], cachedTiles),
+                    views(context, id, g.tall, snapshot, liked, cachedArt ?: lastArt[id], cachedTiles),
                 )
                 val drawn = withTimeoutOrNull(RENDER_TIMEOUT_MS) {
                     val art = cachedArt ?: key?.let { MediaWidgetArt.tile(context, key, g.artPx, g.artRadius, it) }
-                    val body = cachedBody
-                        ?: MediaWidgetArt.pill(context, key, g.widthPx, g.heightPx, key, bodyRadius)
                     val tiles = liked.mapIndexed { i, song ->
                         cachedTiles[i]
                             ?: MediaWidgetArt.tile(context, song.artworkUrl, g.tilePx, g.tileRadius, song.videoId)
                     }
-                    Triple(art, body, tiles)
+                    art to tiles
                 } ?: continue
-                val (art, body, tiles) = drawn
+                val (art, tiles) = drawn
                 art?.let { lastArt[id] = it } ?: lastArt.remove(id)
-                lastBody[id] = body
-                manager.push(id, views(context, g.tall, snapshot, liked, art, body, tiles))
+                manager.push(id, views(context, id, g.tall, snapshot, liked, art, tiles))
             }
         }
 
@@ -147,16 +146,10 @@ class MediaWidgetLibrary : AppWidgetProvider() {
 
             val tall = heightDp >= TALL_MIN_DP
             val (artDp, tileDp) = if (tall) {
-                // widget_media_library_tall: 14dp padding, rows 3:2 with a 12dp gap.
-                val content = heightDp - 28
-                val rows = content - 12
-                if (hasLiked) rows * 3 / 5 to minOf((widthDp - 28) / TILES.size, rows * 2 / 5) else content to 0
+                84 to 46
             } else {
-                // widget_media_library: 10dp padding, a 40dp tile row under a 6dp gap.
-                val content = heightDp - 20
-                val tile = context.resources.getDimension(R.dimen.widget_library_tile) /
-                    context.resources.displayMetrics.density
-                if (hasLiked) content - 6 - tile.roundToInt() to tile.roundToInt() else content to 0
+                56 to (context.resources.getDimension(R.dimen.widget_library_tile) /
+                    context.resources.displayMetrics.density).roundToInt()
             }
             val density = context.resources.displayMetrics.density
             fun px(dp: Int) = (dp * density).roundToInt().coerceIn(1, MAX_SIDE_PX)
@@ -171,22 +164,17 @@ class MediaWidgetLibrary : AppWidgetProvider() {
 
         private fun views(
             context: Context,
+            widgetId: Int,
             tall: Boolean,
             snapshot: MediaWidgetSnapshot,
             liked: List<LikedWidgetSongs.Entry>,
             art: Bitmap?,
-            body: Bitmap?,
             tiles: List<Bitmap?>,
         ): RemoteViews {
-            val views = RemoteViews(
-                context.packageName,
-                if (tall) R.layout.widget_media_library_tall else R.layout.widget_media_library,
-            )
+            val layout = if (tall) R.layout.widget_media_library_tall else R.layout.widget_media_library
+            MediaWidget.recordLayout(widgetId, layout)
+            val views = RemoteViews(context.packageName, layout)
             art?.let { views.setImageViewBitmap(R.id.widget_art, it) }
-            body?.let {
-                views.setImageViewBitmap(R.id.widget_library_bg, it)
-                views.setInt(R.id.widget_library_bg, "setBackgroundResource", 0)
-            }
 
             views.setTextViewText(
                 R.id.widget_title,
@@ -196,7 +184,7 @@ class MediaWidgetLibrary : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_artist, if (snapshot.artist.isBlank()) View.GONE else View.VISIBLE)
             views.setImageViewResource(
                 R.id.widget_toggle,
-                if (snapshot.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+                if (snapshot.isPlaying) R.drawable.ic_widget_pause_dark else R.drawable.ic_widget_play_dark,
             )
             views.setContentDescription(
                 R.id.widget_toggle,
@@ -293,8 +281,6 @@ class MediaWidgetLibrary : AppWidgetProvider() {
         /** The cover each instance shows; per instance, since each can be a different size. */
         private val lastArt = ConcurrentHashMap<Int, Bitmap>()
 
-        private val lastBody = ConcurrentHashMap<Int, Bitmap>()
-
         /** Four cells by two, by the launcher's 70n − 30 arithmetic, for a host that hasn't said. */
         private const val FALLBACK_WIDTH_DP = 250
         private const val FALLBACK_HEIGHT_DP = 110
@@ -309,7 +295,7 @@ class MediaWidgetLibrary : AppWidgetProvider() {
         private const val TALL_MIN_DP = 150
 
         /** Corner radius of the cover and tiles, as a share of their side. */
-        private const val ART_RADIUS_FRACTION = 0.08f
+        private const val ART_RADIUS_FRACTION = 0.22f
 
         private const val RENDER_TIMEOUT_MS = 8_000L
 

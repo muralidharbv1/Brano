@@ -180,7 +180,6 @@
     <string name="blocking">रोक रहा है</string>
     <string name="crossfade">क्रॉसफ़ेड</string>
     <string name="crossfade_subtitle">एक ट्रैक को अगले में मिलाता है</string>
-    <string name="automix">ऑटोमिक्स [BETA]</string>
     <string name="skip_silence">खामोशी छोड़ें</string>
     <string name="skip_silence_subtitle">एक सेकंड से लंबे गैप को काटता है</string>
     <string name="skip_silence_float_subtitle">32-बिट फ़्लोट आउटपुट पर उपलब्ध नहीं</string>
@@ -412,8 +411,6 @@
     <string name="lyrics_share_video">वीडियो</string>
     <string name="lyrics_share_image">छवि</string>
     <string name="lyrics_share_saving">सहेजा जा रहा है…</string>
-    <string name="lyrics_share_gradient">ग्रेडिएंट</string>
-    <string name="lyrics_share_canvas">कैनवास</string>
     <string name="lyrics_share_show_logo">Brano लोगो दिखाएँ</string>
     <string name="lyrics_share_making_video">वीडियो बनाया जा रहा है…</string>
     <string name="member_since">सदस्य बने</string>
@@ -465,10 +462,6 @@
     <string name="version_cut_fetching">लाया जा रहा है</string>
     <string name="version_cut_measuring">विश्लेषण हो रहा है</string>
     <string name="version_cut_aligned">अलाइन हो गया</string>
-    <string name="automix_enabled_subtitle">ट्रैक्स से खुद हर ट्रांज़िशन का समय और मिश्रण तय करता है। फ़ोन गर्म होने या प्लेबैक अटकने पर इसे बंद कर दें।</string>
-    <string name="automix_disabled_subtitle">बिना स्लाइडर के, ट्रांज़िशन का समय और मिश्रण अपने आप तय करता है। धीमे डिवाइस पर परफ़ॉर्मेंस अलग हो सकती है।</string>
-    <string name="advanced_automix">एडवांस्ड ऑटोमिक्स</string>
-    <string name="advanced_automix_subtitle">DJ की तरह मिक्स करता है: बीट्स को मिलाए रखता है, हर बदलाव बीट पर करता है और जो गाने मेल नहीं खाते उनके बीच कट करता है। कोई अतिरिक्त प्रोसेसिंग नहीं।</string>
     <string name="no_lyrics_sources_enabled">कोई नहीं। लिरिक्स नहीं लिए जाएंगे।</string>
     <string name="song_cache_large_subtitle">डिस्क पर %1$s तक डाउनलोड किया गया ऑडियो रखता है। इससे आपकी खाली जगह का एक बड़ा हिस्सा इस्तेमाल हो सकता है।</string>
     <string name="song_cache_limit_subtitle">तुरंत सीक करने और दोबारा सुनने के लिए डाउनलोड किया गया ऑडियो डिस्क पर रखता है</string>
@@ -510,25 +503,6 @@
     <string name="addon_url_description">एडऑन का URL पेस्ट करें — रूट या manifest.json।</string>
 
     <string name="advanced_options">उन्नत विकल्प</string>
-
-    <string name="automix_mode_balanced">संतुलित</string>
-
-    <string name="automix_mode_balanced_subtitle">2 थ्रेड्स · गति और बैटरी का अनुशंसित संतुलन</string>
-
-    <string name="automix_mode_efficient">कुशल</string>
-
-    <string name="automix_mode_efficient_subtitle">1 थ्रेड · न्यूनतम बैटरी और ताप</string>
-
-    <string name="automix_mode_performance">उच्च प्रदर्शन</string>
-
-    <string name="automix_mode_performance_subtitle">4 थ्रेड्स · सबसे तेज़ विश्लेषण · अधिक बैटरी उपयोग</string>
-
-    <string name="automix_performance">Automix प्रदर्शन</string>
-
-    <string name="automix_performance_subtitle">तय करें कि बैकग्राउंड विश्लेषण कितना CPU उपयोग कर सकता है</string>
-
-    <string name="automix_performance_warning">उच्च प्रदर्शन तेजी से विश्लेषण करता है लेकिन अधिक बैटरी की खपत करता है।</string>
-
     <string name="blur_unfocused_lyrics">अकेंद्रित बोल धुंधले करें</string>
 
     <string name="blur_unfocused_lyrics_subtitle">वर्तमान पंक्ति पर ध्यान केंद्रित रखता है</string>
@@ -1020,7 +994,6 @@
     <string name="lossless_verified_toast">%1$s सत्यापित</string>
     <string name="lossless_verify_failed">सत्यापन विफल</string>
     <string name="lossless_verify_unreachable">सत्यापन सेवा उपलब्ध नहीं</string>
-    <string name="lossless_verify_expired_notice">%1$s का सत्यापन समाप्त हो गया। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
     <string name="lossless_verify_expired">सत्यापन समाप्त · फिर से चालू करें</string>
     <string name="lossless_verified_until">सत्यापित · %1$s तक</string>
     <string name="lyrics_share_video_silent">गाने का ऑडियो नहीं मिल सका, इसलिए इस वीडियो में आवाज़ नहीं है।</string>
@@ -1029,12 +1002,7 @@
     <string name="history_removed">इतिहास से हटाया गया</string>
     <string name="history_remove_failed">इतिहास से हटाया नहीं जा सका</string>
     <string name="all_cache_cleared">सारा कैश साफ़ किया गया</string>
-    <string name="lossless_expiring_title">%1$s सत्र जल्द खत्म होगा</string>
-    <string name="lossless_expiring_body">%1$d मिनट में खत्म होगा। नवीनीकरण के लिए टैप करें।</string>
-    <string name="lossless_renew_failed_body">अपने आप नवीनीकरण नहीं हो सका। %1$d मिनट में खत्म होगा; फिर कोशिश करने के लिए टैप करें।</string>
     <string name="lossless_renewed_until">%1$s का %2$s तक नवीनीकरण हुआ</string>
-    <string name="lossless_renew_failed">%1$s का नवीनीकरण नहीं हो सका। ऐडऑन से खुद नवीनीकरण करें।</string>
-    <string name="lossless_channel">लॉसलेस सत्र</string>
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="youtube_music">YouTube Music</string>

@@ -7,8 +7,6 @@
     <string name="audio_output">เอาต์พุตเสียง</string>
     <string name="audio_output_playing">กำลังเล่นที่นี่</string>
     <string name="audio_pipeline">สายประมวลผลเสียง</string>
-    <string name="automix_analysis_status">Automix · เพลงนี้: %1$s · ถัดไป: %2$s</string>
-    <string name="automix_not_supported_video">Automix ไม่รองรับเพลงแบบวิดีโอ</string>
     <string name="autoplay">เล่นอัตโนมัติ</string>
     <string name="autoplay_empty_description">เพลงที่คล้ายกันจะเล่นต่อไปเรื่อย ๆ</string>
     <string name="autoplay_off">ปิด AutoPlay</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">เพิ่มค่าชดเชยเนื้อเพลง</string>
     <string name="instrumental">บรรเลง</string>
     <string name="like">ถูกใจ</string>
-    <string name="mixing">กำลังมิกซ์</string>
     <string name="lossless">ไม่สูญเสียคุณภาพ</string>
     <string name="lyrics_already_in_language">เนื้อเพลงนี้เป็นภาษา %1$s อยู่แล้ว</string>
     <string name="lyrics_already_romanized">เนื้อเพลงนี้ใช้อักษรละตินอยู่แล้ว</string>
@@ -257,18 +254,6 @@
     <string name="artist_signatures_url">URL API ลายเซ็น</string>
     <string name="audio_quality">คุณภาพเสียง</string>
     <string name="audio_quality_connection">ขณะใช้ %1$s</string>
-    <string name="automix">Automix [เบต้า]</string>
-    <string name="automix_disabled_subtitle">กำหนดจังหวะและผสานช่วงเปลี่ยนเพลงโดยอัตโนมัติ โดยไม่มีแถบเลื่อน ประสิทธิภาพอาจแตกต่างกันในอุปกรณ์ที่ช้ากว่า</string>
-    <string name="automix_enabled_subtitle">กำหนดจังหวะและผสานทุกช่วงเปลี่ยนเพลงจากตัวแทร็กเอง ปิดหากเครื่องร้อนหรือการเล่นกระตุก</string>
-    <string name="automix_mode_balanced">สมดุล</string>
-    <string name="automix_mode_balanced_subtitle">2 เธรด · จุดสมดุลที่แนะนำระหว่างความเร็ว ความร้อน และแบตเตอรี่</string>
-    <string name="automix_mode_efficient">ประหยัด</string>
-    <string name="automix_mode_efficient_subtitle">1 เธรด · ใช้ความร้อนและแบตเตอรี่น้อยที่สุด · การวิเคราะห์อาจใช้เวลานานขึ้น</string>
-    <string name="automix_mode_performance">ประสิทธิภาพสูง</string>
-    <string name="automix_mode_performance_subtitle">4 เธรด · วิเคราะห์เร็วที่สุด · ใช้ความร้อนและแบตเตอรี่มากขึ้น</string>
-    <string name="automix_performance">ประสิทธิภาพ Automix</string>
-    <string name="automix_performance_subtitle">กำหนดปริมาณ CPU ที่ใช้วิเคราะห์ในพื้นหลัง</string>
-    <string name="automix_performance_warning">ประสิทธิภาพที่สูงขึ้นจะวิเคราะห์แทร็กได้เร็วขึ้น แต่อาจใช้แบตเตอรี่มากขึ้นและทำให้เครื่องร้อนขึ้น</string>
     <string name="blocking">กำลังบล็อก</string>
     <string name="blur_unfocused_lyrics">เบลอเนื้อเพลงที่ไม่ได้โฟกัส</string>
     <string name="blur_unfocused_lyrics_subtitle">ให้สปอตไลต์อยู่ที่บรรทัดปัจจุบัน</string>
@@ -517,8 +502,6 @@
     <string name="lyrics_share_video">วิดีโอ</string>
     <string name="lyrics_share_image">รูปภาพ</string>
     <string name="lyrics_share_saving">กำลังบันทึก…</string>
-    <string name="lyrics_share_gradient">ไล่ระดับสี</string>
-    <string name="lyrics_share_canvas">แคนวาส</string>
     <string name="lyrics_share_show_logo">แสดงโลโก้ Brano</string>
     <string name="lyrics_share_making_video">กำลังสร้างวิดีโอ…</string>
     <string name="lyrics_share_title">แชร์เนื้อเพลง</string>
@@ -620,7 +603,6 @@
     <string name="lossless_verify_title">ยืนยัน %1$s</string>
     <string name="lossless_verify_failed">การยืนยันล้มเหลว</string>
     <string name="lossless_verify_unreachable">ไม่สามารถเชื่อมต่อบริการยืนยันได้</string>
-    <string name="lossless_verify_expired_notice">การยืนยัน %1$s หมดอายุแล้ว เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
     <string name="lossless_verify_expired">การยืนยันหมดอายุ · เปิดอีกครั้ง</string>
     <string name="lossless_verified_until">ยืนยันแล้ว · ถึง %1$s</string>
     <string name="add_to_queue">เพิ่มลงคิว</string>
@@ -637,10 +619,6 @@
     <plurals name="queue_removed_count">
         <item quantity="other">นำออก %1$d เพลงแล้ว</item>
     </plurals>
-    <string name="automix_art_transition">การเปลี่ยนภาพปก</string>
-    <string name="automix_art_transition_subtitle">ผสมภาพปกระหว่างเพลงอย่างนุ่มนวลระหว่าง Automix</string>
-    <string name="automix_mini_art_transition">การเปลี่ยนภาพปกในมินิเพลเยอร์</string>
-    <string name="automix_mini_art_transition_subtitle">แสดงการเปลี่ยนภาพปกในมินิเพลเยอร์ระหว่าง Automix</string>
     <string name="sign_in_with_google">ลงชื่อเข้าใช้ด้วย Google</string>
     <string name="artist_signatures_builtin">เซิร์ฟเวอร์ในตัว</string>
     <string name="artist_signatures_online">ออนไลน์</string>
@@ -734,8 +712,6 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d เพลง</item>
     </plurals>
-    <string name="hide_ai_songs">ซ่อนเพลงที่สร้างด้วย AI</string>
-    <string name="hide_ai_songs_subtitle">กันเพลงจากช่องในรายการบล็อก AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) ออกจากหน้าแรก การค้นหา และวิทยุ</string>
     <string name="remove_from_history">ลบออกจากประวัติ</string>
     <string name="history_removed">ลบออกจากประวัติแล้ว</string>
     <string name="history_remove_failed">ไม่สามารถลบออกจากประวัติได้</string>
@@ -788,11 +764,7 @@
     <string name="all_cache_cleared">ล้างแคชทั้งหมดแล้ว</string>
     <string name="song_cache_cleared">ล้างแคชเพลงแล้ว</string>
     <string name="image_cache_cleared">ล้างแคชรูปภาพแล้ว</string>
-    <string name="lossless_expiring_title">เซสชัน %1$s ใกล้หมดอายุ</string>
-    <string name="lossless_expiring_body">หมดอายุในอีก %1$d นาที แตะเพื่อต่ออายุ</string>
-    <string name="lossless_renew_failed_body">ต่ออายุอัตโนมัติไม่สำเร็จ หมดอายุในอีก %1$d นาที แตะเพื่อลองอีกครั้ง</string>
     <string name="lossless_renewed_until">ต่ออายุ %1$s ถึง %2$s แล้ว</string>
-    <string name="lossless_renew_failed">ต่ออายุ %1$s ไม่สำเร็จ โปรดต่ออายุเองจากส่วนเสริม</string>
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="direct_source_stream_subtitle">เล่นจากแหล่งที่อยู่เหนือ YouTube ตั้งแต่โน้ตแรก ไม่สลับกลางเพลง</string>
     <string name="start_radio">เริ่มวิทยุ</string>
@@ -812,7 +784,7 @@
     <string name="delete_playlist">ลบเพลย์ลิสต์</string>
     <string name="bit_perfect_output">เอาต์พุต Bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">เอาต์พุต Bit-perfect พร้อมแล้ว การตั้งค่าที่จางจึงถูกข้ามและจะไม่ขอเวอร์ชัน Dolby Atmos การตั้งค่าเหล่านี้จะกลับมาทำงานเมื่อถอด DAC หรือปิดโหมดนี้</string>
-    <string name="bit_perfect_sheet_warning">ส่งแทร็กไปยัง DAC โดยไม่เปลี่ยนแปลง อีควอไลเซอร์ การปรับระดับความดัง ครอสเฟด Automix ความเร็วในการเล่น และระดับเสียงของ Brano จะถูกข้าม</string>
+    <string name="bit_perfect_sheet_warning">ส่งแทร็กไปยัง DAC โดยไม่เปลี่ยนแปลง อีควอไลเซอร์ การปรับระดับความดัง ครอสเฟด ความเร็วในการเล่น และระดับเสียงของ Brano จะถูกข้าม</string>
     <string name="bit_perfect_mode_off_subtitle">เสียงจะผ่านมิกเซอร์ของ Android และเอฟเฟกต์ของ Brano</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 เปิด DAC ที่อัตราและความลึกบิตของแต่ละแทร็ก โดยไม่มิกซ์หรือรีแซมเปิล</string>

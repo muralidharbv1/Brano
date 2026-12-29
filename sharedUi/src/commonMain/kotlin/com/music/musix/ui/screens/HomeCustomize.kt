@@ -30,9 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -93,8 +90,8 @@ import org.jetbrains.compose.resources.stringResource
 
 private val CustomizeGroupShape = RoundedCornerShape(26.dp)
 private val CustomizeThumbShape = RoundedCornerShape(10.dp)
-private val CustomizeRemoveRed = Color(0xFFFF3B30)
-private val CustomizeAddGreen = Color(0xFF34C759)
+private val CustomizeRemoveRed = Color(0xFFB0B0B5)
+private val CustomizeAddGreen = Color(0xFFFFFFFF)
 private val CustomizeRowHeight = 62.dp
 
 /**

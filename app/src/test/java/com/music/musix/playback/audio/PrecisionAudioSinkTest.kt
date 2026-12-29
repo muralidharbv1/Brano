@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.audio.AudioSink
 import com.music.musix.playback.AudioOutputStatus
 import com.music.musix.playback.EqualizerProcessor
 import com.music.musix.playback.SpatialAudioProcessor
-import com.music.musix.playback.TransitionFilterProcessor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -213,7 +212,6 @@ class PrecisionAudioSinkTest {
     private fun idleDspChain(): DspChain = DspChain(
         spatial = SpatialAudioProcessor(),
         equalizer = EqualizerProcessor(),
-        transition = TransitionFilterProcessor(),
     )
 
     /**
@@ -1286,7 +1284,7 @@ class PrecisionAudioSinkTest {
         val fakeDelegate = FakeAudioSink()
         val sink = PrecisionAudioSink(
             delegate = fakeDelegate,
-            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor(), transition = TransitionFilterProcessor()),
+            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor()),
             enableFloatOutput = true,
             preferredOutputEncodingProvider = { PcmEncoding.PCM_24BIT_PACKED },
         )
@@ -1313,7 +1311,7 @@ class PrecisionAudioSinkTest {
         }
         val sink = PrecisionAudioSink(
             delegate = fakeDelegate,
-            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor(), transition = TransitionFilterProcessor()),
+            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor()),
             enableFloatOutput = true,
             preferredOutputEncodingProvider = { PcmEncoding.PCM_24BIT_PACKED },
         )
@@ -1335,7 +1333,7 @@ class PrecisionAudioSinkTest {
         val fakeDelegate = FakeAudioSink()
         val sink = PrecisionAudioSink(
             delegate = fakeDelegate,
-            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor(), transition = TransitionFilterProcessor()),
+            dspChain = DspChain(spatial = SpatialAudioProcessor(), equalizer = EqualizerProcessor()),
             enableFloatOutput = true,
             preferredOutputEncodingProvider = { format -> PcmEncoding.PCM_16BIT },
         )

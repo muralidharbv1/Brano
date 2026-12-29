@@ -149,7 +149,6 @@ class PrecisionAudioSink(
      * timebase — the same one [getCurrentPositionUs] answers in, so the gap
      * between the two is how far ahead of the speaker the chain is running.
      */
-    private var processedEndUs: Long = C.TIME_UNSET
 
     /** What Media3 adds to a track's own timestamps; taken off again for [DspChain.blockMediaTimeUs]. */
     private var outputStreamOffsetUs = 0L
@@ -396,7 +395,6 @@ class PrecisionAudioSink(
             outputByteBuffer.flip()
 
             if (blockTimeUs != C.TIME_UNSET && configuredSampleRate > 0) {
-                processedEndUs = blockTimeUs + Util.sampleCountToDurationUs(decodedFrames.toLong(), configuredSampleRate)
             }
             // The access-unit count describes the whole decoder buffer, so it is
             // reported once, on the first piece of it.
@@ -446,25 +444,7 @@ class PrecisionAudioSink(
         super.setOutputStreamOffsetUs(outputStreamOffsetUs)
     }
 
-    /**
-     * Passed straight through, noting on the way how far the DSP chain is
-     * running ahead of it — see
-     * [com.music.musix.playback.TransitionFilterProcessor.leadUs]. The
-     * renderer polls this on every clock tick, so the lead stays current for
-     * free.
-     */
-    override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
-        val position = super.getCurrentPositionUs(sourceEnded)
-        val processed = processedEndUs
-        if (position != AudioSink.CURRENT_POSITION_NOT_SET && processed != C.TIME_UNSET) {
-            dspChain.transition.leadUs = (processed - position).coerceAtLeast(0L)
-        }
-        return position
-    }
-
     override fun flush() {
-        processedEndUs = C.TIME_UNSET
-        dspChain.transition.leadUs = 0L
         streaming = false
         outputByteBuffer.clear()
         outputByteBuffer.flip()
@@ -480,8 +460,6 @@ class PrecisionAudioSink(
     }
 
     override fun reset() {
-        processedEndUs = C.TIME_UNSET
-        dspChain.transition.leadUs = 0L
         streaming = false
         processCounter = 0L
         outputByteBuffer.clear()

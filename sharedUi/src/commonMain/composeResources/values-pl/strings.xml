@@ -7,8 +7,6 @@
     <string name="audio_output">Wyjście audio</string>
     <string name="audio_output_playing">Odtwarzane tutaj</string>
     <string name="audio_pipeline">Tor audio</string>
-    <string name="automix_analysis_status">Automix · ten utwór: %1$s · następny: %2$s</string>
-    <string name="automix_not_supported_video">Automix nie jest obsługiwany dla utworów wideo</string>
     <string name="autoplay">Autoodtwarzanie</string>
     <string name="autoplay_empty_description">Podobna muzyka będzie nadal odtwarzana</string>
     <string name="autoplay_off">Autoodtwarzanie wyłączone</string>
@@ -35,7 +33,6 @@
     <string name="increase_lyrics_offset">Zwiększ przesunięcie tekstu</string>
     <string name="instrumental">Instrumentalny</string>
     <string name="like">Lubię</string>
-    <string name="mixing">Miksowanie</string>
     <string name="lossless">Lossless</string>
     <string name="lyrics_already_in_language">Ten tekst jest już w języku %1$s</string>
     <string name="lyrics_already_romanized">Ten tekst jest już zapisany alfabetem łacińskim</string>
@@ -260,18 +257,6 @@
     <string name="artist_signatures_url">Adres URL interfejsu API podpisów</string>
     <string name="audio_quality">Jakość audio</string>
     <string name="audio_quality_connection">Gdy połączono przez %1$s</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_disabled_subtitle">Dostosowuje czas i miesza przejścia automatycznie, bez suwaka. Wydajność może różnić się na wolniejszych urządzeniach.</string>
-    <string name="automix_enabled_subtitle">Dostosowuje czas i miesza przejścia każdego z utworów. Wyłącz, jeżeli urządzenie się grzeje lub muzyka przycina.</string>
-    <string name="automix_mode_balanced">Zrównoważony</string>
-    <string name="automix_mode_balanced_subtitle">2 wątki · zalecana równowaga szybkości i baterii</string>
-    <string name="automix_mode_efficient">Oszczędny</string>
-    <string name="automix_mode_efficient_subtitle">1 wątek · najmniejsze zużycie baterii · dłuższa analiza</string>
-    <string name="automix_mode_performance">Wydajność</string>
-    <string name="automix_mode_performance_subtitle">4 wątki · najszybsza analiza · większe zużycie baterii</string>
-    <string name="automix_performance">Wydajność Automix</string>
-    <string name="automix_performance_subtitle">Określa, ile procesora może używać analiza w tle</string>
-    <string name="automix_performance_warning">Wyższa wydajność szybciej analizuje utwory, ale zużywa więcej baterii.</string>
     <string name="blocking">Blokowanie</string>
     <string name="blur_unfocused_lyrics">Rozmywaj nieaktywne wersy</string>
     <string name="blur_unfocused_lyrics_subtitle">Utrzymuje skupienie na bieżącej linii</string>
@@ -532,8 +517,6 @@
     <string name="lyrics_share_video">Wideo</string>
     <string name="lyrics_share_image">Obraz</string>
     <string name="lyrics_share_saving">Zapisywanie…</string>
-    <string name="lyrics_share_gradient">Gradient</string>
-    <string name="lyrics_share_canvas">Płótno</string>
     <string name="lyrics_share_show_logo">Pokaż logo Brano</string>
     <string name="lyrics_share_making_video">Tworzenie wideo…</string>
     <string name="lyrics_share_title">Udostępnij tekst</string>
@@ -635,7 +618,6 @@
     <string name="lossless_verify_title">Zweryfikuj %1$s</string>
     <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
     <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>
-    <string name="lossless_verify_expired_notice">Weryfikacja %1$s wygasła. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
     <string name="lossless_verify_expired">Weryfikacja wygasła · włącz ponownie</string>
     <string name="lossless_verified_until">Zweryfikowano · do %1$s</string>
     <string name="add_to_queue">Dodaj do kolejki</string>
@@ -655,10 +637,6 @@
         <item quantity="many">Usunięto %1$d utworów</item>
         <item quantity="other">Usunięto %1$d utworu</item>
     </plurals>
-    <string name="automix_art_transition">Przejście okładki</string>
-    <string name="automix_art_transition_subtitle">Płynnie łączy okładki między utworami podczas Automix.</string>
-    <string name="automix_mini_art_transition">Przejście okładki w minimodule</string>
-    <string name="automix_mini_art_transition_subtitle">Pokazuje przejścia okładek w minimodule podczas Automix.</string>
     <string name="sign_in_with_google">Zaloguj się przez Google</string>
     <string name="artist_signatures_builtin">Wbudowany serwer</string>
     <string name="artist_signatures_online">Dostępny</string>
@@ -756,8 +734,6 @@
         <item quantity="one">%1$d piosenka</item>
         <item quantity="other">%1$d piosenki</item>
     </plurals>
-    <string name="hide_ai_songs">Ukryj utwory wygenerowane przez AI</string>
-    <string name="hide_ai_songs_subtitle">Usuwa z ekranu głównego, wyszukiwania i radia utwory z kanałów z listy blokowanych AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="remove_from_history">Usuń z historii</string>
     <string name="history_removed">Usunięto z historii</string>
     <string name="history_remove_failed">Nie udało się usunąć z historii</string>
@@ -810,11 +786,7 @@
     <string name="all_cache_cleared">Cała pamięć podręczna została wyczyszczona</string>
     <string name="song_cache_cleared">Piosenki w pamięci podręcznej zostały usunięte</string>
     <string name="image_cache_cleared">Obrazy w pamięci podręcznej zostały usunięte</string>
-    <string name="lossless_expiring_title">Sesja %1$s wkrótce wygaśnie</string>
-    <string name="lossless_expiring_body">Wygaśnie za %1$d min. Dotknij, aby odnowić.</string>
-    <string name="lossless_renew_failed_body">Nie udało się odnowić automatycznie. Wygaśnie za %1$d min; dotknij, aby spróbować ponownie.</string>
     <string name="lossless_renewed_until">Odnowiono %1$s do %2$s</string>
-    <string name="lossless_renew_failed">Nie udało się odnowić %1$s. Odnów ręcznie w dodatku.</string>
     <string name="direct_source_stream">Strumień prosto ze źródła</string>
     <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
     <string name="start_radio">Uruchom radio</string>
@@ -834,7 +806,7 @@
     <string name="delete_playlist">Usuń playlistę</string>
     <string name="bit_perfect_output">Wyjście bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Wyjście bit-perfect jest gotowe, więc wyszarzone ustawienia są pomijane, a wersje Dolby Atmos nie są pobierane. Zadziałają ponownie po odłączeniu DAC lub wyłączeniu trybu.</string>
-    <string name="bit_perfect_sheet_warning">Wysyła utwór do DAC bez zmian. Equalizer, normalizacja głośności, crossfade, Automix, szybkość odtwarzania i głośność Brano są pomijane.</string>
+    <string name="bit_perfect_sheet_warning">Wysyła utwór do DAC bez zmian. Equalizer, normalizacja głośności, crossfade, szybkość odtwarzania i głośność Brano są pomijane.</string>
     <string name="bit_perfect_mode_off_subtitle">Dźwięk przechodzi przez mikser Androida i efekty Brano.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 otwiera DAC z częstotliwością i głębią bitową każdego utworu, bez miksowania i resamplingu.</string>

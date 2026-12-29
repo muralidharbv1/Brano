@@ -8,7 +8,7 @@
       stand-in, where hosts don't clip at all and the baked corners are the only
       ones there are.
     -->
-    <dimen name="widget_corner_radius">16dp</dimen>
+    <dimen name="widget_corner_radius">26dp</dimen>
 
     <!--
       The strip at the foot of the widget the track and transport sit in, and so
@@ -35,7 +35,7 @@
 
     <!-- The 4×1 capsule: its height, round cover, and its row of five buttons. -->
     <dimen name="widget_pill_height">78dp</dimen>
-    <dimen name="widget_pill_art">64dp</dimen>
+    <dimen name="widget_pill_art">68dp</dimen>
     <dimen name="widget_button_pill">38dp</dimen>
 
     <!-- The 4×2 "Now playing + Liked" widget: its cover, transport, and liked-song tiles. -->

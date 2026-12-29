@@ -70,6 +70,7 @@ fun LosslessVerifyDialog(provider: LosslessProvider, onDone: () -> Unit) {
             scope.launch {
                 runCatching { provider.session.completeGrant(grant) }
                     .onSuccess {
+                        com.music.musix.playback.DirectSourceGate.clearMissed()
                         Toast.makeText(context, context.getString(R.string.lossless_verified_toast, provider.label), Toast.LENGTH_SHORT).show()
                         onDone()
                     }

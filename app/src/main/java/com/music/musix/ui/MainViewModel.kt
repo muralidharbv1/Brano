@@ -1,9 +1,5 @@
 package com.music.musix.ui
 
-import android.widget.Toast
-import com.music.musix.data.visibleOrder
-import com.music.musix.data.DetailFilter
-import com.music.musix.data.settings.SongSort
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,11 +55,9 @@ import com.music.musix.data.settings.SearchHistory
 import com.music.musix.download.Downloads
 import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -79,7 +73,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
@@ -88,7 +81,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import com.music.musix.data.sources.AddonSource
 import com.music.musix.data.sources.SourceKind
 import com.music.musix.data.sources.SourceRegistry
 import com.music.musix.data.sources.SourceResolver

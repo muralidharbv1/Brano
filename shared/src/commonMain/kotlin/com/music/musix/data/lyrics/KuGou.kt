@@ -3,7 +3,6 @@ package com.music.musix.data.lyrics
 import com.music.musix.platform.ioDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
 import io.ktor.http.URLBuilder
 import kotlin.io.encoding.Base64
 import kotlin.math.abs

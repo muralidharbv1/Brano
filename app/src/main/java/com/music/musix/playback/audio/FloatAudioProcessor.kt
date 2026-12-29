@@ -55,15 +55,3 @@ fun com.music.musix.playback.EqualizerProcessor.asFloatAudioProcessor(): FloatAu
         override fun reset() = this@asFloatAudioProcessor.reset()
     }
 
-/** Adapts [com.music.musix.playback.TransitionFilterProcessor] to [FloatAudioProcessor]. */
-fun com.music.musix.playback.TransitionFilterProcessor.asFloatAudioProcessor(): FloatAudioProcessor =
-    object : FloatAudioProcessor {
-        override fun configure(sampleRate: Int, channelCount: Int) =
-            this@asFloatAudioProcessor.configure(sampleRate, channelCount)
-        override fun process(block: AudioBlock) =
-            this@asFloatAudioProcessor.process(block)
-        @Suppress("DEPRECATION")
-        override fun flush() = this@asFloatAudioProcessor.flush()
-        override fun reset() = this@asFloatAudioProcessor.reset()
-    }
-

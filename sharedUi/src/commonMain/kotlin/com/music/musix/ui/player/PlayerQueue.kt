@@ -1,6 +1,5 @@
 package com.music.musix.ui.player
 
-import com.music.musix.data.aifilter.AiSongs
 import com.music.musix.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.musix.sharedui.resources.*
@@ -83,13 +82,9 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -103,13 +98,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Velocity
 import coil3.compose.AsyncImage
 import com.music.musix.ui.components.thumbnailBorder
 import com.music.musix.ui.icons.MusiXIcons
-import com.music.musix.data.model.QueueEntryIdentity
 import com.music.musix.data.model.QueueTier
 import com.music.musix.data.model.CARD_ART_PX
 import com.music.musix.data.model.artworkAt
@@ -163,29 +156,28 @@ private const val QUEUE_UNDO_MS = 5_000L
 
 private val QUEUE_ROW_MOTION = tween<IntOffset>(durationMillis = 200, easing = FastOutSlowInEasing)
 
-/** Softens the list where it meets the header and the scrubber. */
-internal fun Modifier.fadingEdges(): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val fade = 28.dp.toPx()
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black),
-                startY = 0f,
-                endY = fade,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Black, Color.Transparent),
-                startY = size.height - fade,
-                endY = size.height,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
+/** Softens the list edges over the pure black player surface without an offscreen GPU buffer. */
+internal fun Modifier.fadingEdges(): Modifier = this.drawWithContent {
+    drawContent()
+    val fade = 28.dp.toPx()
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.Black, Color.Transparent),
+            startY = 0f,
+            endY = fade,
+        ),
+        size = androidx.compose.ui.geometry.Size(size.width, fade),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.Transparent, Color.Black),
+            startY = size.height - fade,
+            endY = size.height,
+        ),
+        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - fade),
+        size = androidx.compose.ui.geometry.Size(size.width, fade),
+    )
+}
 
 /** One track in [InlineQueue], and where it sits in the player's timeline. */
 internal data class QueueTrack(
@@ -470,8 +462,6 @@ internal fun InlineQueue(
             }
         } else false
     }
-    // The rows' "AI" badges: each song is looked up once, remembered after that.
-    LaunchedEffect(queue) { AiSongs.request(queue.map { it.videoId }) }
     val nowPlaying = tracks.nowPlaying
     val contextSong = tracks.context.firstOrNull()?.song
     val contextTitle = contextSong?.playbackSource?.takeIf { it.isNotBlank() }

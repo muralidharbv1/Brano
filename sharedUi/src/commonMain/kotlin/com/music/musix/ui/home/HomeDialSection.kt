@@ -5,12 +5,10 @@
 package com.music.musix.ui.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,9 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.musix.data.home.DialEntry
-import com.music.musix.data.home.DialKind
 import com.music.musix.data.home.dialId
-import com.music.musix.data.home.dialKind
 import com.music.musix.data.model.HomeShelf
 import com.music.musix.data.model.LibraryPage
 import com.music.musix.data.model.MoodGenre
@@ -37,9 +33,7 @@ import com.music.musix.sharedui.resources.artists
 import com.music.musix.sharedui.resources.home_chip_all
 import com.music.musix.sharedui.resources.home_dial_more
 import com.music.musix.sharedui.resources.home_dial_new
-import com.music.musix.sharedui.resources.home_dial_pin
 import com.music.musix.sharedui.resources.home_dial_remove
-import com.music.musix.sharedui.resources.home_dial_unpin
 import com.music.musix.sharedui.resources.home_for_you
 import com.music.musix.sharedui.resources.home_history_tile
 import com.music.musix.sharedui.resources.home_speed_dial

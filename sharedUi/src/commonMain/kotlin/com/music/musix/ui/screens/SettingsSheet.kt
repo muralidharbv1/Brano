@@ -17,6 +17,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -39,57 +39,38 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.SmartToy
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOff
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.MotionPhotosOff
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Wifi
 import com.music.musix.data.lyrics.translationLanguageName
 import androidx.compose.material3.AlertDialog
@@ -98,7 +79,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -110,13 +90,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import org.jetbrains.compose.resources.StringResource
-import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -126,16 +103,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -144,20 +113,13 @@ import com.music.musix.ui.components.MessageState
 import com.music.musix.ui.components.ReverbControls
 import com.music.musix.ui.components.SearchField
 import com.music.musix.ui.components.thumbnailBorder
-import com.music.musix.ui.icons.MusiXIcons
 import com.music.musix.data.model.Account
-import com.music.musix.data.NerdStats
-import com.music.musix.data.canvas.ArtistSignatureRepository
 import com.music.musix.data.settings.AppSettings
 import com.music.musix.data.settings.OutputPcmMode
-import com.music.musix.data.settings.AutomixPerformanceMode
 import com.music.musix.data.settings.AudioQuality
 import com.music.musix.data.settings.DownloadQuality
-import com.music.musix.data.settings.HomeDialSource
-import com.music.musix.data.settings.HomeDialTileStyle
 import com.music.musix.ui.player.appLanguageTag
 import com.music.musix.ui.player.fullBleedArtworkAvailable
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -191,14 +153,11 @@ fun SettingsScreen(
     val engineOptions = host.hasEngineOptions
     val qualityOptions = host.hasQualityOptions
     val crossfadeOption = host.hasCrossfade
-    val automixOption = host.hasAutomix
 
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
     val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
     val crossfade by AppSettings.crossfadeSeconds.collectAsStateWithLifecycle()
-    val smartFade by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
-    val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsStateWithLifecycle()
@@ -238,7 +197,6 @@ fun SettingsScreen(
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
     val showQueueHistory by AppSettings.showQueueHistory.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
-    val hideAiSongs by AppSettings.hideAiSongs.collectAsStateWithLifecycle()
     val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
     val independentVolume by AppSettings.independentVolume.collectAsStateWithLifecycle()
     val smartVersionAlignment by AppSettings.smartVersionAlignment.collectAsStateWithLifecycle()
@@ -251,7 +209,6 @@ fun SettingsScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var picking by remember { mutableStateOf<QualityTarget?>(null) }
     var pickingDownloadQuality by remember { mutableStateOf(false) }
-    var pickingAutomixPerformance by remember { mutableStateOf(false) }
 
     val localMusicFolder = host.rememberLocalFolder(localMusicFolderUri)
     val exportDownloadsFolder = host.rememberExportDownloadsFolder(exportDownloadsFolderUri)
@@ -470,8 +427,12 @@ fun SettingsScreen(
                             checked = independentVolume,
                             onCheckedChange = AppSettings::setIndependentVolume,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -584,8 +545,12 @@ fun SettingsScreen(
                                 checked = loudnessNormalization,
                                 onCheckedChange = AppSettings::setLoudnessNormalization,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -603,60 +568,18 @@ fun SettingsScreen(
                     )
                 }
             }
-            // Automix decides its own length from each pair of tracks —
-            // tempo, key, structure — so it replaces the manual slider rather
-            // than needing it set to anything first.
-            if (!smartFade) {
-                val crossfadeTitle = stringResource(Res.string.crossfade)
-                row(crossfadeTitle, "fade", "gapless", available = crossfadeOption) {
-                    BypassedByBitPerfect(bitPerfectReady) {
-                        SliderRow(
-                            icon = Icons.Rounded.Waves,
-                            title = crossfadeTitle,
-                            subtitle = stringResource(Res.string.crossfade_subtitle),
-                            value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
-                            sliderValue = crossfade.toFloat(),
-                            onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
-                        )
-                    }
-                }
-            }
-            val automixTitle = stringResource(Res.string.automix)
-            row(automixTitle, "crossfade", "smart fade", "mix", available = automixOption) {
+            val crossfadeTitle = stringResource(Res.string.crossfade)
+            row(crossfadeTitle, "fade", "gapless", available = crossfadeOption) {
                 BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = Icons.Rounded.AutoAwesome,
-                        title = automixTitle,
-                        subtitle = if (smartFade) {
-                            stringResource(Res.string.automix_enabled_subtitle)
-                        } else {
-                            stringResource(Res.string.automix_disabled_subtitle)
-                        },
-                        trailing = {
-                            Switch(
-                                checked = smartFade,
-                                onCheckedChange = AppSettings::setSmartFadeEnabled,
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
-                                ),
-                            )
-                        },
-                        onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
-                    )
-                }
-            }
-            val automixPerformanceTitle = stringResource(Res.string.automix_performance)
-            row(automixPerformanceTitle, "cpu", "battery", available = automixOption) {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = Icons.Rounded.Tune,
-                        title = automixPerformanceTitle,
-                        subtitle = stringResource(Res.string.automix_performance_subtitle),
-                        value = automixPerformance.localizedLabel(),
-                        onClick = { pickingAutomixPerformance = true },
+                    SliderRow(
+                        icon = Icons.Rounded.Waves,
+                        title = crossfadeTitle,
+                        subtitle = stringResource(Res.string.crossfade_subtitle),
+                        value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
+                        sliderValue = crossfade.toFloat(),
+                        onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
+                        valueRange = 0f..12f,
+                        steps = 11,
                     )
                 }
             }
@@ -683,8 +606,12 @@ fun SettingsScreen(
                                 checked = skipSilence,
                                 onCheckedChange = AppSettings::setSkipSilence,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -704,8 +631,12 @@ fun SettingsScreen(
                                 checked = spatialAudio,
                                 onCheckedChange = AppSettings::setSpatialAudio,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -728,8 +659,12 @@ fun SettingsScreen(
                                 checked = reverbEnabled,
                                 onCheckedChange = AppSettings::setReverbEnabled,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -775,8 +710,12 @@ fun SettingsScreen(
                             checked = systemFont,
                             onCheckedChange = AppSettings::setSystemFont,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -799,8 +738,12 @@ fun SettingsScreen(
                                 checked = fullBleedArtwork,
                                 onCheckedChange = AppSettings::setFullBleedArtwork,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -820,8 +763,12 @@ fun SettingsScreen(
                             checked = syncedLyrics,
                             onCheckedChange = AppSettings::setSyncedLyrics,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -878,8 +825,12 @@ fun SettingsScreen(
                             checked = homeSpeedDial,
                             onCheckedChange = AppSettings::setHomeSpeedDial,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -897,8 +848,12 @@ fun SettingsScreen(
                             checked = showArtistsAndSubscriptionsInLibrary,
                             onCheckedChange = AppSettings::setShowArtistsAndSubscriptionsInLibrary,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -939,8 +894,12 @@ fun SettingsScreen(
                             checked = filterNonMusicAudio,
                             onCheckedChange = AppSettings::setFilterNonMusicAudio,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -967,8 +926,12 @@ fun SettingsScreen(
                             checked = showCacheFolder,
                             onCheckedChange = AppSettings::setShowCacheFolder,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1045,31 +1008,16 @@ fun SettingsScreen(
                             checked = swipeToPlayNext,
                             onCheckedChange = AppSettings::setSwipeToPlayNext,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
                     onClick = { AppSettings.setSwipeToPlayNext(!swipeToPlayNext) },
-                )
-            }
-            val hideAiSongsTitle = stringResource(Res.string.hide_ai_songs)
-            row(hideAiSongsTitle, "ai", "generated", "slop", "filter") {
-                SettingsRow(
-                    icon = Icons.Rounded.SmartToy,
-                    title = hideAiSongsTitle,
-                    subtitle = stringResource(Res.string.hide_ai_songs_subtitle),
-                    trailing = {
-                        Switch(
-                            checked = hideAiSongs,
-                            onCheckedChange = AppSettings::setHideAiSongs,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setHideAiSongs(!hideAiSongs) },
                 )
             }
             val dontRepeatSongsTitle = stringResource(Res.string.dont_repeat_songs)
@@ -1083,8 +1031,12 @@ fun SettingsScreen(
                             checked = dontRepeatSuggestions,
                             onCheckedChange = AppSettings::setDontRepeatSuggestions,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1103,8 +1055,12 @@ fun SettingsScreen(
                                 checked = stopOnTaskRemoved,
                                 onCheckedChange = AppSettings::setStopOnTaskRemoved,
                                 colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    checkedThumbColor = Color(0xFF000000),
+                                    checkedTrackColor = Color(0xFFFFFFFF),
+                                    checkedBorderColor = Color(0xFFFFFFFF),
+                                    uncheckedThumbColor = Color(0xFF9A9AA0),
+                                    uncheckedTrackColor = Color(0xFF1A1A1C),
+                                    uncheckedBorderColor = Color(0xFF333336),
                                 ),
                             )
                         },
@@ -1123,8 +1079,12 @@ fun SettingsScreen(
                             checked = hideVolumeBar,
                             onCheckedChange = AppSettings::setHideVolumeBar,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1142,8 +1102,12 @@ fun SettingsScreen(
                             checked = showQueueHistory,
                             onCheckedChange = AppSettings::setShowQueueHistory,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1161,8 +1125,12 @@ fun SettingsScreen(
                             checked = hideSongStatus,
                             onCheckedChange = AppSettings::setHideSongStatus,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1195,8 +1163,12 @@ fun SettingsScreen(
                             checked = smartVersionAlignment,
                             onCheckedChange = AppSettings::setSmartVersionAlignment,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1214,8 +1186,12 @@ fun SettingsScreen(
                             checked = nerdStats,
                             onCheckedChange = AppSettings::setShowNerdStats,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = Color(0xFF000000),
+                                checkedTrackColor = Color(0xFFFFFFFF),
+                                checkedBorderColor = Color(0xFFFFFFFF),
+                                uncheckedThumbColor = Color(0xFF9A9AA0),
+                                uncheckedTrackColor = Color(0xFF1A1A1C),
+                                uncheckedBorderColor = Color(0xFF333336),
                             ),
                         )
                     },
@@ -1355,21 +1331,6 @@ fun SettingsScreen(
         )
     }
 
-    if (pickingAutomixPerformance) {
-        ModalBottomSheet(
-            onDismissRequest = { pickingAutomixPerformance = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            AutomixPerformanceSheet(
-                selected = automixPerformance,
-                onSelect = { mode ->
-                    AppSettings.setAutomixPerformanceMode(mode)
-                    pickingAutomixPerformance = false
-                },
-            )
-        }
-    }
-
     // Everything in the Cached songs folder goes with it, so say so first.
     if (confirmClearSongCache) {
         AlertDialog(
@@ -1442,15 +1403,6 @@ private fun DownloadQuality.localizedLabel(): String = stringResource(
         DownloadQuality.STANDARD -> Res.string.standard
         DownloadQuality.HIGH -> Res.string.high
         DownloadQuality.LOSSLESS -> Res.string.lossless
-    },
-)
-
-@Composable
-private fun AutomixPerformanceMode.localizedLabel(): String = stringResource(
-    when (this) {
-        AutomixPerformanceMode.EFFICIENT -> Res.string.automix_mode_efficient
-        AutomixPerformanceMode.BALANCED -> Res.string.automix_mode_balanced
-        AutomixPerformanceMode.PERFORMANCE -> Res.string.automix_mode_performance
     },
 )
 
@@ -1808,82 +1760,6 @@ private fun oneDecimal(value: Double): String {
     return "$sign${abs(tenths) / 10}.${abs(tenths) % 10}"
 }
 
-@Composable
-private fun AutomixPerformanceSheet(
-    selected: AutomixPerformanceMode,
-    onSelect: (AutomixPerformanceMode) -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        Row(
-            modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Tune,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(22.dp),
-            )
-            Spacer(Modifier.width(14.dp))
-            Column {
-                Text(
-                    text = stringResource(Res.string.automix_performance),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = stringResource(Res.string.automix_performance_warning),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
-        AutomixPerformanceMode.entries.forEach { mode ->
-            val chosen = mode == selected
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(mode)
-                    }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = mode.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = stringResource(
-                            when (mode) {
-                                AutomixPerformanceMode.EFFICIENT -> Res.string.automix_mode_efficient_subtitle
-                                AutomixPerformanceMode.BALANCED -> Res.string.automix_mode_balanced_subtitle
-                                AutomixPerformanceMode.PERFORMANCE -> Res.string.automix_mode_performance_subtitle
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (chosen) {
-                    Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(Res.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
 /**
  * What to keep when a track is saved, with what each rung costs on disk.
  *
@@ -1968,14 +1844,14 @@ private fun DownloadQualitySheet(
 
 // ---- Building blocks --------------------------------------------------------
 
-val GroupShape = RoundedCornerShape(14.dp)
+val GroupShape = RoundedCornerShape(22.dp)
 val GROUP_INSET = 16.dp
 val ROW_INSET = 16.dp
 val ICON_SIZE = 22.dp
 val ICON_GAP = 14.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
-val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
+val TEXT_INSET = ROW_INSET + 32.dp + ICON_GAP
 
 /**
  * What is typed into the field under the Settings title, and whether anything
@@ -2092,8 +1968,7 @@ private fun SearchableSettingsGroup(
 fun SettingsGroup(
     header: String? = null,
     footer: String? = null,
-    /** Room above the card, where there is no [header] to provide it. */
-    topSpacing: Dp = 26.dp,
+    topSpacing: Dp = 24.dp,
     content: @Composable () -> Unit,
 ) {
     if (header != null) {
@@ -2102,9 +1977,9 @@ fun SettingsGroup(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
+                start = GROUP_INSET + 8.dp,
                 end = GROUP_INSET,
-                top = 26.dp,
+                top = 24.dp,
                 bottom = 8.dp,
             ),
         )
@@ -2116,7 +1991,8 @@ fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surface)
+            .border(0.8.dp, Color.White.copy(alpha = 0.08f), GroupShape),
     ) {
         content()
     }
@@ -2126,8 +2002,8 @@ fun SettingsGroup(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET + 4.dp,
+                start = GROUP_INSET + 8.dp,
+                end = GROUP_INSET + 8.dp,
                 top = 8.dp,
             ),
         )
@@ -2139,19 +2015,10 @@ fun RowDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(start = TEXT_INSET),
         thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
     )
 }
 
-/**
- * The standard row: glyph, title, optional subtitle, and on the right either
- * [trailing] (a switch, say) or the current [value] followed by a chevron.
- *
- * [iconPainter] is for the handful of rows whose glyph is a drawable rather
- * than a Material icon — the Dolby double-D, which is a mark and not something
- * to approximate with the nearest speaker outline. Exactly one of it and [icon]
- * is expected; the painter wins where both are given.
- */
 @Composable
 fun SettingsRow(
     icon: ImageVector? = null,
@@ -2164,15 +2031,15 @@ fun SettingsRow(
     iconPainter: Painter? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    /** A round picture (an account's photo) in place of the icon; the icon stays when it's null. */
     imageUrl: String? = null,
 ) {
+    val iconWellShape = remember { RoundedCornerShape(12.dp) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 58.dp)
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2181,22 +2048,38 @@ fun SettingsRow(
                 model = imageUrl,
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.size(ICON_SIZE).clip(androidx.compose.foundation.shape.CircleShape),
+                modifier = Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape),
             )
         } else if (iconPainter != null) {
-            Icon(
-                painter = iconPainter,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(iconWellShape)
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = iconPainter,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(iconWellShape)
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
@@ -2289,8 +2172,12 @@ fun SettingsSubRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = Color(0xFF000000),
+                checkedTrackColor = Color(0xFFFFFFFF),
+                checkedBorderColor = Color(0xFFFFFFFF),
+                uncheckedThumbColor = Color(0xFF9A9AA0),
+                uncheckedTrackColor = Color(0xFF1A1A1C),
+                uncheckedBorderColor = Color(0xFF333336),
             ),
         )
     }
@@ -2299,14 +2186,16 @@ fun SettingsSubRow(
 /** Marks the connection whose ceiling is actually in force right now. */
 @Composable
 fun Badge(text: String) {
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .clip(pillShape)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+            .border(0.7.dp, Color.White.copy(alpha = 0.18f), pillShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -2421,15 +2310,14 @@ fun SegmentedControl(
     enabled: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
+    val trackShape = remember { RoundedCornerShape(14.dp) }
+    val segmentShape = remember { RoundedCornerShape(10.dp) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.outline)
-            // Enough of a margin for the track to read as a track. At 2dp the
-            // selected pill sat all but flush against the container's own edge,
-            // so the two rounded rectangles merged into one shape and the
-            // control stopped looking like something with a position in it.
+            .clip(trackShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(0.8.dp, Color.White.copy(alpha = 0.08f), trackShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -2456,7 +2344,7 @@ fun SegmentedControl(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(segmentShape)
                     .background(pill)
                     .clickable(enabled = enabled) {
                         if (!chosen) {
@@ -2479,7 +2367,7 @@ fun SegmentedControl(
 }
 
 /** The signature server's "Online" line. */
-private val SERVER_ONLINE_GREEN = Color(0xFF34C759)
+private val SERVER_ONLINE_GREEN = Color(0xFFE5E5E7)
 
 /** The pages settings are grouped into, as Melo groups its own. */
 private enum class SettingsCategory(val title: StringResource, val subtitle: StringResource, val icon: ImageVector) {
@@ -2500,6 +2388,11 @@ private val SETTINGS_SECTIONS: List<Pair<StringResource, List<SettingsCategory>>
 /** Which settings category is open (by name), or null for the front page. */
 object SettingsPages {
     val open = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Always return to the Settings homepage. */
+    fun reset() {
+        open.value = null
+    }
 
     /** Back from a category to the front page; false when the front page is already showing. */
     fun closePage(): Boolean {
