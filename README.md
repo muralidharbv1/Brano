@@ -38,7 +38,7 @@ Built for speed, clarity, and lossless listening—combining YouTube Music strea
 
 ### 🎛️ Audio Engine & Lyrics
 * **Real-Time Synced Lyrics:** Follow along word-by-word with translation and romanization support.
-* **Precision Playback Controls:** Gapless playback, crossfade, Automix, playback speed controls, and a sleep timer.
+* **Precision Playback Controls:** Gapless playback, crossfade, playback speed controls, and a sleep timer.
 * **Sound Tuning:** Built-in equalizer, reverb controls, loudness normalization, and skip silence.
 * **USB & Hi-Res Output:** Audio pipeline inspection and high-resolution output support where hardware allows.
 

@@ -894,10 +894,13 @@ private fun MusiXApp(
     /** The one play/pause every surface presses. */
     val togglePlayPause: () -> Unit = {
         controller?.let { c ->
-            if (c.isPlaying) {
-                c.pause()
-            } else {
-                c.play()
+            when {
+                c.playbackState == Player.STATE_ENDED -> {
+                    c.seekTo(0L)
+                    c.play()
+                }
+                c.isPlaying || c.playWhenReady -> c.pause()
+                else -> c.play()
             }
         }
     }

@@ -784,7 +784,7 @@
     <string name="delete_playlist">删除播放列表</string>
     <string name="bit_perfect_output">比特完美输出</string>
     <string name="bit_perfect_bypassed_footer">比特完美输出已就绪，因此变灰的设置会被绕过，也不会请求 Dolby Atmos 版本。断开 DAC 或关闭此模式后，它们会恢复工作。</string>
-    <string name="bit_perfect_sheet_warning">将曲目原样发送到 DAC。均衡器、响度标准化、交叉淡入淡出、Automix、播放速度和 Brano 的音量都会被绕过。</string>
+    <string name="bit_perfect_sheet_warning">将曲目原样发送到 DAC。均衡器、响度标准化、交叉淡入淡出、播放速度和 Brano 的音量都会被绕过。</string>
     <string name="bit_perfect_mode_off_subtitle">音频经过 Android 的混音器和 Brano 的音效。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 按每首曲目自身的采样率和位深打开 DAC，不进行混音或重采样。</string>

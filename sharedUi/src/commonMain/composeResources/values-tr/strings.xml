@@ -792,7 +792,7 @@
     <string name="delete_playlist">Çalma listesini sil</string>
     <string name="bit_perfect_output">Bit-perfect çıkış</string>
     <string name="bit_perfect_bypassed_footer">Bit-perfect çıkış hazır, bu nedenle soluk ayarlar atlanır ve Dolby Atmos sürümleri istenmez. DAC çıkarıldığında veya mod kapatıldığında yeniden çalışırlar.</string>
-    <string name="bit_perfect_sheet_warning">Parçayı DAC'a değiştirmeden gönderir. Ekolayzır, ses yüksekliği normalleştirme, çapraz geçiş, Automix, çalma hızı ve Brano'un ses düzeyi atlanır.</string>
+    <string name="bit_perfect_sheet_warning">Parçayı DAC'a değiştirmeden gönderir. Ekolayzır, ses yüksekliği normalleştirme, çapraz geçiş, çalma hızı ve Brano'un ses düzeyi atlanır.</string>
     <string name="bit_perfect_mode_off_subtitle">Ses, Android'in mikseri ve Brano'un efektlerinden geçer.</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14, DAC'ı her parçanın kendi hızında ve bit derinliğinde, miksleme veya yeniden örnekleme olmadan açar.</string>

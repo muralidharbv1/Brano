@@ -798,7 +798,7 @@
     <string name="delete_playlist_question">“%1$s” মুছবেন? এটি আপনার YouTube Music অ্যাকাউন্ট থেকে সরে যাবে।</string>
     <string name="bit_perfect_output">বিট-পারফেক্ট আউটপুট</string>
     <string name="bit_perfect_bypassed_footer">বিট-পারফেক্ট আউটপুট প্রস্তুত, তাই ম্লান সেটিংসগুলো এড়িয়ে যাওয়া হচ্ছে এবং Dolby Atmos সংস্করণ চাওয়া হচ্ছে না। DAC খুলে নিলে বা মোড বন্ধ করলে এগুলো আবার কাজ করবে।</string>
-    <string name="bit_perfect_sheet_warning">গানটি অপরিবর্তিত অবস্থায় DAC-এ পাঠায়। ইকুয়ালাইজার, লাউডনেস নরমালাইজেশন, ক্রসফেড, Automix, প্লেব্যাক স্পিড ও Brano-র ভলিউম এড়িয়ে যাওয়া হয়।</string>
+    <string name="bit_perfect_sheet_warning">গানটি অপরিবর্তিত অবস্থায় DAC-এ পাঠায়। ইকুয়ালাইজার, লাউডনেস নরমালাইজেশন, ক্রসফেড, প্লেব্যাক স্পিড ও Brano-র ভলিউম এড়িয়ে যাওয়া হয়।</string>
     <string name="bit_perfect_mode_off_subtitle">অডিও Android-এর মিক্সার ও Brano-র ইফেক্টের মধ্য দিয়ে যায়।</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 প্রতিটি গানের নিজস্ব রেট ও বিট ডেপ্থে DAC খোলে, মিক্সিং বা রিস্যাম্পলিং ছাড়াই।</string>

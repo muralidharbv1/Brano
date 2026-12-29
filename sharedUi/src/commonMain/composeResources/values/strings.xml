@@ -804,7 +804,7 @@
     <string name="delete_playlist_question">Delete “%1$s”? It will be removed from your YouTube Music account.</string>
     <string name="bit_perfect_output">Bit-perfect output</string>
     <string name="bit_perfect_bypassed_footer">Bit-perfect output is ready, so the faded settings are bypassed and Dolby Atmos versions aren't requested. They work again when the DAC is disconnected or the mode is off.</string>
-    <string name="bit_perfect_sheet_warning">Sends the track to the DAC unchanged. The equalizer, loudness normalization, crossfade, Automix, playback speed and Brano's volume are bypassed.</string>
+    <string name="bit_perfect_sheet_warning">Sends the track to the DAC unchanged. The equalizer, loudness normalization, crossfade, playback speed and Brano's volume are bypassed.</string>
     <string name="bit_perfect_mode_off_subtitle">Audio goes through Android's mixer and Brano's effects.</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 opens the DAC at each track's own rate and bit depth, without mixing or resampling.</string>

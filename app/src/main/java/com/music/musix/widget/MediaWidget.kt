@@ -67,12 +67,16 @@ abstract class MediaWidget : AppWidgetProvider() {
 
     /** A widget that has been dragged off the home screen has no last cover. */
     override fun onDeleted(context: Context, ids: IntArray) {
-        for (id in ids) lastArt.remove(id)
+        for (id in ids) {
+            lastArt.remove(id)
+            lastLayout.remove(id)
+        }
     }
 
     override fun onDisabled(context: Context) {
         MediaWidgetArt.clear()
         lastArt.clear()
+        lastLayout.clear()
     }
 
     /**
@@ -147,6 +151,15 @@ abstract class MediaWidget : AppWidgetProvider() {
             }
         }
 
+        /** Remembers the layout last pushed for each widget id (resized Square/Wide/Library can swap layouts). */
+        internal fun recordLayout(id: Int, layoutId: Int) {
+            lastLayout[id] = layoutId
+        }
+
+        internal fun forgetLayout(id: Int) {
+            lastLayout.remove(id)
+        }
+
         /**
          * Flips only the Play/Pause glyph on every placed widget via partial update
          * (no layout re-inflation, no bitmap transfer) so taps feel instantaneous.
@@ -161,16 +174,19 @@ abstract class MediaWidget : AppWidgetProvider() {
                 MediaWidgetPill::class.java to R.layout.widget_media_pill,
                 MediaWidgetLibrary::class.java to R.layout.widget_media_library,
             )
-            for ((provider, layoutId) in targets) {
+            for ((provider, defaultLayout) in targets) {
                 val ids = runCatching {
                     manager.getAppWidgetIds(ComponentName(context, provider))
                 }.getOrNull() ?: continue
                 if (ids.isEmpty()) continue
-                val partial = RemoteViews(context.packageName, layoutId).apply {
-                    setImageViewResource(R.id.widget_toggle, icon)
-                    setContentDescription(R.id.widget_toggle, desc)
+                val byLayout = ids.groupBy { lastLayout[it] ?: defaultLayout }
+                for ((layoutId, group) in byLayout) {
+                    val partial = RemoteViews(context.packageName, layoutId).apply {
+                        setImageViewResource(R.id.widget_toggle, icon)
+                        setContentDescription(R.id.widget_toggle, desc)
+                    }
+                    runCatching { manager.partiallyUpdateAppWidget(group.toIntArray(), partial) }
                 }
-                runCatching { manager.partiallyUpdateAppWidget(ids, partial) }
             }
         }
 
@@ -232,7 +248,7 @@ abstract class MediaWidget : AppWidgetProvider() {
                 // the old cover for the fraction of a second the new one takes is
                 // the smaller wrong: it is briefly the wrong picture rather than
                 // durably no picture.
-                manager.push(id, views(context, snapshot, size, lastArt[id]))
+                manager.push(id, views(context, id, snapshot, size, lastArt[id]))
             }
             val art = cached ?: MediaWidgetArt.render(
                 context = context,
@@ -244,19 +260,21 @@ abstract class MediaWidget : AppWidgetProvider() {
                 cornerRadiusPx = size.cornerRadiusPx,
             )
             lastArt[id] = art
-            manager.push(id, views(context, snapshot, size, art))
+            manager.push(id, views(context, id, snapshot, size, art))
         }
 
         // ---- views ----
 
         private fun views(
             context: Context,
+            widgetId: Int,
             snapshot: MediaWidgetSnapshot,
             size: WidgetSize,
             art: Bitmap?,
         ): RemoteViews {
             val layout =
                 if (size.wide) R.layout.widget_media_wide else R.layout.widget_media_compact
+            lastLayout[widgetId] = layout
             val views = RemoteViews(context.packageName, layout)
             art?.let { views.setImageViewBitmap(R.id.widget_art, it) }
 
@@ -477,6 +495,7 @@ abstract class MediaWidget : AppWidgetProvider() {
          * is on screen, and dropped when the widget is.
          */
         private val lastArt = ConcurrentHashMap<Int, Bitmap>()
+        private val lastLayout = ConcurrentHashMap<Int, Int>()
 
         private const val MAX_BITMAP_PX = 1_200f
 

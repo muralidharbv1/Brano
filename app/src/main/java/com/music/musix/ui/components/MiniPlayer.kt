@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -55,6 +54,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -83,8 +83,13 @@ import com.music.musix.ui.haptics.rememberHaptics
 import com.music.musix.ui.player.PlayerDock
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.math.tan
 
 private val CARD_RADIUS = 26.dp
 private val ART_SIZE = 48.dp
@@ -369,37 +374,64 @@ fun MiniPlayer(
     }
 }
 
-/** Builds a filled triangle with smooth quadratic-rounded corners and zero stroke overdraw. */
+/**
+ * Builds a filled triangle with mathematically exact tangent circular-arc fillets.
+ * Computed once inside [drawWithCache] so per-frame rendering allocates zero objects.
+ */
 private fun roundedTrianglePath(
     p1: Offset,
     p2: Offset,
     p3: Offset,
-    cornerRadius: Float,
+    radius: Float,
 ): Path {
-    fun pullToward(from: Offset, to: Offset, dist: Float): Offset {
-        val dx = to.x - from.x
-        val dy = to.y - from.y
-        val len = hypot(dx, dy).coerceAtLeast(0.001f)
-        val t = (dist / len).coerceAtMost(0.42f)
-        return Offset(from.x + dx * t, from.y + dy * t)
+    val verts = arrayOf(p1, p2, p3)
+    val path = Path()
+    for (i in 0 until 3) {
+        val prev = verts[(i + 2) % 3]
+        val v = verts[i]
+        val next = verts[(i + 1) % 3]
+        val uxRaw = prev.x - v.x
+        val uyRaw = prev.y - v.y
+        val wxRaw = next.x - v.x
+        val wyRaw = next.y - v.y
+        val lu = hypot(uxRaw, uyRaw).coerceAtLeast(0.001f)
+        val lw = hypot(wxRaw, wyRaw).coerceAtLeast(0.001f)
+        val ux = uxRaw / lu
+        val uy = uyRaw / lu
+        val wx = wxRaw / lw
+        val wy = wyRaw / lw
+        val dot = (ux * wx + uy * wy).coerceIn(-1f, 1f)
+        val half = acos(dot) / 2f
+        val d = (radius / tan(half)).coerceAtMost(minOf(lu, lw) * 0.48f)
+        val rEff = d * tan(half)
+        val t1x = v.x + ux * d
+        val t1y = v.y + uy * d
+        val t2x = v.x + wx * d
+        val t2y = v.y + wy * d
+        val bxRaw = ux + wx
+        val byRaw = uy + wy
+        val lb = hypot(bxRaw, byRaw).coerceAtLeast(0.001f)
+        val distCenter = rEff / sin(half).coerceAtLeast(0.001f)
+        val cx = v.x + (bxRaw / lb) * distCenter
+        val cy = v.y + (byRaw / lb) * distCenter
+        val startRad = atan2(t1y - cy, t1x - cx)
+        var sweepRad = atan2(t2y - cy, t2x - cx) - startRad
+        while (sweepRad <= -PI.toFloat()) sweepRad += (2.0 * PI).toFloat()
+        while (sweepRad > PI.toFloat()) sweepRad -= (2.0 * PI).toFloat()
+        if (i == 0) {
+            path.moveTo(t1x, t1y)
+        } else {
+            path.lineTo(t1x, t1y)
+        }
+        path.arcTo(
+            rect = Rect(cx - rEff, cy - rEff, cx + rEff, cy + rEff),
+            startAngleDegrees = startRad * (180f / PI.toFloat()),
+            sweepAngleDegrees = sweepRad * (180f / PI.toFloat()),
+            forceMoveTo = false,
+        )
     }
-
-    val p1a = pullToward(p1, p3, cornerRadius)
-    val p1b = pullToward(p1, p2, cornerRadius)
-    val p2a = pullToward(p2, p1, cornerRadius)
-    val p2b = pullToward(p2, p3, cornerRadius)
-    val p3a = pullToward(p3, p2, cornerRadius)
-    val p3b = pullToward(p3, p1, cornerRadius)
-
-    return Path().apply {
-        moveTo(p1a.x, p1a.y)
-        quadraticTo(p1.x, p1.y, p1b.x, p1b.y)
-        lineTo(p2a.x, p2a.y)
-        quadraticTo(p2.x, p2.y, p2b.x, p2b.y)
-        lineTo(p3a.x, p3a.y)
-        quadraticTo(p3.x, p3.y, p3b.x, p3b.y)
-        close()
-    }
+    path.close()
+    return path
 }
 
 @Composable
@@ -411,18 +443,18 @@ private fun MiniSkipButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.84f else 1f,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
+        targetValue = if (pressed) 0.85f else 1f,
+        animationSpec = spring(dampingRatio = 0.64f, stiffness = Spring.StiffnessMedium),
         label = "miniSkipScale",
     )
     val bgColor by animateColorAsState(
         targetValue = if (pressed) SKIP_PRESSED_BG else DECK_BG,
-        animationSpec = tween(85),
+        animationSpec = tween(80),
         label = "miniSkipBg",
     )
     val glyphColor by animateColorAsState(
         targetValue = if (pressed) Color.White else SKIP_INK_IDLE,
-        animationSpec = tween(85),
+        animationSpec = tween(80),
         label = "miniSkipTint",
     )
     Box(
@@ -445,20 +477,21 @@ private fun MiniSkipButton(
     ) {
         Box(
             modifier = Modifier
-                .size(18.dp)
+                .size(19.dp)
                 .drawWithCache {
                     val w = size.width
                     val h = size.height
-                    val barW = w * 0.135f
-                    val barH = h * 0.68f
+                    // Exact optical span: x=[0.130, 0.870] (center 0.500), y=[0.180, 0.820] (height 0.640).
+                    val barW = w * 0.140f
+                    val barH = h * 0.640f
                     val barTop = (h - barH) / 2f
-                    val barX = w * 0.745f
-                    val barCorner = CornerRadius(barW * 0.45f)
+                    val barX = w * 0.730f
+                    val barCorner = CornerRadius(barW / 2f)
                     val triPath = roundedTrianglePath(
-                        p1 = Offset(w * 0.135f, barTop + h * 0.01f),
-                        p2 = Offset(w * 0.695f, h * 0.5f),
-                        p3 = Offset(w * 0.135f, barTop + barH - h * 0.01f),
-                        cornerRadius = w * 0.115f,
+                        p1 = Offset(w * 0.130f, h * 0.132f),
+                        p2 = Offset(w * 0.733f, h * 0.500f),
+                        p3 = Offset(w * 0.130f, h * 0.868f),
+                        radius = w * 0.062f,
                     )
                     onDrawBehind {
                         if (isNext) {
@@ -497,65 +530,79 @@ private fun MiniPlayPauseButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.89f else 1f,
-        animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 0.66f, stiffness = Spring.StiffnessMedium),
         label = "miniPlayScale",
     )
-    AnimatedContent(
-        targetState = isLoading,
-        transitionSpec = {
-            (fadeIn(tween(150)) + scaleIn(initialScale = 0.80f, animationSpec = tween(160))) togetherWith
-                (fadeOut(tween(100)) + scaleOut(targetScale = 0.80f, animationSpec = tween(110)))
-        },
-        label = "miniPlayLoadMorph",
-    ) { loading ->
-        if (loading) {
-            MiniOrbitalSpinner()
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(PLAY_HIT_SIZE)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .clickable(
-                        interactionSource = interaction,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
-                    .semantics { this.contentDescription = contentDescription },
-                contentAlignment = Alignment.Center,
-            ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (isLoading) LOADING_BG else Color.White,
+        animationSpec = tween(140),
+        label = "miniPlayBg",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isLoading) LOADING_BORDER else Color.White,
+        animationSpec = tween(140),
+        label = "miniPlayBorder",
+    )
+    // Clickable and semantics stay outside AnimatedContent so taps while buffering
+    // pause/cancel cleanly instead of falling through to expand the Main Player.
+    Box(
+        modifier = Modifier
+            .size(PLAY_HIT_SIZE)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .background(bgColor)
+            .border(0.8.dp, borderColor, CircleShape)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = isLoading,
+            transitionSpec = {
+                (fadeIn(tween(140)) + scaleIn(initialScale = 0.82f, animationSpec = tween(150))) togetherWith
+                    (fadeOut(tween(95)) + scaleOut(targetScale = 0.82f, animationSpec = tween(100)))
+            },
+            label = "miniPlayLoadMorph",
+        ) { loading ->
+            if (loading) {
+                MiniOrbitalSpinner()
+            } else {
                 AnimatedContent(
                     targetState = isPlaying,
                     transitionSpec = {
-                        (fadeIn(tween(120)) + scaleIn(
+                        (fadeIn(tween(115)) + scaleIn(
                             initialScale = 0.78f,
                             animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
-                        )) togetherWith (fadeOut(tween(85)) + scaleOut(targetScale = 0.78f, animationSpec = tween(90)))
+                        )) togetherWith (fadeOut(tween(80)) + scaleOut(targetScale = 0.78f, animationSpec = tween(85)))
                     },
                     label = "miniPlayPauseGlyph",
                 ) { playing ->
                     Box(
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(20.dp)
                             .drawWithCache {
                                 val w = size.width
                                 val h = size.height
-                                val barW = w * 0.23f
-                                val barH = h * 0.68f
+                                // Matched optical height: 0.665h for both Pause bars and rounded Play triangle.
+                                val barW = w * 0.225f
+                                val barH = h * 0.665f
                                 val top = (h - barH) / 2f
-                                val gap = w * 0.20f
+                                val gap = w * 0.195f
                                 val left = (w - (barW * 2f + gap)) / 2f
-                                val barCorner = CornerRadius(barW * 0.42f)
+                                val barCorner = CornerRadius(barW * 0.48f)
                                 val playPath = roundedTrianglePath(
-                                    p1 = Offset(w * 0.26f, h * 0.13f),
-                                    p2 = Offset(w * 0.87f, h * 0.5f),
-                                    p3 = Offset(w * 0.26f, h * 0.87f),
-                                    cornerRadius = w * 0.145f,
+                                    p1 = Offset(w * 0.265f, h * 0.106f),
+                                    p2 = Offset(w * 0.935f, h * 0.500f),
+                                    p3 = Offset(w * 0.265f, h * 0.894f),
+                                    radius = w * 0.082f,
                                 )
                                 onDrawBehind {
                                     if (playing) {
@@ -590,56 +637,34 @@ private fun MiniOrbitalSpinner() {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 920, easing = LinearEasing),
+            animation = tween(durationMillis = 880, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "miniSpinnerAngle",
-    )
-    val breathe by transition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 680, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "miniSpinnerBreathe",
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
     val mainStroke = remember(density) {
         Stroke(width = with(density) { 2.dp.toPx() }, cap = StrokeCap.Round)
     }
-    val subStroke = remember(density) {
-        Stroke(width = with(density) { 1.4.dp.toPx() }, cap = StrokeCap.Round)
+    val trackStroke = remember(density) {
+        Stroke(width = with(density) { 1.5.dp.toPx() }, cap = StrokeCap.Round)
     }
-    Box(
-        modifier = Modifier
-            .size(PLAY_HIT_SIZE)
-            .graphicsLayer {
-                scaleX = breathe
-                scaleY = breathe
-            }
-            .clip(CircleShape)
-            .background(LOADING_BG)
-            .border(0.8.dp, LOADING_BORDER, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.size(19.dp)) {
-            rotate(angle) {
-                drawArc(
-                    color = LOADING_COUNTER_ARC,
-                    startAngle = 180f,
-                    sweepAngle = 60f,
-                    useCenter = false,
-                    style = subStroke,
-                )
-                drawArc(
-                    color = Color.White,
-                    startAngle = -60f,
-                    sweepAngle = 115f,
-                    useCenter = false,
-                    style = mainStroke,
-                )
-            }
+    Canvas(modifier = Modifier.size(19.dp)) {
+        drawArc(
+            color = LOADING_COUNTER_ARC,
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            style = trackStroke,
+        )
+        rotate(angle) {
+            drawArc(
+                color = Color.White,
+                startAngle = -75f,
+                sweepAngle = 110f,
+                useCenter = false,
+                style = mainStroke,
+            )
         }
     }
 }

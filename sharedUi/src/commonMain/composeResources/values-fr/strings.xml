@@ -792,7 +792,7 @@
     <string name="delete_playlist">Supprimer la playlist</string>
     <string name="bit_perfect_output">Sortie bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">La sortie bit-perfect est prête : les réglages grisés sont donc contournés et les versions Dolby Atmos ne sont pas demandées. Ils fonctionnent à nouveau quand le DAC est débranché ou que le mode est désactivé.</string>
-    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L'égaliseur, la normalisation du volume, le fondu enchaîné, Automix, la vitesse de lecture et le volume de Brano sont contournés.</string>
+    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L'égaliseur, la normalisation du volume, le fondu enchaîné, la vitesse de lecture et le volume de Brano sont contournés.</string>
     <string name="bit_perfect_mode_off_subtitle">Le son passe par le mixeur d'Android et les effets de Brano.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 ouvre le DAC à la fréquence et à la profondeur de bits de chaque morceau, sans mixage ni rééchantillonnage.</string>

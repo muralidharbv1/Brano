@@ -49,7 +49,10 @@ class MediaWidgetLibrary : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
-        for (id in ids) lastArt.remove(id)
+        for (id in ids) {
+            lastArt.remove(id)
+            MediaWidget.forgetLayout(id)
+        }
     }
 
     private fun renderAsync(context: Context, ids: IntArray) {
@@ -91,12 +94,12 @@ class MediaWidgetLibrary : AppWidgetProvider() {
                 val allCached = (key == null || cachedArt != null) && cachedTiles.all { it != null }
                 if (allCached) {
                     if (key == null) lastArt.remove(id)
-                    manager.push(id, views(context, g.tall, snapshot, liked, cachedArt, cachedTiles))
+                    manager.push(id, views(context, id, g.tall, snapshot, liked, cachedArt, cachedTiles))
                     continue
                 }
                 manager.push(
                     id,
-                    views(context, g.tall, snapshot, liked, cachedArt ?: lastArt[id], cachedTiles),
+                    views(context, id, g.tall, snapshot, liked, cachedArt ?: lastArt[id], cachedTiles),
                 )
                 val drawn = withTimeoutOrNull(RENDER_TIMEOUT_MS) {
                     val art = cachedArt ?: key?.let { MediaWidgetArt.tile(context, key, g.artPx, g.artRadius, it) }
@@ -108,7 +111,7 @@ class MediaWidgetLibrary : AppWidgetProvider() {
                 } ?: continue
                 val (art, tiles) = drawn
                 art?.let { lastArt[id] = it } ?: lastArt.remove(id)
-                manager.push(id, views(context, g.tall, snapshot, liked, art, tiles))
+                manager.push(id, views(context, id, g.tall, snapshot, liked, art, tiles))
             }
         }
 
@@ -161,16 +164,16 @@ class MediaWidgetLibrary : AppWidgetProvider() {
 
         private fun views(
             context: Context,
+            widgetId: Int,
             tall: Boolean,
             snapshot: MediaWidgetSnapshot,
             liked: List<LikedWidgetSongs.Entry>,
             art: Bitmap?,
             tiles: List<Bitmap?>,
         ): RemoteViews {
-            val views = RemoteViews(
-                context.packageName,
-                if (tall) R.layout.widget_media_library_tall else R.layout.widget_media_library,
-            )
+            val layout = if (tall) R.layout.widget_media_library_tall else R.layout.widget_media_library
+            MediaWidget.recordLayout(widgetId, layout)
+            val views = RemoteViews(context.packageName, layout)
             art?.let { views.setImageViewBitmap(R.id.widget_art, it) }
 
             views.setTextViewText(
