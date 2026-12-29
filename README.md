@@ -26,7 +26,7 @@ Built for speed, clarity, and lossless listening—combining YouTube Music strea
 ### 🎨 Minimalist Design & Fluid Motion
 * **Pure Monochrome Aesthetic:** Deep matte blacks, crisp whites, and subtle neutral grays designed specifically for AMOLED displays.
 * **Refined Typography:** Paired with **Google Sans** for headings and titles, and **Outfit** across interface copy, controls, and labels.
-* **Lightweight Solid Miniplayer:** Opaque, zero-transparency deck with custom-drawn playback controls, rounded artwork framing, and a hairline bottom progress bar for minimal GPU overhead.
+* **Lightweight Solid Miniplayer & Widgets:** Opaque, zero-transparency deck and matching monochrome home-screen widgets (2×2, 4×2, 4×1 capsule, and 4×2 Liked) with custom-drawn playback controls, rounded artwork framing, and a hairline bottom progress bar.
 * **Buttery 60/120fps Transitions:** Spring-driven expand/collapse morphing between the Miniplayer and Main Player, plus smooth horizontal swipe-to-skip with clear directional feedback.
 * **Custom App Icons:** Switch between the **Default** and **RED** launcher icons right inside **Settings › Advanced & experimental options**.
 
@@ -54,8 +54,8 @@ Download the signed APK from [**Brano v1 Releases**](https://github.com/muralidh
 
 | Device Architecture | File | Size |
 | :--- | :--- | :--- |
-| **Most Modern Phones** (64-bit ARM) | `Brano-v1-arm64-v8a.apk` | 55.1 MiB |
-| **All Other Devices** (Universal) | `Brano-v1-universal.apk` | 147.0 MiB |
+| **Most Modern Phones** (64-bit ARM) | `Brano-v1-arm64-v8a.apk` | 14.6 MiB |
+| **All Other Devices** (Universal) | `Brano-v1-universal.apk` | 20.8 MiB |
 
 > **Requirements:** Android 8.0 (API 26) or later.  
 > **Installation Tip:** Enable **"Install unknown apps"** for your browser or file manager when installing the APK.
