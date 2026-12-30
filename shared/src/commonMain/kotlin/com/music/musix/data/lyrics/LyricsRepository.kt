@@ -94,6 +94,9 @@ object LyricsRepository {
         order: List<LyricsSource> = LyricsSource.entries,
         prioritizeSyllableSync: Boolean = false,
         isrc: String? = null,
+        allowCached: Boolean = true,
+        requiredSource: LyricsSource? = null,
+        persistAsPick: Boolean = false,
         /** Called from the provider job itself, including for lazily-started providers. */
         onSourceStarted: ((LyricsSource) -> Unit)? = null,
         /**
@@ -107,6 +110,22 @@ object LyricsRepository {
         val sequence = (order + LyricsSource.offered)
             .distinct()
             .filter { it in sources && !it.hidden }
+
+        if (allowCached && videoId.isNotBlank() && sequence.isNotEmpty()) {
+            val cached = LyricsCache.get(videoId)
+            if (cached != null) {
+                val src = cached.result.source
+                val matches = if (requiredSource != null) {
+                    src == requiredSource && src in sequence
+                } else {
+                    src in sequence
+                }
+                if (matches) {
+                    onSourceResult?.invoke(src, cached.result)
+                    return@coroutineScope cached.result
+                }
+            }
+        }
 
         // Every source but [SimpMusicLyrics] is asked for a name, and
         // YouTube's is not the name anyone catalogued. Cleaned once, here,
@@ -157,7 +176,15 @@ object LyricsRepository {
         }
 
         try {
-            pick(racing.map { (source, job) -> source to suspend { job.await() } }, prioritizeSyllableSync)
+            val picked = pick(racing.map { (source, job) -> source to suspend { job.await() } }, prioritizeSyllableSync)
+            if (picked != null && videoId.isNotBlank()) {
+                LyricsCache.put(
+                    videoId = videoId,
+                    result = picked,
+                    explicitPick = requiredSource != null || persistAsPick,
+                )
+            }
+            picked
         } finally {
             // Whoever lost the race is no longer worth waiting on, and
             // coroutineScope will not return while they are still running.

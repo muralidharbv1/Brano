@@ -404,14 +404,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         val key = videoId to sources
         if (lyricsFor == key) return
+        val hasWarmLyrics = sources.isNotEmpty() &&
+            com.music.musix.data.lyrics.LyricsCache.peek(videoId)?.let { entry ->
+                val pick = LyricsPicks[videoId]?.takeIf { it in sources }
+                if (pick != null) entry.result.source == pick else entry.result.source in sources
+            } == true
         // The duration lands a beat after the track, and a database match needs
-        // it. Turned away here rather than inside the job below: claiming the
-        // lookup first and giving it up asynchronously means the very re-trigger
-        // that carries the duration can arrive while the claim still stands, be
-        // dropped as a duplicate, and leave the track marked as being looked up
-        // by nobody — which is what left a paused track loading for ever, since
-        // pausing is when the duration is most likely to arrive a frame late.
-        if (localUri == null && durationMs <= 0L) return
+        // it. Turned away here rather than inside the job below unless we already
+        // have a cached or local entry ready (which needs no duration match).
+        if (localUri == null && durationMs <= 0L && !hasWarmLyrics) return
         lyricsFor = key
         lyricsGeneration += 1
         val generation = lyricsGeneration
@@ -449,14 +450,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
             }
+            // Persistent device cache: serve instantly (online or offline) before any duration gate.
+            val cached = com.music.musix.data.lyrics.LyricsCache.get(videoId)
+            val cachedMatches = cached != null && if (selectedLyricsSource != null) {
+                cached.result.source == selectedLyricsSource && cached.result.source in sources
+            } else {
+                cached.result.source in sources
+            }
+            if (cachedMatches) {
+                val result = cached.result
+                providerFinished(generation, result.source, result)
+                _lyrics.value = result.lines
+                _lyricsSource.value = result.source
+                _lyricsChecked.value = true
+                return@launch
+            }
             if (durationMs <= 0L) {
                 // Duration arrives a beat after the track does; wait for it.
                 lyricsFor = null
                 return@launch
             }
-            suspend fun ask(from: Set<LyricsSource>, order: List<LyricsSource>, syllables: Boolean) =
+            suspend fun ask(
+                from: Set<LyricsSource>,
+                order: List<LyricsSource>,
+                syllables: Boolean,
+                requiredSource: LyricsSource? = null,
+            ) =
                 LyricsRepository.lyrics(
                     videoId, title, artist, durationMs, album, from, order, syllables,
+                    requiredSource = requiredSource,
                     onSourceStarted = { source -> providerStarted(generation, source) },
                     onSourceResult = { source, result ->
                         providerFinished(generation, source, result)
@@ -465,7 +487,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 )
             // The hand-picked provider alone first, so the automatic winner never flashes up
             // before it; the usual race only if it has nothing for this track.
-            val found = selectedLyricsSource?.let { ask(setOf(it), listOf(it), false) }
+            val found = selectedLyricsSource?.let { ask(setOf(it), listOf(it), false, requiredSource = it) }
                 ?: ask(sources, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value)
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
             _lyrics.value = selected?.lines
@@ -484,7 +506,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         when (_lyricsProviderStates.value[source]) {
             LyricsProviderState.FOUND -> {
                 selectedLyricsSource = source
-                lyricsProviderResults[source]?.let(::showLyricsResult)
+                lyricsProviderResults[source]?.let { result ->
+                    showLyricsResult(result)
+                    viewModelScope.launch {
+                        com.music.musix.data.lyrics.LyricsCache.put(request.videoId, result, explicitPick = true)
+                    }
+                }
             }
             LyricsProviderState.FETCHING -> {
                 // Apply it as soon as the already-running automatic attempt completes.
@@ -514,6 +541,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 sources = setOf(source),
                 order = listOf(source),
                 prioritizeSyllableSync = false,
+                allowCached = false,
+                requiredSource = source,
+                persistAsPick = true,
                 onSourceStarted = { provider -> providerStarted(generation, provider) },
                 onSourceResult = { provider, result ->
                     providerFinished(generation, provider, result)
@@ -532,6 +562,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         generation: Long,
         source: LyricsSource,
         result: LyricsRepository.Result?,
+        persistPick: Boolean = true,
     ) {
         if (generation != lyricsGeneration) return
         if (result == null) {
@@ -540,7 +571,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         lyricsProviderResults[source] = result
         _lyricsProviderStates.update { it + (source to LyricsProviderState.FOUND) }
-        if (selectedLyricsSource == source) showLyricsResult(result)
+        if (selectedLyricsSource == source) {
+            showLyricsResult(result)
+            val id = currentLyricsRequest?.videoId
+            if (persistPick && !id.isNullOrBlank()) {
+                viewModelScope.launch {
+                    com.music.musix.data.lyrics.LyricsCache.put(id, result, explicitPick = true)
+                }
+            }
+        }
     }
 
     private fun providerCancelled(generation: Long, source: LyricsSource) {

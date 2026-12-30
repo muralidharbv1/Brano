@@ -7109,7 +7109,12 @@ class PlaybackService : MediaLibraryService() {
                 lines = EmbeddedLyrics.forUri(this@PlaybackService, localUri)
             }
             if (lines == null) {
-                suspend fun ask(sources: Set<LyricsSource>, order: List<LyricsSource>, syllables: Boolean) =
+                suspend fun ask(
+                    sources: Set<LyricsSource>,
+                    order: List<LyricsSource>,
+                    syllables: Boolean,
+                    requiredSource: LyricsSource? = null,
+                ) =
                     LyricsRepository.lyrics(
                         videoId = currentSong.videoId,
                         title = currentSong.title,
@@ -7119,10 +7124,11 @@ class PlaybackService : MediaLibraryService() {
                         sources = sources,
                         order = order,
                         prioritizeSyllableSync = syllables,
+                        requiredSource = requiredSource,
                     )
                 // The provider picked by hand in the player, so the lock screen shows the same lyrics.
                 val pick = LyricsPicks[currentSong.videoId]?.takeIf { it in AppSettings.lyricsSources.value }
-                val found = pick?.let { ask(setOf(it), listOf(it), false) }
+                val found = pick?.let { ask(setOf(it), listOf(it), false, requiredSource = it) }
                     ?: ask(AppSettings.lyricsSources.value, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value)
                 lines = found?.lines
             }
