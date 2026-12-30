@@ -5,9 +5,11 @@ import com.music.musix.platform.HttpRequest
 import com.music.musix.platform.NetHttp
 import com.music.musix.platform.languageOf
 import com.music.musix.platform.sha256
+import com.music.musix.platform.touchFile
 import io.ktor.http.formUrlEncode
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -68,7 +70,7 @@ object LyricsTranslation {
     // repaired path after the app is updated.
     private const val CACHE_VERSION = 3
     private const val CACHE_DIRECTORY = "lyrics_translation_v3"
-    private const val MAX_CACHE_BYTES = 2L * 1024L * 1024L
+    private const val MAX_CACHE_BYTES = 16L * 1024L * 1024L
     private const val MAX_BATCH_CHARS = 3_500
     private const val MAX_PARALLEL_REQUESTS = 2
     // Input Tools changes ASCII digits to the destination script, so match the
@@ -88,7 +90,7 @@ object LyricsTranslation {
         fun put(key: String, value: CachedTranslation) = synchronized(lock) {
             entries.remove(key)
             entries[key] = value
-            if (entries.size > 12) entries.remove(entries.keys.first())
+            if (entries.size > 32) entries.remove(entries.keys.first())
         }
     }
 
@@ -549,15 +551,21 @@ object LyricsTranslation {
                     val value = GzipSource(fs.source(file)).buffer().use {
                         json.decodeFromString<CachedTranslation>(it.readUtf8())
                     }
-                    // okio cannot touch a file's mtime, which is what trimCache
-                    // ranks by; rewriting the few-KB entry refreshes it.
-                    value.takeIf { it.version == CACHE_VERSION }?.also { store(root, key, it) }
+                    if (value.version != CACHE_VERSION) {
+                        runCatching { fs.delete(file) }
+                        return@withLock null
+                    }
+                    // Refresh mtime without rewriting the file or scanning the directory.
+                    touchFile(file)
+                    value
+                }.onFailure {
+                    runCatching { fs.delete(file) }
                 }.getOrNull()
             }
         }
 
     private suspend fun writeCache(key: String, value: CachedTranslation) =
-        withContext(ioDispatcher) {
+        withContext(ioDispatcher + NonCancellable) {
             diskMutex.withLock {
                 val root = cacheDir ?: return@withLock
                 store(root, key, value)

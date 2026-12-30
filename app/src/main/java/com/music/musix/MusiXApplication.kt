@@ -87,7 +87,8 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
         migrateScriptOnlyAppLocale()
         registerShortcuts()
-        LyricsTranslation.cacheDir = cacheDir.toOkioPath()
+        LyricsTranslation.cacheDir = filesDir.toOkioPath()
+        com.music.musix.data.lyrics.LyricsCache.cacheDir = filesDir.toOkioPath()
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
         authStore = AuthStore(this)
@@ -99,6 +100,20 @@ class MusiXApplication : Application(), SingletonImageLoader.Factory {
         // threads racing to create it. Joined before onCreate returns, so
         // nothing that runs after startup can see any of them half open.
         val backgroundInit = thread(name = "startup-init") {
+            // One-time migration of saved lyrics translations/romanizations from volatile cacheDir to filesDir.
+            runCatching {
+                val legacyDir = java.io.File(cacheDir, "lyrics_translation_v3")
+                if (legacyDir.isDirectory) {
+                    val destDir = java.io.File(filesDir, "lyrics_translation_v3").apply { mkdirs() }
+                    legacyDir.listFiles()?.forEach { file ->
+                        if (file.isFile && file.name.endsWith(".gz")) {
+                            val target = java.io.File(destDir, file.name)
+                            if (!target.exists()) file.copyTo(target, overwrite = false)
+                        }
+                    }
+                    legacyDir.deleteRecursively()
+                }
+            }
             // Tidal/Qobuz broker sessions are secrets, so the encrypted store; wired before the
             // registry builds those sources, which read it.
             com.music.musix.auth.EncryptedPrefs.open(this, "musix_lossless", "musix_lossless_plain").let { prefs ->
